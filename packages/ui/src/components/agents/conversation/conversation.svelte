@@ -1,15 +1,20 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
-import { type ConversationVariant, conversation } from "./variants";
+import { cn } from "#lib/cn.js";
+import {
+	type ConversationSize,
+	type ConversationVariant,
+	conversation,
+} from "./variants";
 import { type ConversationContext, setConversation } from "./context";
 
 let {
 	children,
 	threshold = 80,
 	onFollowChange,
-	variant = "framed",
+	variant = "plain",
+	size = "default",
 	class: classProp,
 	...rest
 }: {
@@ -18,10 +23,13 @@ let {
 	threshold?: number;
 	/** Fires when the reader leaves the newest message (false) or returns to it (true). */
 	onFollowChange?: (following: boolean) => void;
-	/** `framed` is a muted card around the transcript and footer; `plain` has no surface. */
+	/** `framed` is Card's rim around the transcript, with the footer in the rim; `plain` has no surface. */
 	variant?: ConversationVariant;
+	/** How wide the transcript column grows before it centres. */
+	size?: ConversationSize;
 } & HTMLAttributes<HTMLDivElement> = $props();
 
+const styles = $derived(conversation({ variant, size }));
 let follow = $state(true);
 let atBottom = $state(true);
 let viewport = $state<HTMLDivElement | null>(null);
@@ -30,6 +38,9 @@ let scrollingToBottom = $state(false);
 const context: ConversationContext = {
 	get variant() {
 		return variant;
+	},
+	get styles() {
+		return styles;
 	},
 	get follow() {
 		return follow;
@@ -86,7 +97,8 @@ bottom, and stops the moment they scroll up. -->
 	data-slot="conversation"
 	data-state={follow ? "following" : "paused"}
 	data-variant={variant}
-	class={cn(conversation({ variant }).root(), classProp)}
+	data-size={size}
+	class={cn(styles.root(), classProp)}
 >
 	{@render children?.()}
 </div>

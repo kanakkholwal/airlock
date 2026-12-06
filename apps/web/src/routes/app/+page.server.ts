@@ -1,25 +1,12 @@
 import { fail } from "@sveltejs/kit";
 import { cloudFetch, cloudJson } from "#lib/server/cloud.js";
-
-interface Spec {
-  name: string;
-  instructions: string;
-  capabilities: string[];
-  schedule?: string;
-}
+import type { AgentSummary } from "#lib/app/types.js";
 
 export const load = async (event) => {
-  const [agents, templates, caps] = await Promise.all([
-    cloudJson<{ agents: Spec[] }>(event, "/api/agents"),
-    cloudJson<Record<string, Spec>>(event, "/api/templates"),
-    cloudJson<{ capabilities: string[] }>(event, "/api/capabilities"),
-  ]);
-  const have = new Set(agents.agents.map((a) => a.name));
-  return {
-    agents: agents.agents,
-    templates: Object.values(templates).filter((t) => !have.has(t.name)),
-    capabilities: caps.capabilities,
-  };
+  const { agents } = await event.parent();
+  const templates = await cloudJson<Record<string, Omit<AgentSummary, "createdAt" | "lastMessage" | "lastAt">>>(event, "/api/templates");
+  const have = new Set(agents.map((a) => a.name));
+  return { templates: Object.values(templates).filter((t) => !have.has(t.name)) };
 };
 
 export const actions = {
@@ -36,13 +23,7 @@ export const actions = {
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
       return fail(res.status, { error: body?.error ?? "Could not add that agent." });
     }
-    return { added: true };
-  },
-  remove: async (event) => {
-    const form = await event.request.formData();
-    const name = form.get("name");
-    if (typeof name !== "string") return fail(400, { error: "Missing agent." });
-    await cloudFetch(event, `/api/agents/${encodeURIComponent(name)}`, { method: "DELETE" });
-    return { removed: true };
+    const created = (await res.json()) as { name: string };
+    return { added: created.name };
   },
 };

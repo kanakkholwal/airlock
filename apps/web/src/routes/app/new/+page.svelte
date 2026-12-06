@@ -13,10 +13,15 @@
     type ApprovalStatus,
     type JsonValue,
   } from "@airlock/ui/components/agents/approval-gate/index.js";
-  import { Composer, ComposerContent, ComposerFooter, ComposerFooterEnd, ComposerSubmit, type ComposerStatus } from "@airlock/ui/components/agents/composer/index.js";
+  import type { ComposerStatus } from "@airlock/ui/components/agents/composer/index.js";
   import { Conversation, ConversationContent, ConversationEmpty, ConversationFooter, ConversationScrollButton } from "@airlock/ui/components/agents/conversation/index.js";
   import { Message, MessageBubble, MessageContent } from "@airlock/ui/components/agents/message/index.js";
   import { Reasoning, ReasoningIcon, ReasoningTitle, ReasoningTrigger } from "@airlock/ui/components/agents/reasoning/index.js";
+  import { page } from "$app/state";
+  import AgentComposer from "#lib/app/AgentComposer.svelte";
+  import { onMount } from "svelte";
+  import { titleOf } from "#lib/app/format.js";
+  import MobileBar from "#lib/app/MobileBar.svelte";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { EmptyDescription, EmptyHeader, EmptyTitle } from "@airlock/ui/components/ui/empty/index.js";
 
@@ -59,6 +64,15 @@
     summary: spec.instructions,
     risk: spec.capabilities.includes("browser") ? "medium" : "low",
     args: spec as unknown as Record<string, JsonValue>,
+  });
+
+  // The dashboard hands its first sentence over in ?q=, so the builder starts working at once.
+  onMount(() => {
+    const q = page.url.searchParams.get("q")?.trim();
+    if (q) {
+      history.replaceState(history.state, "", page.url.pathname);
+      void send(q);
+    }
   });
 
   async function send(text: string) {
@@ -110,12 +124,9 @@
 
 <svelte:head><title>Build an agent · Airlock</title></svelte:head>
 
-<div class="flex h-[calc(100dvh-6rem)] flex-col">
-  <div class="flex items-center justify-between pb-2">
-    <h1 class="font-heading font-semibold text-lg">Build an agent</h1>
-    <Button href="/app" variant="ghost" size="sm">Your agents</Button>
-  </div>
+<MobileBar><h1 class="font-bold font-heading">Build an agent</h1></MobileBar>
 
+<div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col pt-2">
   <Conversation class="min-h-0 flex-1">
     <ConversationContent>
       {#if turns.length === 0}
@@ -160,6 +171,9 @@
                   <ApprovalGateActions onApprove={() => create(turn)} onDeny={() => (turn.status = "denied")} />
                 </ApprovalGateBody>
               </ApprovalGate>
+              {#if turn.status === "approved"}
+                <Button href="/app/chats/{encodeURIComponent(turn.spec.name)}" class="mt-2 self-start">Chat with {titleOf(turn.spec.name)}</Button>
+              {/if}
             {/if}
           </MessageContent>
         </Message>
@@ -177,12 +191,7 @@
     </ConversationContent>
     <ConversationScrollButton />
     <ConversationFooter>
-      <Composer variant="plain" {status} onSubmit={send} onRetry={ask} onStop={() => (status = "idle")}>
-        <ComposerContent placeholder="Describe what the agent should do" minRows={1} />
-        <ComposerFooter>
-          <ComposerFooterEnd><ComposerSubmit /></ComposerFooterEnd>
-        </ComposerFooter>
-      </Composer>
+      <AgentComposer placeholder="Describe what the agent should do" {status} note="You approve every agent before it exists." onSubmit={send} onRetry={ask} onStop={() => (status = "idle")} />
     </ConversationFooter>
   </Conversation>
 </div>

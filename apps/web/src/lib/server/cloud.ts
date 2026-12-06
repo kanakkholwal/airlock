@@ -21,12 +21,17 @@ export function cloudService(platform: Platform): CloudService | null {
 		async fetch(request) {
 			const from = new URL(request.url);
 			const hasBody = request.method !== "GET" && request.method !== "HEAD";
-			return fetch(new URL(from.pathname + from.search, base), {
+			const res = await fetch(new URL(from.pathname + from.search, base), {
 				method: request.method,
 				headers: request.headers,
 				body: hasBody ? await request.arrayBuffer() : undefined,
 				redirect: "manual",
 			});
+			// fetch() already decoded the body, so the encoding and length headers no longer apply.
+			const headers = new Headers(res.headers);
+			headers.delete("content-encoding");
+			headers.delete("content-length");
+			return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 		},
 	};
 }
@@ -43,6 +48,6 @@ export function cloudFetch(event: Pick<RequestEvent, "platform" | "request" | "u
 
 export async function cloudJson<T>(event: Parameters<typeof cloudFetch>[0], path: string): Promise<T> {
 	const res = await cloudFetch(event, path);
-	if (!res.ok) throw new Error(`Cloud ${path} failed: ${res.status}`);
+	if (!res.ok) throw new Error(`Cloud ${path} failed: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
 	return (await res.json()) as T;
 }

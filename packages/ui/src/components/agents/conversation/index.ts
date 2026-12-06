@@ -6,7 +6,7 @@ export { default as ConversationRail } from "./conversation-rail.svelte";
 export { default as ConversationScrollButton } from "./conversation-scroll-button.svelte";
 export { type ConversationContext } from "./context";
 export { type RailState, createRail } from "./rail";
-export { conversation, type ConversationVariant, conversationRail } from "./variants";
+export { conversation, type ConversationVariant, type ConversationSize, conversationRail } from "./variants";
 export { default as Root } from "./conversation.svelte";
 export { default as Content } from "./conversation-content.svelte";
 export { default as Empty } from "./conversation-empty.svelte";

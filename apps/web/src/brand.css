@@ -29,7 +29,7 @@
 	--ring: oklch(55% 0.18 38);
 	--tertiary: oklch(50% 0.15 255);
 	--tertiary-foreground: oklch(99% 0 0);
-	--font-heading: "Satoshi", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-heading: "Google Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -46,6 +46,7 @@
 		font-size: 16px;
 		line-height: 1.6;
 		-webkit-font-smoothing: antialiased;
+		letter-spacing: 0.01em;
 		text-rendering: optimizeLegibility;
 	}
 
@@ -54,7 +55,7 @@
 	h3 {
 		font-family: var(--font-heading);
 		font-weight: 500;
-		letter-spacing: -0.015em;
+		letter-spacing: 0;
 		line-height: 1.08;
 		text-wrap: balance;
 	}

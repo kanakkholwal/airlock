@@ -1,8 +1,10 @@
-import { redirect } from "@sveltejs/kit";
 import type { Handle } from "@sveltejs/kit/hooks";
 import { cloudFetch, cloudService } from "#lib/server/cloud.js";
 
 const SIGNED_IN_AREA = /^\/app(\/|$)/;
+
+// Returned, not thrown: a redirect thrown inside `handle` surfaces as a 500 on SvelteKit 3.
+const see = (location: string) => new Response(null, { status: 303, headers: { location } });
 
 async function sessionUser(event: Parameters<Handle>[0]["event"]): Promise<App.Locals["user"]> {
 	try {
@@ -36,8 +38,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	if (SIGNED_IN_AREA.test(pathname) || pathname === "/login") {
 		event.locals.user = await sessionUser(event);
-		if (SIGNED_IN_AREA.test(pathname) && !event.locals.user) redirect(303, "/login");
-		if (pathname === "/login" && event.locals.user) redirect(303, "/app");
+		if (SIGNED_IN_AREA.test(pathname) && !event.locals.user) return see("/login");
+		if (pathname === "/login" && event.locals.user) return see("/app");
 	}
 
 	return resolve(event);

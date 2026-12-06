@@ -5,6 +5,9 @@
 	"compatibility_date": "2025-09-01",
 	"compatibility_flags": ["nodejs_compat"],
 	"observability": { "enabled": true },
+	// esbuild drops zod's init call for `import * as z from "zod/v4"` (used by the MCP client inside `agents`),
+	// so its schemas run before zod is ready. The root entry is the same API and keeps the call.
+	"alias": { "zod/v4": "zod" },
 	"ai": { "binding": "AI" },
 	// Replace database_id after `wrangler d1 create airlock-cloud`. Local dev works without it.
 	"d1_databases": [{ "binding": "DB", "database_name": "airlock-cloud", "database_id": "local", "migrations_dir": "migrations" }],

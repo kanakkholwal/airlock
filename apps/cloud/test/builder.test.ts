@@ -15,8 +15,8 @@ const spec = { name: "news", instructions: "Read news", capabilities: ["ai", "br
 describe("builder", () => {
 	it("lists capabilities and tools in the prompt", () => {
 		const prompt = systemPrompt(harness);
-		expect(prompt).toContain("browser: read_page");
-		expect(prompt).toContain("ai: summarize");
+		expect(prompt).toContain('"browser" gives these tools: read_page');
+		expect(prompt).toContain("summarize (Summarize)");
 	});
 	it("accepts a valid proposal and forces outbound tools to ask", () => {
 		const out = parseProposal(JSON.stringify({ reply: "Done", spec: { ...spec, approval: { draft_message: "allow" } } }), harness);
@@ -30,6 +30,17 @@ describe("builder", () => {
 		const out = parseProposal(JSON.stringify({ reply: "Sure", spec: { ...spec, capabilities: ["ai", "teleport"] } }), harness);
 		expect(out.spec).toBeUndefined();
 		expect(out.reply).toContain("teleport");
+	});
+	it("maps tool-style capability names back to the capability", () => {
+		const out = parseProposal(JSON.stringify({ reply: "ok", spec: { ...spec, capabilities: ["browser: read_page", "ai: summarize", "ai"] } }), harness);
+		expect(out.spec?.capabilities).toEqual(["browser", "ai"]);
+	});
+	it("still rejects names that are not capabilities", () => {
+		const out = parseProposal(JSON.stringify({ reply: "ok", spec: { ...spec, capabilities: ["teleport: now"] } }), harness);
+		expect(out.spec).toBeUndefined();
+	});
+	it("lists exact capability names in the prompt", () => {
+		expect(systemPrompt(harness)).toContain('["ai","browser"]');
 	});
 	it("returns a clarifying question when spec is null", () => {
 		expect(parseProposal(JSON.stringify({ reply: "Which sites?", spec: null }), harness)).toEqual({ reply: "Which sites?" });

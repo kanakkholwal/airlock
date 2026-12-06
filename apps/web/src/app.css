@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @source "../../../packages/ui/src";
 @import "./theme.css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/google-sans";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -31,8 +31,8 @@
 	--chart-4: #eda100;
 	--chart-5: #e87ba4;
 	--radius: 0.625rem;
-	--font-heading: "Satoshi", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-heading: "Google Sans Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-body: "Google Sans Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 	--font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
 	--segment: oklch(100% 0 0);

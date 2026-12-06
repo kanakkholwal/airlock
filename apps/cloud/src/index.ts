@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { createAuth } from "./auth";
 import { BuilderRequest, propose } from "./builder";
+import { type ChatMessage, ChatRequest, reply } from "./chat";
 import { AgentSpec } from "./harness/spec";
 import { harness } from "./plugins";
 import { TEMPLATES } from "./templates";
@@ -35,10 +36,22 @@ app.post("/api/builder", async (c) => {
 });
 
 app.get("/api/agents", async (c) => {
-	const { results } = await c.env.DB.prepare("SELECT spec FROM agents WHERE userId = ? ORDER BY createdAt")
+	const { results } = await c.env.DB.prepare(
+		`SELECT a.spec, a.createdAt,
+			(SELECT content FROM messages m WHERE m.userId = a.userId AND m.agent = a.name ORDER BY m.createdAt DESC LIMIT 1) AS lastMessage,
+			(SELECT createdAt FROM messages m WHERE m.userId = a.userId AND m.agent = a.name ORDER BY m.createdAt DESC LIMIT 1) AS lastAt
+		FROM agents a WHERE a.userId = ? ORDER BY COALESCE(lastAt, a.createdAt) DESC`,
+	)
 		.bind(c.get("userId"))
-		.all<{ spec: string }>();
-	return c.json({ agents: results.map((r) => JSON.parse(r.spec) as AgentSpec) });
+		.all<{ spec: string; createdAt: string; lastMessage: string | null; lastAt: string | null }>();
+	return c.json({
+		agents: results.map((r) => ({
+			...(JSON.parse(r.spec) as AgentSpec),
+			createdAt: r.createdAt,
+			lastMessage: r.lastMessage,
+			lastAt: r.lastAt,
+		})),
+	});
 });
 
 app.post("/api/agents", async (c) => {
@@ -54,14 +67,77 @@ app.post("/api/agents", async (c) => {
 	await c.env.DB.prepare("INSERT INTO agents (id, userId, name, spec, createdAt) VALUES (?, ?, ?, ?, ?)")
 		.bind(crypto.randomUUID(), userId, parsed.data.name, JSON.stringify(parsed.data), new Date().toISOString())
 		.run();
-	const stub = await getAgentByName(c.env.AgentRuntime as never, `${userId}:${parsed.data.name}`);
-	await (stub as unknown as Fetcher).fetch("https://agent/", { method: "PUT", body: JSON.stringify(parsed.data) });
+	try {
+		const stub = await getAgentByName(c.env.AgentRuntime as never, `${userId}:${parsed.data.name}`);
+		const res = await (stub as unknown as Fetcher).fetch("https://agent/", { method: "PUT", body: JSON.stringify(parsed.data) });
+		if (!res.ok) throw new Error(`agent init ${res.status}`);
+	} catch {
+		// Never leave a listed agent that cannot run.
+		await c.env.DB.prepare("DELETE FROM agents WHERE userId = ? AND name = ?").bind(userId, parsed.data.name).run();
+		return c.json({ error: "Could not start that agent. Try again." }, 502);
+	}
 	return c.json(parsed.data, 201);
 });
 
 app.delete("/api/agents/:name", async (c) => {
-	await c.env.DB.prepare("DELETE FROM agents WHERE userId = ? AND name = ?").bind(c.get("userId"), c.req.param("name")).run();
+	const userId = c.get("userId");
+	await c.env.DB.batch([
+		c.env.DB.prepare("DELETE FROM messages WHERE userId = ? AND agent = ?").bind(userId, c.req.param("name")),
+		c.env.DB.prepare("DELETE FROM agents WHERE userId = ? AND name = ?").bind(userId, c.req.param("name")),
+	]);
 	return c.body(null, 204);
+});
+
+async function ownedSpec(c: { env: Env; get(k: "userId"): string }, name: string): Promise<AgentSpec | null> {
+	const row = await c.env.DB.prepare("SELECT spec FROM agents WHERE userId = ? AND name = ?")
+		.bind(c.get("userId"), name)
+		.first<{ spec: string }>();
+	return row ? (JSON.parse(row.spec) as AgentSpec) : null;
+}
+
+app.get("/api/agents/:name/messages", async (c) => {
+	const name = c.req.param("name");
+	if (!(await ownedSpec(c, name))) return c.json({ error: "No such agent." }, 404);
+	const { results } = await c.env.DB.prepare(
+		"SELECT id, role, content, createdAt FROM messages WHERE userId = ? AND agent = ? ORDER BY createdAt LIMIT 200",
+	)
+		.bind(c.get("userId"), name)
+		.all<ChatMessage>();
+	return c.json({ messages: results });
+});
+
+app.post("/api/agents/:name/chat", async (c) => {
+	const name = c.req.param("name");
+	const spec = await ownedSpec(c, name);
+	if (!spec) return c.json({ error: "No such agent." }, 404);
+	const body = ChatRequest.safeParse(await c.req.json().catch(() => null));
+	if (!body.success) return c.json({ error: z.prettifyError(body.error) }, 400);
+	const userId = c.get("userId");
+	const save = (role: ChatMessage["role"], content: string): ChatMessage => ({
+		id: crypto.randomUUID(),
+		role,
+		content,
+		createdAt: new Date().toISOString(),
+	});
+	const asked = save("user", body.data.content);
+	await c.env.DB.prepare("INSERT INTO messages (id, userId, agent, role, content, createdAt) VALUES (?, ?, ?, ?, ?, ?)")
+		.bind(asked.id, userId, name, asked.role, asked.content, asked.createdAt)
+		.run();
+	const { results } = await c.env.DB.prepare(
+		"SELECT role, content FROM messages WHERE userId = ? AND agent = ? ORDER BY createdAt DESC LIMIT 20",
+	)
+		.bind(userId, name)
+		.all<Pick<ChatMessage, "role" | "content">>();
+	let answer: ChatMessage;
+	try {
+		answer = save("assistant", await reply(c.env, spec, harness, results.reverse()));
+	} catch {
+		return c.json({ error: "The agent could not answer. Try again in a moment.", asked }, 502);
+	}
+	await c.env.DB.prepare("INSERT INTO messages (id, userId, agent, role, content, createdAt) VALUES (?, ?, ?, ?, ?, ?)")
+		.bind(answer.id, userId, name, answer.role, answer.content, answer.createdAt)
+		.run();
+	return c.json({ asked, answer });
 });
 
 app.post("/api/agents/:name/run", async (c) => {

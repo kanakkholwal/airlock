@@ -1,22 +1,36 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { page } from "$app/state";
+  import { shell } from "#lib/app/shell.svelte.js";
+  import Sidebar from "#lib/app/Sidebar.svelte";
+  import { Sheet, SheetContent, SheetTitle } from "@airlock/ui/components/ui/sheet/index.js";
+
+  /* Decision (product): one shell for every signed-in screen. The sidebar is the agent list, the
+     inset panel is whatever you are doing. The panel sits one tone lighter than the sidebar, so the
+     two read as separate without a border. On a phone the sidebar opens from a sheet. */
 
   let { data, children } = $props();
 
-  async function signOut() {
-    await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
-    await goto("/login", { invalidateAll: true });
-  }
+  const user = $derived(data.user ? { name: data.user.name, email: data.user.email } : null);
+
+  // Opening a chat from the sheet should also close the sheet.
+  $effect(() => {
+    void page.url.pathname;
+    shell.menu = false;
+  });
 </script>
 
-<div class="min-h-dvh bg-background">
-  <header class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-4">
-    <a href="/app" class="font-heading font-semibold text-lg">Airlock Cloud</a>
-    <div class="flex items-center gap-3">
-      <span class="hidden text-muted-foreground text-sm sm:inline">{data.user?.email}</span>
-      <Button variant="ghost" size="sm" onclick={signOut}>Sign out</Button>
-    </div>
-  </header>
-  <main class="mx-auto max-w-4xl px-6 pb-16">{@render children()}</main>
+<div class="grid h-dvh bg-card md:grid-cols-[15rem_minmax(0,1fr)] md:p-2 md:pl-0">
+  <aside class="hidden min-h-0 md:block" aria-label="Agents">
+    <Sidebar agents={data.agents} {user} pathname={page.url.pathname} selected={page.params.name} />
+  </aside>
+  <main class="flex min-h-0 min-w-0 flex-col overflow-hidden bg-background md:rounded-2xl">
+    {@render children()}
+  </main>
 </div>
+
+<Sheet bind:open={shell.menu}>
+  <SheetContent side="left" class="w-[min(17rem,88vw)] bg-card p-0">
+    <SheetTitle class="sr-only">Agents</SheetTitle>
+    <Sidebar agents={data.agents} {user} pathname={page.url.pathname} selected={page.params.name} />
+  </SheetContent>
+</Sheet>

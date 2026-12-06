@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLTextareaAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type TextareaSize, type TextareaVariant, textarea } from "./variants";
 
 type Props = {

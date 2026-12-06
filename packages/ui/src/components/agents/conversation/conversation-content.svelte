@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import { untrack } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import ScrollArea from "../../ui/scroll-area/scroll-area.svelte";
+import { cn } from "#lib/cn.js";
+import ScrollArea from "#lib/components/ui/scroll-area/scroll-area.svelte";
 import { getConversation } from "./context";
 
 let {
@@ -92,7 +92,7 @@ $effect(() => {
 	data-slot="conversation-content"
 	data-state={conversation.follow ? "following" : "paused"}
 	maxHeight="none"
-	class={cn("min-h-0 flex-1", classProp)}
+	class={cn(conversation.styles.content(), classProp)}
 	bind:viewportRef
 	viewportProps={{
 		role: "log",
@@ -117,7 +117,7 @@ $effect(() => {
 		<div
 			bind:this={transcriptRef}
 			data-slot="conversation-transcript"
-			class={cn("mx-auto flex min-h-full w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6", transcriptClass)}
+			class={cn(conversation.styles.transcript(), transcriptClass)}
 		>
 			{@render transcript?.()}
 		</div>

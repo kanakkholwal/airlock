@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { fieldFrame, fieldHalo, fieldText } from "../../../lib/control.js";
+import { fieldFrame, fieldHalo, fieldText } from "#lib/control.js";
 
 export const textarea = tv({
 	base: [fieldFrame(), "w-full leading-relaxed placeholder:text-muted-foreground"],
