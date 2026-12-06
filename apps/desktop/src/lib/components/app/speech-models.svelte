@@ -2,8 +2,8 @@
   import { Microphone3Icon } from "@solar-icons/svelte/linear";
   import { speech } from "#lib/speech.svelte.js";
   import ConfirmDialog from "#lib/components/app/confirm-dialog.svelte";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import ModelCard from "#lib/components/app/model-card.svelte";
   import ModelMenu from "#lib/components/app/model-menu.svelte";
   import DownloadProgress from "#lib/components/app/download-progress.svelte";

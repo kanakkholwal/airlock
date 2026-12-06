@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "#lib/cn.js";
+import { cn } from "@airlock/ui/lib/cn.js";
 import { ctaBannerStyles } from "./context";
 
 let {

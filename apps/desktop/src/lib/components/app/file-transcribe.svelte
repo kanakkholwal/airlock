@@ -16,12 +16,12 @@
     TranscriptRowRetry,
     TranscriptRowStatusBadge,
     TranscriptRowTitle,
-  } from "#lib/components/agents/transcript-row/index.js";
+  } from "@airlock/ui/components/agents/transcript-row/index.js";
   import StateView from "#lib/components/app/state-view.svelte";
   import TranscriptView from "#lib/components/app/transcript-view.svelte";
-  import { Switch } from "#lib/components/ui/switch/index.js";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Switch } from "@airlock/ui/components/ui/switch/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): turn a recording, meeting or voice memo into text without leaving the
   // computer. Files join History, so the text is kept and findable; this tab shows what is in

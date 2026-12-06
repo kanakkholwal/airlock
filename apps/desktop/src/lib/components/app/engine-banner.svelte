@@ -1,9 +1,9 @@
 <script lang="ts">
   import { DangerTriangleIcon } from "@solar-icons/svelte/linear";
   import { llm } from "#lib/llm.svelte.js";
-  import { Alert, AlertDescription, AlertTitle } from "#lib/components/ui/alert/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Spinner } from "#lib/components/ui/spinner/index.js";
+  import { Alert, AlertDescription, AlertTitle } from "@airlock/ui/components/ui/alert/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Spinner } from "@airlock/ui/components/ui/spinner/index.js";
 
   // Decision (product): loading a model is the slowest thing the app does, so it gets its own
   // visible state with a reason, instead of a disabled input or a silent wait.

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import Badge from "#lib/components/ui/badge/badge.svelte";
-import { cn } from "#lib/cn.js";
+import Badge from "@airlock/ui/components/ui/badge/badge.svelte";
+import { cn } from "@airlock/ui/lib/cn.js";
 import { orbitHeroState } from "./context";
 
 let { class: classProp, ...rest }: ComponentProps<typeof Badge> = $props();

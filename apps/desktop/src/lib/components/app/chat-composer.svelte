@@ -32,10 +32,10 @@
     ComposerSubmit,
     ComposerToolbar,
     ComposerTools,
-  } from "#lib/components/agents/composer/index.js";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  } from "@airlock/ui/components/agents/composer/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): the composer carries what chat needs. A model picker that handles
   // loading and memory itself, image attach only when the model can see, and the context

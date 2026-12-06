@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Composer, ComposerInput, ComposerSubmit, ComposerToolbar } from "#lib/components/agents/composer/index.js";
-  import { Message, MessageBubble, MessageContent, MessageTyping } from "#lib/components/agents/message/index.js";
-  import { StreamingText, StreamingTextContent } from "#lib/components/agents/streaming-text/index.js";
+  import { Composer, ComposerContent, ComposerFooter, ComposerFooterEnd, ComposerSubmit } from "@airlock/ui/components/agents/composer/index.js";
+  import { Message, MessageBubble, MessageContent, MessageTyping } from "@airlock/ui/components/agents/message/index.js";
+  import { StreamingText, StreamingTextContent } from "@airlock/ui/components/agents/streaming-text/index.js";
 
   // The chat from the app, running a short script on sample text, the way a messages app plays it:
   // the question is typed in the box, it is sent and its bubble pops up, three dots show, and the
@@ -52,7 +52,7 @@
     {#if sentOut}
       <div class="motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:slide-in-from-bottom-6 motion-safe:duration-300 motion-safe:origin-bottom-right">
         <Message align="end" aria-label="You" animated={false}>
-          <MessageContent><MessageBubble variant="primary">{question}</MessageBubble></MessageContent>
+          <MessageContent><MessageBubble class="bg-primary text-primary-foreground">{question}</MessageBubble></MessageContent>
         </Message>
       </div>
     {/if}
@@ -77,11 +77,11 @@
 
   <!-- The box is part of the picture, so it is not a working field. -->
   <div inert>
-    <Composer value={typed} variant="filled" onSubmit={() => {}}>
-      <ComposerInput placeholder="Ask anything" minRows={1} />
-      <ComposerToolbar>
-        <span class="ms-auto"><ComposerSubmit /></span>
-      </ComposerToolbar>
+    <Composer value={typed} variant="framed" onSubmit={() => {}}>
+      <ComposerContent placeholder="Ask anything" minRows={1} />
+      <ComposerFooter>
+        <ComposerFooterEnd><ComposerSubmit /></ComposerFooterEnd>
+      </ComposerFooter>
     </Composer>
   </div>
 </div>

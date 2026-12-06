@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HoverMarquee } from "#lib/components/text/hover-marquee/index.js";
+  import { HoverMarquee } from "@airlock/ui/components/text/hover-marquee/index.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { openUrl } from "@tauri-apps/plugin-opener";
@@ -28,17 +28,17 @@
   import { llm } from "#lib/llm.svelte.js";
   import DeleteChatDialog from "#lib/components/app/delete-chat-dialog.svelte";
   import Logo from "#lib/components/app/logo.svelte";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-  } from "#lib/components/ui/dropdown-menu/index.js";
-  import { Input } from "#lib/components/ui/input/index.js";
-  import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
+  } from "@airlock/ui/components/ui/dropdown-menu/index.js";
+  import { Input } from "@airlock/ui/components/ui/input/index.js";
+  import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
 
   // Decision (product): the sidebar answers four questions: where can I go, what did I talk
   // about, can I chat right now, and how do I leave. Chats group themselves by recency, a

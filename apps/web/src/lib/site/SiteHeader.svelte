@@ -1,9 +1,9 @@
 <script lang="ts">
   import { MenuDotsIcon } from "@solar-icons/svelte/linear";
   import { onMount } from "svelte";
-  import { cn } from "#lib/cn.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#lib/components/ui/collapsible/index.js";
+  import { cn } from "@airlock/ui/lib/cn.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@airlock/ui/components/ui/collapsible/index.js";
   import {
     NavigationMenu,
     NavigationMenuContent,
@@ -12,8 +12,8 @@
     NavigationMenuList,
     NavigationMenuTrigger,
     navigationMenuTriggerStyle,
-  } from "#lib/components/ui/navigation-menu/index.js";
-  import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "#lib/components/ui/sheet/index.js";
+  } from "@airlock/ui/components/ui/navigation-menu/index.js";
+  import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@airlock/ui/components/ui/sheet/index.js";
   import Logo from "./Logo.svelte";
   import { RELEASES, REPO, menus, navLinks } from "./content.js";
 

@@ -72,7 +72,7 @@ pub struct OAuthDef {
     #[serde(default)]
     pub client_id_env: String,
     /// Filled from `client_id_env` at load. Empty hides sign-in and API tokens are used.
-    #[serde(skip_deserializing, default)]
+    #[serde(default)]
     pub client_id: String,
     pub authorize_url: String,
     pub token_url: String,

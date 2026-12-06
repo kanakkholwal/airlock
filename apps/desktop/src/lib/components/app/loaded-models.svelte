@@ -16,8 +16,8 @@
     LoadedModelsMemory,
     LoadedModelsTrigger,
     type LoadedModel,
-  } from "#lib/components/ui/loaded-models/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  } from "@airlock/ui/components/ui/loaded-models/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): the in-memory popover is the Baby UI Loaded Models component, fed from
   // Airlock's four kinds of model. It answers what is using memory and how to free it. The speed

@@ -9,7 +9,7 @@
     ImageGenerationMedia,
     ImageGenerationStatus,
     type ImageGenerationPhase,
-  } from "#lib/components/agents/image-generation/index.js";
+  } from "@airlock/ui/components/agents/image-generation/index.js";
 
   // A wide layout: the prompt on one side, typed out as it would be in the app, and the picture
   // being made on the other, big enough to see the dots resolve. It loops between making and

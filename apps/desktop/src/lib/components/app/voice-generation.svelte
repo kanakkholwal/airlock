@@ -6,8 +6,8 @@
   import ModelCard from "#lib/components/app/model-card.svelte";
   import ModelMenu from "#lib/components/app/model-menu.svelte";
   import VoiceStudio from "#lib/components/app/voice-studio.svelte";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { formatBytes } from "#lib/format.js";
   import { languageName, languageSummary } from "#lib/languages.js";
   import { llm } from "#lib/llm.svelte.js";

@@ -5,7 +5,7 @@ import {
   ensureRevealStyle,
   runThemeReveal,
   supportsViewTransition,
-} from "#lib/components/ui/theme-toggle/index.js";
+} from "@airlock/ui/components/ui/theme-toggle/index.js";
 
 export type ThemePreference = "system" | "light" | "dark";
 

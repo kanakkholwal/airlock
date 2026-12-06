@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn } from "#lib/cn.js";
+  import { cn } from "@airlock/ui/lib/cn.js";
 
   // Decision (product): a soft fluid orb. `activity` (0 to 1) speeds the flow and the colour
   // drift while someone speaks or is spoken to, and the glow under it takes the colour on show.

@@ -8,7 +8,7 @@
     CtaBannerNote,
     CtaBannerTitle,
   } from "#lib/components/blocks/cta-banner/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import Buddies from "./Buddies.svelte";
   import { RELEASES } from "./content.js";
 

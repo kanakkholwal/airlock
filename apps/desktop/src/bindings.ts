@@ -2261,7 +2261,11 @@ raised: Notice | null }
  */
 export type OAuthDef = { 
 /**
- * Empty until a client is registered; sign-in then stays hidden and API tokens are used.
+ * Name of the env var holding the client id. The id itself never lives in the catalog.
+ */
+client_id_env?: string; 
+/**
+ * Filled from `client_id_env` at load. Empty hides sign-in and API tokens are used.
  */
 client_id?: string; authorize_url: string; token_url: string; revoke_url?: string | null; scopes: string[]; 
 /**

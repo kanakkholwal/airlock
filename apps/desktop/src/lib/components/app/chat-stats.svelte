@@ -20,9 +20,9 @@
     ContextMeterTitle,
     formatTokens,
     type ContextSegment,
-  } from "#lib/components/agents/context-meter/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Popover, PopoverContent, PopoverTrigger } from "#lib/components/ui/popover/index.js";
+  } from "@airlock/ui/components/agents/context-meter/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Popover, PopoverContent, PopoverTrigger } from "@airlock/ui/components/ui/popover/index.js";
 
   // Decision (product): the context meter answers "will this chat keep working?" and the speed
   // numbers answer "is it fast enough?". The trigger is a bare percentage until the chat gets

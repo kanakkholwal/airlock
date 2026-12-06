@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "#lib/cn.js";
+import { cn } from "@airlock/ui/lib/cn.js";
 import { type FaqItem, faqCategories, faqKey, faqMatches } from "./faq";
 import { type FaqSectionVariant, faqSection } from "./variants";
 import { setFaqSection } from "./context";

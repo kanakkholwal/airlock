@@ -1,7 +1,7 @@
 <script lang="ts">
-import { cn } from "#lib/cn.js";
-import ToggleGroup from "#lib/components/ui/toggle-group/toggle-group.svelte";
-import ToggleGroupItem from "#lib/components/ui/toggle-group/toggle-group-item.svelte";
+import { cn } from "@airlock/ui/lib/cn.js";
+import ToggleGroup from "@airlock/ui/components/ui/toggle-group/toggle-group.svelte";
+import ToggleGroupItem from "@airlock/ui/components/ui/toggle-group/toggle-group-item.svelte";
 import { faqCategory } from "./faq";
 import { faqSectionState } from "./context";
 

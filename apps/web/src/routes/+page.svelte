@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { Footer } from "#lib/components/blocks/footer/index.js";
   import {
     FaqSection,

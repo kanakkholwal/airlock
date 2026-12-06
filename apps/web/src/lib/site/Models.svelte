@@ -2,7 +2,7 @@
   import chat from "@airlock/catalog/chat-models";
   import images from "@airlock/catalog/image-models";
   import voices from "@airlock/catalog/voices";
-  import { Marker } from "#lib/components/text/marker/index.js";
+  import { Marker } from "@airlock/ui/components/text/marker/index.js";
   import Buddies from "./Buddies.svelte";
 
   // Decision (product): this answers one question, "what do I get without setting anything up?".

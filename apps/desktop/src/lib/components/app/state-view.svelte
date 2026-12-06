@@ -7,7 +7,7 @@
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-  } from "#lib/components/ui/empty/index.js";
+  } from "@airlock/ui/components/ui/empty/index.js";
 
   // Decision (product): empty, error and offline screens always say what happened, why it
   // matters, and what to do next. One component so they all look and behave the same.

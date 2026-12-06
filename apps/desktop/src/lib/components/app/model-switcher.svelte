@@ -16,11 +16,11 @@
 
 <script lang="ts">
   import { AltArrowDownIcon, MagnifierIcon } from "@solar-icons/svelte/linear";
-  import { cn } from "#lib/cn.js";
-  import { Popover, PopoverContent, PopoverTrigger } from "#lib/components/ui/popover/index.js";
-  import { RadioGroup, RadioGroupItem } from "#lib/components/ui/radio-group/index.js";
-  import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
+  import { cn } from "@airlock/ui/lib/cn.js";
+  import { Popover, PopoverContent, PopoverTrigger } from "@airlock/ui/components/ui/popover/index.js";
+  import { RadioGroup, RadioGroupItem } from "@airlock/ui/components/ui/radio-group/index.js";
+  import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
 
   // Decision (product): one rail per place a model can run, this computer first, then each linked
   // account. The rail answers "where", the list answers "which", so a growing list of providers

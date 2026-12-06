@@ -8,7 +8,7 @@
     RecordingPillIcon,
     RecordingPillLabel,
     RecordingPillMeter,
-  } from "#lib/components/agents/recording-pill/index.js";
+  } from "@airlock/ui/components/agents/recording-pill/index.js";
   import { noticeDisplay } from "#lib/dictation/notices.js";
   import { isNoticeState, OverlaySession } from "#lib/dictation/overlay.svelte.js";
   import "./overlay.css";

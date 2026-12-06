@@ -1,9 +1,9 @@
 <script lang="ts">
-import Accordion from "#lib/components/ui/accordion/accordion.svelte";
-import AccordionContent from "#lib/components/ui/accordion/accordion-content.svelte";
-import AccordionItem from "#lib/components/ui/accordion/accordion-item.svelte";
-import AccordionTrigger from "#lib/components/ui/accordion/accordion-trigger.svelte";
-import { cn } from "#lib/cn.js";
+import Accordion from "@airlock/ui/components/ui/accordion/accordion.svelte";
+import AccordionContent from "@airlock/ui/components/ui/accordion/accordion-content.svelte";
+import AccordionItem from "@airlock/ui/components/ui/accordion/accordion-item.svelte";
+import AccordionTrigger from "@airlock/ui/components/ui/accordion/accordion-trigger.svelte";
+import { cn } from "@airlock/ui/lib/cn.js";
 import {
 	type FaqItem,
 	faqCategory,

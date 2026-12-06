@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "#lib/cn.js";
+import { cn } from "@airlock/ui/lib/cn.js";
 import { BANNER_BANDS, BANNER_DEFAULTS, BANNER_LINES, BANNER_NOISE } from "./banner";
 import { ctaBannerStyles } from "./context";
 

@@ -8,17 +8,17 @@
   import HfStats from "#lib/components/app/hf-stats.svelte";
   import PublisherLink from "#lib/components/app/publisher-link.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
-  import { HoverMarquee } from "#lib/components/text/hover-marquee/index.js";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "#lib/components/ui/drawer/index.js";
-  import { Markdown } from "#lib/components/ui/markdown/index.js";
-  import { Progress } from "#lib/components/ui/progress/index.js";
-  import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
+  import { HoverMarquee } from "@airlock/ui/components/text/hover-marquee/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@airlock/ui/components/ui/drawer/index.js";
+  import { Markdown } from "@airlock/ui/components/ui/markdown/index.js";
+  import { Progress } from "@airlock/ui/components/ui/progress/index.js";
+  import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
   import { cleanReadme } from "#lib/readme-clean.js";
-  import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.js";
+  import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
 
   // Decision (product): a wide side drawer, not a dialog, so the results stay visible behind it.
   // Files and the model card are two tabs; a side column keeps the facts that decide whether to

@@ -7,8 +7,8 @@
   import SettingsGroup from "#lib/components/app/settings-group.svelte";
   import SettingsSkeleton from "#lib/components/app/settings-skeleton.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): a linked account is one more source in the model store. Its models are
   // grouped by what they do, in the same order everywhere, so chat models come first and the

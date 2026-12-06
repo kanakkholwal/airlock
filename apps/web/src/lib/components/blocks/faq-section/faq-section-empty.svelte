@@ -1,6 +1,6 @@
 <script lang="ts">
-import Button from "#lib/components/ui/button/button.svelte";
-import { cn } from "#lib/cn.js";
+import Button from "@airlock/ui/components/ui/button/button.svelte";
+import { cn } from "@airlock/ui/lib/cn.js";
 import { faqSectionState } from "./context";
 
 let { class: classProp }: { class?: string } = $props();

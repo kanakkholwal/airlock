@@ -27,7 +27,7 @@
     ImageGallery,
     ImageGalleryEmpty,
     ImageGalleryGrid,
-  } from "#lib/components/ui/image-gallery/index.js";
+  } from "@airlock/ui/components/ui/image-gallery/index.js";
   import {
     ImageViewer,
     ImageViewerBody,
@@ -41,8 +41,8 @@
     ImageViewerStage,
     ImageViewerToolbar,
     ImageViewerZoom,
-  } from "#lib/components/ui/image-viewer/index.js";
-  import { EmptyHeader } from "#lib/components/ui/empty/index.js";
+  } from "@airlock/ui/components/ui/image-viewer/index.js";
+  import { EmptyHeader } from "@airlock/ui/components/ui/empty/index.js";
   import PageScroll from "#lib/components/app/page-scroll.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
   import {
@@ -56,18 +56,18 @@
     ImageGenerationRetry,
     ImageGenerationStatus,
     type ImageGenerationPhase,
-  } from "#lib/components/agents/image-generation/index.js";
-  import { Composer, ComposerInput, ComposerSubmit, ComposerToolbar } from "#lib/components/agents/composer/index.js";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#lib/components/ui/collapsible/index.js";
-  import { Spinner } from "#lib/components/ui/spinner/index.js";
-  import { Input } from "#lib/components/ui/input/index.js";
-  import { Select, SelectContent, SelectItem, SelectTrigger } from "#lib/components/ui/select/index.js";
-  import { Stepper } from "#lib/components/ui/stepper/index.js";
-  import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.js";
-  import { ToggleGroup, ToggleGroupItem } from "#lib/components/ui/toggle-group/index.js";
+  } from "@airlock/ui/components/agents/image-generation/index.js";
+  import { Composer, ComposerInput, ComposerSubmit, ComposerToolbar } from "@airlock/ui/components/agents/composer/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@airlock/ui/components/ui/collapsible/index.js";
+  import { Spinner } from "@airlock/ui/components/ui/spinner/index.js";
+  import { Input } from "@airlock/ui/components/ui/input/index.js";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
+  import { Stepper } from "@airlock/ui/components/ui/stepper/index.js";
+  import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
+  import { ToggleGroup, ToggleGroupItem } from "@airlock/ui/components/ui/toggle-group/index.js";
 
   // Decision (product): two places, not one. Create is the studio: what is being made now,
   // large, with the box to describe the next one pinned at the bottom like chat. Gallery is

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Button from "#lib/components/ui/button/button.svelte";
-import type { ButtonVariant } from "#lib/components/ui/button/variants.js";
+import Button from "@airlock/ui/components/ui/button/button.svelte";
+import type { ButtonVariant } from "@airlock/ui/components/ui/button/variants.js";
 
 let {
 	href,

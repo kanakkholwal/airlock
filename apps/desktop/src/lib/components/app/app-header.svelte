@@ -2,18 +2,18 @@
   import { MenuDotsIcon } from "@solar-icons/svelte/linear";
   import LoadedModels from "#lib/components/app/loaded-models.svelte";
   import ChatStats from "#lib/components/app/chat-stats.svelte";
-  import { HoverMarquee } from "#lib/components/text/hover-marquee/index.js";
+  import { HoverMarquee } from "@airlock/ui/components/text/hover-marquee/index.js";
   import { chat } from "#lib/chat.svelte.js";
   import { llm } from "#lib/llm.svelte.js";
   import DeleteChatDialog from "#lib/components/app/delete-chat-dialog.svelte";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-  } from "#lib/components/ui/dropdown-menu/index.js";
-  import { Input } from "#lib/components/ui/input/index.js";
+  } from "@airlock/ui/components/ui/dropdown-menu/index.js";
+  import { Input } from "@airlock/ui/components/ui/input/index.js";
 
   // Decision (product): the header says where you are and links what the chat runs on. The
   // title updates when the auto title arrives, which is the feedback that it worked.

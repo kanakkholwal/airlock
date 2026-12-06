@@ -2,8 +2,8 @@
 import type { Snippet } from "svelte";
 import { untrack } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import Button from "#lib/components/ui/button/button.svelte";
-import { cn } from "#lib/cn.js";
+import Button from "@airlock/ui/components/ui/button/button.svelte";
+import { cn } from "@airlock/ui/lib/cn.js";
 import {
 	ORBIT_HERO_LABELS,
 	ORBIT_HERO_TONES,

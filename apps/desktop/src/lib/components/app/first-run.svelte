@@ -1,10 +1,10 @@
 <script lang="ts">
   import { CheckCircleIcon, DangerTriangleIcon, Rocket2Icon } from "@solar-icons/svelte/linear";
   import { llm, type SetupStep } from "#lib/llm.svelte.js";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Progress } from "#lib/components/ui/progress/index.js";
-  import { Spinner } from "#lib/components/ui/spinner/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Progress } from "@airlock/ui/components/ui/progress/index.js";
+  import { Spinner } from "@airlock/ui/components/ui/spinner/index.js";
 
   // Decision (product): onboarding builds, it does not explain. One button fetches the
   // recommended engine and model and loads them, then you are in a working chat. Choosing

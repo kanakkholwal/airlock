@@ -3,9 +3,9 @@
   import { FolderOpenIcon, MagicWandIcon, TrashBin2Icon } from "@solar-icons/svelte/linear";
   import type { ImageInfo } from "../../../bindings";
   import { formatDate } from "#lib/format.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { CopyButton } from "#lib/components/ui/copy-button/index.js";
-  import { ImageViewerDetails, ImageViewerTitle, useImageViewer } from "#lib/components/ui/image-viewer/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { CopyButton } from "@airlock/ui/components/ui/copy-button/index.js";
+  import { ImageViewerDetails, ImageViewerTitle, useImageViewer } from "@airlock/ui/components/ui/image-viewer/index.js";
 
   // What goes in the Image Viewer's details panel: the prompt, how the picture was made, and what
   // you can do with it. A picture on this computer is a file, so the action is "show in folder".

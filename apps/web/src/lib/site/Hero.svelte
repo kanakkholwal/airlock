@@ -24,8 +24,8 @@
     OrbitHeroSubheading,
     OrbitHeroTitle,
   } from "#lib/components/blocks/orbit-hero/index.js";
-  import { DiaText } from "#lib/components/text/dia-text/index.js";
-  import { RevealText } from "#lib/components/text/reveal-text/index.js";
+  import { DiaText } from "@airlock/ui/components/text/dia-text/index.js";
+  import { RevealText } from "@airlock/ui/components/text/reveal-text/index.js";
   import { RELEASES, REPO } from "./content.js";
 
   // Decision (product): the hero is the airlock itself, a chamber with the studio's tools turning

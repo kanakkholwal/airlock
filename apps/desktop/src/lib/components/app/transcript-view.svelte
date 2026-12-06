@@ -3,15 +3,15 @@
   import type { HistoryEntry } from "../../../bindings";
   import { speech } from "#lib/speech.svelte.js";
   import { stamp, timestamped, toSrt, toVtt } from "#lib/transcript.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { CopyButton } from "#lib/components/ui/copy-button/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { CopyButton } from "@airlock/ui/components/ui/copy-button/index.js";
   import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-  } from "#lib/components/ui/dropdown-menu/index.js";
-  import { ToggleGroup, ToggleGroupItem } from "#lib/components/ui/toggle-group/index.js";
+  } from "@airlock/ui/components/ui/dropdown-menu/index.js";
+  import { ToggleGroup, ToggleGroupItem } from "@airlock/ui/components/ui/toggle-group/index.js";
 
   // Decision (product): a recording of a podcast or a meeting is read by time, a dictation is
   // read as text. Files that have times offer both views, and the default is a setting, so people

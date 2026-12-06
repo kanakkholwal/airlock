@@ -1,6 +1,6 @@
 <script lang="ts">
-import { cn } from "#lib/cn.js";
-import SearchInput from "#lib/components/ui/search-input/search-input.svelte";
+import { cn } from "@airlock/ui/lib/cn.js";
+import SearchInput from "@airlock/ui/components/ui/search-input/search-input.svelte";
 import { faqSectionState } from "./context";
 
 let {

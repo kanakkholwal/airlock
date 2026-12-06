@@ -13,7 +13,7 @@
   import { voicegen } from "#lib/voicegen.svelte.js";
   import { languageSummary } from "#lib/languages.js";
   import VoiceStudio from "#lib/components/app/voice-studio.svelte";
-  import { Select, SelectContent, SelectItem, SelectTrigger } from "#lib/components/ui/select/index.js";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
   import VoiceControl from "#lib/components/app/voice-control.svelte";
   import VoiceComposer from "#lib/components/app/voice-composer.svelte";
   import CardSkeleton from "#lib/components/app/card-skeleton.svelte";
@@ -22,8 +22,8 @@
   import PageScroll from "#lib/components/app/page-scroll.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
   import FluidOrb from "#lib/components/app/fluid-orb.svelte";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): Voice is where you turn text you have into speech: paste it, pick a
   // voice, listen. Chat replies use the same voice and speed through the speaker button, so

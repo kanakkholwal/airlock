@@ -13,9 +13,9 @@
   import AppHeader from "#lib/components/app/app-header.svelte";
   import AppSidebar from "#lib/components/app/app-sidebar.svelte";
   import LoadedModels from "#lib/components/app/loaded-models.svelte";
-  import { ErrorBoundary } from "#lib/components/ui/error-boundary/index.js";
-  import { Toaster } from "#lib/components/ui/toast/index.js";
-  import { TooltipProvider } from "#lib/components/ui/tooltip/index.js";
+  import { ErrorBoundary } from "@airlock/ui/components/ui/error-boundary/index.js";
+  import { Toaster } from "@airlock/ui/components/ui/toast/index.js";
+  import { TooltipProvider } from "@airlock/ui/components/ui/tooltip/index.js";
 
   let { children } = $props();
 

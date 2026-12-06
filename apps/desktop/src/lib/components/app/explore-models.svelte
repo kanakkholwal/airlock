@@ -10,14 +10,14 @@
   import { hfUrl, modelNameOf, publisherOf } from "#lib/publisher.js";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import StateView from "#lib/components/app/state-view.svelte";
-  import { HoverMarquee } from "#lib/components/text/hover-marquee/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Input } from "#lib/components/ui/input/index.js";
-  import { Select, SelectContent, SelectItem, SelectTrigger } from "#lib/components/ui/select/index.js";
-  import { Spinner } from "#lib/components/ui/spinner/index.js";
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
-  import { ToggleGroup, ToggleGroupItem } from "#lib/components/ui/toggle-group/index.js";
+  import { HoverMarquee } from "@airlock/ui/components/text/hover-marquee/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Input } from "@airlock/ui/components/ui/input/index.js";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
+  import { Spinner } from "@airlock/ui/components/ui/spinner/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
+  import { ToggleGroup, ToggleGroupItem } from "@airlock/ui/components/ui/toggle-group/index.js";
 
   // Decision (product): Explore is for adding a model that is not in the short recommended list.
   // It only searches GGUF models, since that is what the engine runs, and it says so in each

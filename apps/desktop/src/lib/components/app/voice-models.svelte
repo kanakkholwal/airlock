@@ -14,9 +14,9 @@
   import ModelMenu from "#lib/components/app/model-menu.svelte";
   import DownloadProgress from "#lib/components/app/download-progress.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): reading aloud works out of the box with the system voice. This card is
   // the upgrade: one download of natural voices that also run on this computer. Hearing a voice

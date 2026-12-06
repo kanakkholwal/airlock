@@ -11,7 +11,7 @@
     DownloadCardStats,
     DownloadCardText,
     DownloadCardTitle,
-  } from "#lib/components/ui/download-card/index.js";
+  } from "@airlock/ui/components/ui/download-card/index.js";
 
   // One place that turns Airlock's download state into the Baby UI Download Card, so every
   // download in the app, from an engine to a voice pack, reads the same way.

@@ -6,8 +6,8 @@
     VoicePickerSample,
     VoicePickerSelect,
     VoicePickerSpeed,
-  } from "#lib/components/agents/voice-picker/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
+  } from "@airlock/ui/components/agents/voice-picker/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
 
   // Decision (product): choosing a voice and hearing it are one gesture, so this is the Baby UI
   // Voice Picker fed from Airlock's voice pack, with the model it belongs to named above it.

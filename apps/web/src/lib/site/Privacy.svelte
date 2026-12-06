@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Marker } from "#lib/components/text/marker/index.js";
+  import { Marker } from "@airlock/ui/components/text/marker/index.js";
   import Buddies from "./Buddies.svelte";
   import TornEdge from "./TornEdge.svelte";
   import { ledger } from "./content.js";

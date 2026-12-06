@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
-  import { Card } from "#lib/components/ui/card/index.js";
+  import { Card } from "@airlock/ui/components/ui/card/index.js";
 
   // Decision (product): every model, engine and voice on the Models page is one card with the
   // same bones: icon, name and badges, one line of what it is, a quiet facts line, and its

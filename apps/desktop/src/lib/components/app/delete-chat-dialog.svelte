@@ -10,7 +10,7 @@
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-  } from "#lib/components/ui/alert-dialog/index.js";
+  } from "@airlock/ui/components/ui/alert-dialog/index.js";
 
   // One confirmation for every place a chat can be deleted (sidebar row, chat header).
   let {

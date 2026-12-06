@@ -8,35 +8,35 @@
   import EngineBanner from "#lib/components/app/engine-banner.svelte";
   import FirstRun from "#lib/components/app/first-run.svelte";
   import { llm } from "#lib/llm.svelte.js";
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
   import PageHeader from "#lib/components/app/page-header.svelte";
   import {
     Attachment,
     AttachmentPreview,
     Attachments,
-  } from "#lib/components/agents/attachment/index.js";
+  } from "@airlock/ui/components/agents/attachment/index.js";
   import {
     Conversation,
     ConversationContent,
     ConversationScrollButton,
-  } from "#lib/components/agents/conversation/index.js";
+  } from "@airlock/ui/components/agents/conversation/index.js";
   import {
     Message,
     MessageBubble,
     MessageContent,
-  } from "#lib/components/agents/message/index.js";
+  } from "@airlock/ui/components/agents/message/index.js";
   import {
     MessageActions,
     MessageActionsBar,
     MessageActionsCopy,
     MessageActionsRegenerate,
-  } from "#lib/components/agents/message-actions/index.js";
+  } from "@airlock/ui/components/agents/message-actions/index.js";
   import Thinking from "#lib/components/app/thinking.svelte";
   import {
     StreamingText,
     StreamingTextContent,
     StreamingTextFooter,
-  } from "#lib/components/agents/streaming-text/index.js";
+  } from "@airlock/ui/components/agents/streaming-text/index.js";
 
   const fileName = (path: string) => path.split(/[\\/]/).pop() ?? "image";
 </script>

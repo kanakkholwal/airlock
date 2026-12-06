@@ -8,7 +8,7 @@
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-  } from "#lib/components/ui/alert-dialog/index.js";
+  } from "@airlock/ui/components/ui/alert-dialog/index.js";
 
   // One confirmation for destructive actions that cannot be undone.
   let {

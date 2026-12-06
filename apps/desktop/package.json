@@ -21,8 +21,7 @@
     "app:dev:cpu": "tauri dev",
     "app:build:cpu": "tauri build",
     "app:test": "cargo test --manifest-path src-tauri/Cargo.toml --features vulkan",
-    "test": "vitest run",
-    "ui:relativize": "node scripts/relativize-imports.mjs"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.1",
@@ -38,6 +37,7 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
+    "@airlock/ui": "workspace:*",
     "@docvia/markdown": "^3.0.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

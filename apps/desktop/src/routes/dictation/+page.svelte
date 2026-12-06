@@ -24,17 +24,17 @@
   import SetupStep from "#lib/components/app/setup-step.svelte";
   import SettingsGroup from "#lib/components/app/settings-group.svelte";
   import SettingsSkeleton from "#lib/components/app/settings-skeleton.svelte";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Progress } from "#lib/components/ui/progress/index.js";
-  import { Select, SelectContent, SelectItem, SelectTrigger } from "#lib/components/ui/select/index.js";
-  import { ShortcutRecorder } from "#lib/components/ui/shortcut-recorder/index.js";
-  import { Switch } from "#lib/components/ui/switch/index.js";
-  import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.js";
-  import { CopyButton } from "#lib/components/ui/copy-button/index.js";
-  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#lib/components/ui/collapsible/index.js";
-  import { TagInput } from "#lib/components/ui/tag-input/index.js";
-  import { Textarea } from "#lib/components/ui/textarea/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Progress } from "@airlock/ui/components/ui/progress/index.js";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
+  import { ShortcutRecorder } from "@airlock/ui/components/ui/shortcut-recorder/index.js";
+  import { Switch } from "@airlock/ui/components/ui/switch/index.js";
+  import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
+  import { CopyButton } from "@airlock/ui/components/ui/copy-button/index.js";
+  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@airlock/ui/components/ui/collapsible/index.js";
+  import { TagInput } from "@airlock/ui/components/ui/tag-input/index.js";
+  import { Textarea } from "@airlock/ui/components/ui/textarea/index.js";
   import { isMac } from "#lib/dictation/access.js";
 
   // Decision (product): people open this to set talking-to-text up once, check it works, and

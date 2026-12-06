@@ -21,15 +21,15 @@
   import PageHeader from "#lib/components/app/page-header.svelte";
   import PageScroll from "#lib/components/app/page-scroll.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { CopyButton } from "#lib/components/ui/copy-button/index.js";
-  import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#lib/components/ui/dialog/index.js";
-  import { Input } from "#lib/components/ui/input/index.js";
-  import { Progress } from "#lib/components/ui/progress/index.js";
-  import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.js";
-  import { Tooltip, TooltipContent, TooltipTrigger } from "#lib/components/ui/tooltip/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { CopyButton } from "@airlock/ui/components/ui/copy-button/index.js";
+  import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@airlock/ui/components/ui/dialog/index.js";
+  import { Input } from "@airlock/ui/components/ui/input/index.js";
+  import { Progress } from "@airlock/ui/components/ui/progress/index.js";
+  import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
+  import { Tooltip, TooltipContent, TooltipTrigger } from "@airlock/ui/components/ui/tooltip/index.js";
 
   // Decision (product): the library is the one place that shows everything Airlock keeps for you,
   // and the place where you decide what could ever leave this computer. Everything starts

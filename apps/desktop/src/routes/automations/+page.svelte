@@ -17,14 +17,14 @@
   import PageHeader from "#lib/components/app/page-header.svelte";
   import PageScroll from "#lib/components/app/page-scroll.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#lib/components/ui/dialog/index.js";
-  import { Input } from "#lib/components/ui/input/index.js";
-  import { Label } from "#lib/components/ui/label/index.js";
-  import { Select, SelectContent, SelectItem, SelectTrigger } from "#lib/components/ui/select/index.js";
-  import { Switch } from "#lib/components/ui/switch/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@airlock/ui/components/ui/dialog/index.js";
+  import { Input } from "@airlock/ui/components/ui/input/index.js";
+  import { Label } from "@airlock/ui/components/ui/label/index.js";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
+  import { Switch } from "@airlock/ui/components/ui/switch/index.js";
 
   // Decision (product): automations run on this computer, in the user's own time zone, with local
   // models only, so scheduled work never spends tokens. They run while Airlock is open; a run

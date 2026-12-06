@@ -18,6 +18,6 @@
     "test": "pnpm -r test",
     "clean": "pnpm --filter @airlock/desktop clean",
     "version:set": "node scripts/set-version.mjs",
-    "ui:relativize": "pnpm --filter @airlock/desktop ui:relativize"
+    "ui:relativize": "pnpm --filter @airlock/ui ui:relativize"
   }
 }

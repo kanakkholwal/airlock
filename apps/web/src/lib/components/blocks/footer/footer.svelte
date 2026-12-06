@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { cn } from "#lib/cn.js";
+import { cn } from "@airlock/ui/lib/cn.js";
 import NotchedShelf from "#lib/components/blocks/notched-shelf/notched-shelf.svelte";
 import { type FooterLayout, footer } from "./variants";
 import type { FooterColumn, FooterLink, FooterSocialLink, FooterStatus } from "./types";

@@ -1,0 +1,42 @@
+{
+  "name": "@airlock/ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "svelte": "./src/index.ts",
+  "exports": {
+    "./components/*.svelte": {
+      "svelte": "./src/components/*.svelte",
+      "default": "./src/components/*.svelte"
+    },
+    "./components/*.js": {
+      "types": "./src/components/*.ts",
+      "default": "./src/components/*.ts"
+    },
+    "./lib/*.js": {
+      "types": "./src/lib/*.ts",
+      "default": "./src/lib/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "ui:relativize": "node relativize-imports.mjs"
+  },
+  "dependencies": {
+    "@docvia/markdown": "^3.0.0",
+    "@solar-icons/svelte": "^2.6.1",
+    "bits-ui": "^2.21.0",
+    "clsx": "^2.1.1",
+    "svelte-sonner": "^1.2.3",
+    "tailwind-merge": "^3.7.0",
+    "tailwind-variants": "^4.0.2",
+    "vaul-svelte": "1.0.0-next.7"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "imports": {
+    "#lib/components/*": "./src/components/*",
+    "#lib/*": "./src/lib/*"
+  }
+}

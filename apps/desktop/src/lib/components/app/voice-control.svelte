@@ -11,9 +11,9 @@
     SpeechPlayerProgress,
     SpeechPlayerRate,
     SpeechPlayerStop,
-  } from "#lib/components/agents/speech-player/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Popover, PopoverContent, PopoverTrigger } from "#lib/components/ui/popover/index.js";
+  } from "@airlock/ui/components/agents/speech-player/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Popover, PopoverContent, PopoverTrigger } from "@airlock/ui/components/ui/popover/index.js";
 
   // Decision (product): while anything is being read aloud, the Baby UI Speech Player sits in a
   // slim row at the top of the page, so you can pause, stop or change speed and voice without

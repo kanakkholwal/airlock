@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { LiveTranscript, LiveTranscriptBody, LiveTranscriptStatus } from "#lib/components/agents/live-transcript/index.js";
-  import { RevealText } from "#lib/components/text/reveal-text/index.js";
-  import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.js";
+  import { LiveTranscript, LiveTranscriptBody, LiveTranscriptStatus } from "@airlock/ui/components/agents/live-transcript/index.js";
+  import { RevealText } from "@airlock/ui/components/text/reveal-text/index.js";
+  import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
   import Buddies from "./Buddies.svelte";
   import ChatDemo from "./ChatDemo.svelte";
   import ImageDemo from "./ImageDemo.svelte";

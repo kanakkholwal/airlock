@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../packages/ui/src";
 @import "./theme.css";
 @import "@fontsource-variable/inter";
 

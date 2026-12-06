@@ -6,9 +6,9 @@
     VoicePickerSample,
     VoicePickerSelect,
     VoicePickerSpeed,
-  } from "#lib/components/agents/voice-picker/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Spinner } from "#lib/components/ui/spinner/index.js";
+  } from "@airlock/ui/components/agents/voice-picker/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Spinner } from "@airlock/ui/components/ui/spinner/index.js";
 
   // Decision (product): one card holds everything for a reading: the text, then a single bar with
   // the voice, a sample, the speed, and the main button. Nothing repeats what the page or the

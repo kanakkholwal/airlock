@@ -1,7 +1,7 @@
 <script lang="ts">
   import { MenuDotsIcon } from "@solar-icons/svelte/linear";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "#lib/components/ui/dropdown-menu/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@airlock/ui/components/ui/dropdown-menu/index.js";
 
   // The less common actions on a card (test, delete) live here so the card shows one main button.
   let {

@@ -8,10 +8,10 @@
   import SettingRow from "#lib/components/app/setting-row.svelte";
   import SettingsGroup from "#lib/components/app/settings-group.svelte";
   import SettingsSkeleton from "#lib/components/app/settings-skeleton.svelte";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Input } from "#lib/components/ui/input/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Input } from "@airlock/ui/components/ui/input/index.js";
 
   // Decision (product): linking an account is a key paste, not a setup tour. The app checks the
   // key, picks the account when there is one, and shows what each account can do. The person
@@ -85,7 +85,7 @@
         </Button>
       </SettingRow>
     {/if}
-    <SettingRow icon={KeyMinimalisticIcon} title={connections.canSignIn("cloudflare") ? "Or use an API token" : "API token"} description={cloudflare ? `Needs: ${cloudflare.permissions.join(", ")}, Account Settings Read.` : undefined}>
+    <SettingRow icon={KeyMinimalisticIcon} title={connections.canSignIn("cloudflare") ? "Or use an API token" : "API token"} description={cloudflare ? `Needs: ${(cloudflare.permissions ?? []).join(", ")}, Account Settings Read.` : undefined}>
       <div class="flex items-center gap-2">
         {#if cloudflare?.token_url}
           <Button size="sm" variant="ghost" onclick={() => openUrl(cloudflare.token_url ?? "")}>Create one</Button>

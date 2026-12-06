@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
 
   // Same shape as SettingsGroup and SettingRow, so the page does not jump when it loads.
   let { groups = 3, rows = 2 }: { groups?: number; rows?: number } = $props();

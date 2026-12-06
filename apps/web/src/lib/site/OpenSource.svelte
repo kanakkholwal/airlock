@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import Buddies from "./Buddies.svelte";
   import { REPO } from "./content.js";
 

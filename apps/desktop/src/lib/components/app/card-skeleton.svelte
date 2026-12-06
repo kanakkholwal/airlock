@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
 
   // Placeholder for a model or engine card while the catalog loads.
   let { count = 2 }: { count?: number } = $props();

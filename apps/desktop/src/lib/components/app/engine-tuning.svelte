@@ -1,10 +1,10 @@
 <script lang="ts">
   import SettingRow from "#lib/components/app/setting-row.svelte";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#lib/components/ui/collapsible/index.js";
-  import { NumberInput } from "#lib/components/ui/number-input/index.js";
-  import { Switch } from "#lib/components/ui/switch/index.js";
-  import { ToggleGroup, ToggleGroupItem } from "#lib/components/ui/toggle-group/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@airlock/ui/components/ui/collapsible/index.js";
+  import { NumberInput } from "@airlock/ui/components/ui/number-input/index.js";
+  import { Switch } from "@airlock/ui/components/ui/switch/index.js";
+  import { ToggleGroup, ToggleGroupItem } from "@airlock/ui/components/ui/toggle-group/index.js";
   import { llm } from "#lib/llm.svelte.js";
   import type { Tuning } from "../../../bindings";
 

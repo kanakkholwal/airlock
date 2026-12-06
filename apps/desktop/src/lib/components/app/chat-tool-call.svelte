@@ -10,8 +10,8 @@
     ApprovalGateReceipt,
     ApprovalGateSummary,
     ApprovalGateTitle,
-  } from "#lib/components/agents/approval-gate/index.js";
-  import { Tool, ToolContent, ToolCopy, ToolActions, ToolInput, ToolOutput, ToolTrigger } from "#lib/components/agents/tool/index.js";
+  } from "@airlock/ui/components/agents/approval-gate/index.js";
+  import { Tool, ToolContent, ToolCopy, ToolActions, ToolInput, ToolOutput, ToolTrigger } from "@airlock/ui/components/agents/tool/index.js";
 
   // Decision (product): every step the assistant takes with a tool is visible, in order, in the
   // reply: what it did in words, what it sent and what came back. A step that needs a yes opens

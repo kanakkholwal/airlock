@@ -12,7 +12,7 @@
   import VoiceGeneration from "#lib/components/app/voice-generation.svelte";
   import VoiceModels from "#lib/components/app/voice-models.svelte";
   import EngineTuning from "#lib/components/app/engine-tuning.svelte";
-  import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.js";
+  import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
   import { ChatLineIcon, CpuBoltIcon, CpuIcon, DocumentTextIcon, DownloadMinimalisticIcon, DangerTriangleIcon, EyeIcon, MonitorIcon } from "@solar-icons/svelte/linear";
   import { inTauri } from "#lib/env.js";
   import CardSkeleton from "#lib/components/app/card-skeleton.svelte";
@@ -20,12 +20,12 @@
   import StateView from "#lib/components/app/state-view.svelte";
   import { llm } from "#lib/llm.svelte.js";
   import { rateSpeed, speedLabel, type SpeedRating } from "#lib/speed.js";
-  import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
-  import { Badge } from "#lib/components/ui/badge/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
   import ModelCard from "#lib/components/app/model-card.svelte";
   import ModelMenu from "#lib/components/app/model-menu.svelte";
-  import { Spinner } from "#lib/components/ui/spinner/index.js";
+  import { Spinner } from "@airlock/ui/components/ui/spinner/index.js";
   import DownloadProgress from "#lib/components/app/download-progress.svelte";
 
   // The tab lives in the URL, so other screens can link straight to Speech or Explore.

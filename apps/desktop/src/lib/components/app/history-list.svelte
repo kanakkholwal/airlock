@@ -8,12 +8,12 @@
     TranscriptRowCopy,
     TranscriptRowHeader,
     TranscriptRowTitle,
-  } from "#lib/components/agents/transcript-row/index.js";
+  } from "@airlock/ui/components/agents/transcript-row/index.js";
   import ConfirmDialog from "#lib/components/app/confirm-dialog.svelte";
   import TranscriptView from "#lib/components/app/transcript-view.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
-  import { Button } from "#lib/components/ui/button/index.js";
-  import { Skeleton } from "#lib/components/ui/skeleton/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
 
   // Decision (product): history exists so a dictation is never lost when the paste goes to the
   // wrong place. Copy is the main action; starring keeps a line you want to find again.
