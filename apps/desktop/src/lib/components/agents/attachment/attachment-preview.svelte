@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../cn.js";
-import { ATTACHMENT_ICON, attachment, fileType } from "./variants";
+import { cn } from "#lib/cn.js";
+import { ATTACHMENT_ERROR_ICON, ATTACHMENT_GLYPHS, attachment } from "./variants";
 import { attachmentState } from "./context";
 
 let {
@@ -15,26 +15,23 @@ let {
 
 const ctx = attachmentState("AttachmentPreview");
 const s = $derived(attachment({ variant: ctx.variant, status: ctx.status }));
-const type = $derived(fileType(ctx.name));
-const ring = $derived(ctx.variant !== "card" && ctx.status === "uploading");
+const ring = $derived(ctx.variant === "tile" && ctx.status === "uploading");
+const glyph = $derived(ATTACHMENT_GLYPHS[ctx.kind]);
 const circumference = 2 * Math.PI * 9;
 </script>
 
 <span aria-hidden="true" data-slot="attachment-preview" class={cn(s.preview(), classProp)} {...rest}>
 	{#if src && ctx.status !== "error"}
 		<img {src} alt="" class={s.image()} />
-	{:else if ctx.status === "error" || !type}
-		<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-			<path
-				d={ATTACHMENT_ICON[ctx.status === "error" ? "error" : "file"]}
-				stroke="currentColor"
-				stroke-width="1.2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
+	{:else if ctx.status === "error"}
+		<svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class={s.glyph()}>
+			<path d={ATTACHMENT_ERROR_ICON} stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
 		</svg>
 	{:else}
-		<span class={s.type()}>{type}</span>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class={s.glyph()}>
+			<path d={glyph.shape} fill="currentColor" fill-opacity="0.18" />
+			<path d={glyph.detail} />
+		</svg>
 	{/if}
 	{#if ring}
 		<span class={s.ring()}>

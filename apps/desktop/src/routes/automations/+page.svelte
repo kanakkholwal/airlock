@@ -141,7 +141,7 @@
           <p class="text-sm font-medium">Time zone</p>
           <p class="text-sm text-muted-foreground">Schedules follow this zone. Now: {automations.zone?.effective ?? "..."}</p>
         </div>
-        <Select items={zones} value={automations.zone?.setting ?? "system"} onValueChange={(v) => void changeZone(v)}>
+        <Select items={zones} bind:value={() => automations.zone?.setting ?? "system", (v) => void changeZone(v)}>
           <SelectTrigger class="w-64"><span class="truncate">{zones.find((z) => z.value === (automations.zone?.setting ?? "system"))?.label}</span></SelectTrigger>
           <SelectContent align="end">
             {#each zones as z (z.value)}<SelectItem value={z.value}>{z.label}</SelectItem>{/each}
@@ -203,7 +203,7 @@
   </div>
 </PageScroll>
 
-<Dialog bind:open={editOpen} size="md">
+<Dialog bind:open={editOpen}>
   <DialogContent>
     <DialogTitle>{editing === null ? "New automation" : "Edit automation"}</DialogTitle>
     <DialogDescription>Runs on this computer, in the time zone above.</DialogDescription>

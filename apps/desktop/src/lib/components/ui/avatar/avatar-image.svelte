@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Avatar as AvatarPrimitive } from "bits-ui";
-import { cn } from "../../../cn.js";
+import { cn } from "#lib/cn.js";
 import { getAvatar } from "./context";
 
 let { src, alt = "", class: classProp, ...rest }: AvatarPrimitive.ImageProps = $props();

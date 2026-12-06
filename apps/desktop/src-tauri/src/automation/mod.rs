@@ -5,9 +5,12 @@
 //! Decision (product): runs only happen while Airlock is open. A run missed while it was closed
 //! is skipped or run once on launch, per the automation's `catchup`.
 
+pub mod recipe;
 pub mod schedule;
 
 use crate::library::{self, Library};
+use recipe::Recipe;
+use std::sync::atomic::AtomicBool;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -21,7 +24,7 @@ const TICK: Duration = Duration::from_secs(30);
 /// A run later than this after its time counts as missed (laptop asleep, app closed).
 const GRACE_MS: i64 = 120_000;
 const FIRST_LOOKBACK_MS: i64 = 24 * 3_600_000;
-const ACTIONS: &[&str] = &["summarize_new"];
+const ACTIONS: &[&str] = &["summarize_new", "recipe"];
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 pub struct Automation {
@@ -34,6 +37,8 @@ pub struct Automation {
     pub catchup: String,
     pub next_run_ms: Option<f64>,
     pub last_run_ms: Option<f64>,
+    /// The steps, when `action` is `recipe`.
+    pub recipe: Option<Recipe>,
 }
 
 #[derive(Debug, Clone, Deserialize, Type)]
@@ -44,6 +49,9 @@ pub struct AutomationInput {
     pub action: String,
     pub enabled: bool,
     pub catchup: String,
+    #[serde(default)]
+    #[specta(optional)]
+    pub recipe: Option<Recipe>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -98,7 +106,12 @@ pub(crate) fn init(conn: &Connection) -> rusqlite::Result<()> {
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );",
-    )
+    )?;
+    // Added after the first release; older databases get the column here.
+    if conn.prepare("SELECT recipe FROM automations LIMIT 0").is_err() {
+        conn.execute_batch("ALTER TABLE automations ADD COLUMN recipe TEXT;")?;
+    }
+    Ok(())
 }
 
 fn now_ms() -> i64 {
@@ -107,7 +120,8 @@ fn now_ms() -> i64 {
         .map_or(0, |d| d.as_millis() as i64)
 }
 
-const COLUMNS: &str = "id, name, cron, action, enabled, catchup, next_run_ms, last_run_ms";
+const COLUMNS: &str =
+    "id, name, cron, action, enabled, catchup, next_run_ms, last_run_ms, recipe";
 
 fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Automation> {
     Ok(Automation {
@@ -119,6 +133,10 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Automation> {
         catchup: r.get(5)?,
         next_run_ms: r.get(6)?,
         last_run_ms: r.get(7)?,
+        // A recipe saved by a newer version that this one cannot read runs as "no steps".
+        recipe: r
+            .get::<_, Option<String>>(8)?
+            .and_then(|text| serde_json::from_str(&text).ok()),
     })
 }
 
@@ -221,7 +239,7 @@ async fn execute(app: AppHandle, id: i64, manual: bool) {
         return;
     }
     let started = now_ms();
-    let (action, since, run_id) = {
+    let (action, steps, since, run_id) = {
         let lib = app.state::<Library>();
         let conn = lib.conn.lock().unwrap();
         let Some(a) = load(&conn, id) else {
@@ -234,6 +252,7 @@ async fn execute(app: AppHandle, id: i64, manual: bool) {
         );
         (
             a.action,
+            a.recipe,
             a.last_run_ms.map_or(started - FIRST_LOOKBACK_MS, |m| m as i64),
             conn.last_insert_rowid(),
         )
@@ -241,6 +260,10 @@ async fn execute(app: AppHandle, id: i64, manual: bool) {
 
     let result = match action.as_str() {
         "summarize_new" => summarize_new(&app, since).await,
+        "recipe" => match &steps {
+            Some(r) => recipe::run(&app, r, &AtomicBool::new(false)).await,
+            None => Err("This automation has no steps.".into()),
+        },
         other => Err(format!("Unknown action '{other}'.")),
     };
 
@@ -363,21 +386,29 @@ pub fn automation_save(
     if !matches!(input.catchup.as_str(), "skip" | "run_once") {
         return Err("Catch-up must be skip or run_once.".into());
     }
+    let recipe_json = match (input.action.as_str(), &input.recipe) {
+        ("recipe", Some(r)) => {
+            recipe::validate(r)?;
+            Some(serde_json::to_string(r).map_err(|e| e.to_string())?)
+        }
+        ("recipe", None) => return Err("Add the steps for this automation.".into()),
+        _ => None,
+    };
     let id = {
         let conn = lib.conn.lock().unwrap();
         let id = match input.id {
             Some(id) => {
                 conn.execute(
-                    "UPDATE automations SET name=?1, cron=?2, action=?3, enabled=?4, catchup=?5 WHERE id=?6",
-                    params![input.name.trim(), input.cron, input.action, input.enabled, input.catchup, id],
+                    "UPDATE automations SET name=?1, cron=?2, action=?3, enabled=?4, catchup=?5, recipe=?6 WHERE id=?7",
+                    params![input.name.trim(), input.cron, input.action, input.enabled, input.catchup, recipe_json, id],
                 )
                 .map_err(|e| e.to_string())?;
                 id
             }
             None => {
                 conn.execute(
-                    "INSERT INTO automations (name, cron, action, enabled, catchup) VALUES (?1,?2,?3,?4,?5)",
-                    params![input.name.trim(), input.cron, input.action, input.enabled, input.catchup],
+                    "INSERT INTO automations (name, cron, action, enabled, catchup, recipe) VALUES (?1,?2,?3,?4,?5,?6)",
+                    params![input.name.trim(), input.cron, input.action, input.enabled, input.catchup, recipe_json],
                 )
                 .map_err(|e| e.to_string())?;
                 conn.last_insert_rowid()

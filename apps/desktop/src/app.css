@@ -102,6 +102,8 @@
 	--glass-border: oklch(15% 0 0 / 0.08);
 	--gradient-bg: linear-gradient(135deg, oklch(100% 0 0) 0%, oklch(96% 0.008 210) 100%);
 	--gradient-accent: linear-gradient( to right, oklch(72% 0.18 195) 0%, oklch(68% 0.22 295) 100% );
+	--field-edge: oklch(16% 0.002 265 / 0.18);
+	--field-edge-hover: oklch(16% 0.002 265 / 0.32);
 }
 
 .dark {
@@ -158,6 +160,8 @@
 	--glass-border: rgb(255 255 255 / 0.08);
 	--gradient-bg: linear-gradient(135deg, oklch(17% 0.002 265) 0%, oklch(21% 0.008 210) 100%);
 	--gradient-accent: linear-gradient( to right, oklch(80% 0.18 195) 0%, oklch(72% 0.18 295) 100% );
+	--field-edge: oklch(100% 0 0 / 0.18);
+	--field-edge-hover: oklch(100% 0 0 / 0.32);
 }
 
 @theme inline {
@@ -310,7 +314,7 @@
 		}
 	}
 	@keyframes typing-dot {
-		30% {
+		50% {
 			opacity: 1;
 			transform: translateY(-2px);
 		}
@@ -447,9 +451,9 @@
 			opacity: 1;
 			transform: translateY(calc(var(--rd-from) * -0.225)) scale(1.036);
 		}
-		30% {
-			opacity: 1;
-			transform: translateY(calc(var(--rd-from) * -0.098)) scale(1.016);
+		50% {
+			opacity: 0.966;
+			transform: translateY(calc(var(--rd-from) * 0.034)) scale(0.995);
 		}
 		35% {
 			opacity: 0.985;
@@ -462,10 +466,6 @@
 		45% {
 			opacity: 0.934;
 			transform: translateY(calc(var(--rd-from) * 0.066)) scale(0.989);
-		}
-		50% {
-			opacity: 0.966;
-			transform: translateY(calc(var(--rd-from) * 0.034)) scale(0.995);
 		}
 		55% {
 			opacity: 0.999;
@@ -525,9 +525,9 @@
 			opacity: 0;
 			transform: translateY(calc(var(--rd-to) * 1.003)) scale(0.839);
 		}
-		30% {
+		50% {
 			opacity: 0;
-			transform: translateY(calc(var(--rd-to) * 1.084)) scale(0.827);
+			transform: translateY(calc(var(--rd-to) * 1.045)) scale(0.833);
 		}
 		35% {
 			opacity: 0;
@@ -540,10 +540,6 @@
 		45% {
 			opacity: 0;
 			transform: translateY(calc(var(--rd-to) * 1.074)) scale(0.828);
-		}
-		50% {
-			opacity: 0;
-			transform: translateY(calc(var(--rd-to) * 1.045)) scale(0.833);
 		}
 		55% {
 			opacity: 0;
@@ -629,6 +625,17 @@
 			rotate: 360deg;
 		}
 	}
+	--text-2xs: 0.6875rem;
+	--text-2xs--line-height: 1rem;
+	--text-md: 0.8125rem;
+	--text-md--line-height: 1.25rem;
+	--color-field-edge-hover: var(--field-edge-hover);
+	--color-field-edge: var(--field-edge);
+	@keyframes reasoning-pixel {
+		50% {
+			opacity: 1;
+		}
+	}
 }
 
 @layer base {
@@ -711,6 +718,9 @@
 		}
 		.image-generation-mark {
 			animation: none;
+		}
+		.radio-dot {
+			transition: none;
 		}
 	}
 	.group\/slider:has([data-slot="slider-thumb"]:is([data-active], [data-dragging])) .slider-glide {
@@ -856,6 +866,22 @@
 	.slider-glide[data-orientation="vertical"] {
 		transition-property: inset-block-end, bottom, top, height, scale, box-shadow;
 	}
+	.radio-dot {
+		transform: scale(0.7);
+		opacity: 0;
+		transition: transform var(--duration-base) var(--ease-ui-out), opacity var(--duration-base) var(--ease-ui-out);
+	}
+	.radio-dot[data-on="true"], .radio-dot[data-checked] {
+		transform: scale(1);
+		opacity: 1;
+	}
+	.reasoning-pixel {
+		opacity: 0.35;
+	}
+	[data-thinking] .reasoning-pixel {
+		animation: reasoning-pixel 1200ms ease-in-out infinite;
+		animation-delay: calc(var(--i) * 90ms);
+	}
 }
 
 /* The app fills the window; only inner panes scroll, so the page never rubber-bands. */
@@ -946,6 +972,47 @@ body {
 	--popover-enter-scale: 0.97;
 	--popover-exit-scale: 0.98;
 	--modal-enter-scale: 1.02;
+	--field-edge: oklch(16% 0.002 265 / 0.18);
+	--field-edge-hover: oklch(16% 0.002 265 / 0.32);
+	--background: oklch(100% 0 0);
+	--foreground: oklch(16% 0.002 265);
+	--card: oklch(97.5% 0.001 265);
+	--popover: oklch(100% 0 0);
+	--muted: oklch(95.3% 0.002 265);
+	--muted-foreground: oklch(50% 0.004 265);
+	--border: oklch(16% 0.002 265 / 0.08);
+	--primary: oklch(55% 0.18 255);
+	--primary-foreground: oklch(99% 0 0);
+	--secondary: oklch(95.3% 0.002 265);
+	--secondary-foreground: oklch(16% 0.002 265);
+	--accent: oklch(16% 0.002 265 / 0.06);
+	--accent-foreground: oklch(16% 0.002 265);
+	--card-foreground: oklch(16% 0.002 265);
+	--popover-foreground: oklch(16% 0.002 265);
+	--input: oklch(16% 0.002 265 / 0.14);
+	--ring: oklch(55% 0.18 255);
+	--destructive: oklch(58% 0.2 25);
+	--destructive-foreground: oklch(99.11% 0 0);
+	--chart-1: #2a78d6;
+	--chart-2: #eb6834;
+	--chart-3: #1baf7a;
+	--chart-4: #eda100;
+	--chart-5: #e87ba4;
+	--radius: 0.625rem;
+	--font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+	--chart-scale-1: #b7d3f6;
+	--chart-scale-2: #6da7ec;
+	--chart-scale-3: #2a78d6;
+	--chart-scale-4: #1c5cab;
+	--chart-scale-5: #104281;
+	--chart-positive: #2a78d6;
+	--chart-negative: #e34948;
+	--neon: oklch(80% 0.22 145);
+	--violet: oklch(68% 0.22 295);
+	--glass-bg: oklch(100% 0 0 / 0.55);
+	--glass-border: oklch(15% 0 0 / 0.08);
+	--gradient-bg: linear-gradient(135deg, oklch(100% 0 0) 0%, oklch(96% 0.008 210) 100%);
+	--gradient-accent: linear-gradient( to right, oklch(72% 0.18 195) 0%, oklch(68% 0.22 295) 100% );
 }
 
 /* Decision (product): one root type setting for the whole app, taken from Recast: 14px text on
@@ -1049,6 +1116,50 @@ body {
 	--popover-enter-scale: 0.97;
 	--popover-exit-scale: 0.98;
 	--modal-enter-scale: 1.02;
+	--field-edge: oklch(16% 0.002 265 / 0.18);
+	--field-edge-hover: oklch(16% 0.002 265 / 0.32);
+	--background: oklch(100% 0 0);
+	--foreground: oklch(16% 0.002 265);
+	--card: oklch(97.5% 0.001 265);
+	--popover: oklch(100% 0 0);
+	--muted: oklch(95.3% 0.002 265);
+	--muted-foreground: oklch(50% 0.004 265);
+	--border: oklch(16% 0.002 265 / 0.08);
+	--primary: oklch(55% 0.18 255);
+	--primary-foreground: oklch(99% 0 0);
+	--secondary: oklch(95.3% 0.002 265);
+	--secondary-foreground: oklch(16% 0.002 265);
+	--accent: oklch(16% 0.002 265 / 0.06);
+	--accent-foreground: oklch(16% 0.002 265);
+	--card-foreground: oklch(16% 0.002 265);
+	--popover-foreground: oklch(16% 0.002 265);
+	--input: oklch(16% 0.002 265 / 0.14);
+	--ring: oklch(55% 0.18 255);
+	--destructive: oklch(58% 0.2 25);
+	--destructive-foreground: oklch(99.11% 0 0);
+	--chart-1: #2a78d6;
+	--chart-2: #eb6834;
+	--chart-3: #1baf7a;
+	--chart-4: #eda100;
+	--chart-5: #e87ba4;
+	--radius: 0.625rem;
+	--font-heading: "Satoshi", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+	--font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+	--chart-scale-1: #b7d3f6;
+	--chart-scale-2: #6da7ec;
+	--chart-scale-3: #2a78d6;
+	--chart-scale-4: #1c5cab;
+	--chart-scale-5: #104281;
+	--chart-positive: #2a78d6;
+	--chart-negative: #e34948;
+	--neon: oklch(80% 0.22 145);
+	--violet: oklch(68% 0.22 295);
+	--glass-bg: oklch(100% 0 0 / 0.55);
+	--glass-border: oklch(15% 0 0 / 0.08);
+	--gradient-bg: linear-gradient(135deg, oklch(100% 0 0) 0%, oklch(96% 0.008 210) 100%);
+	--gradient-accent: linear-gradient( to right, oklch(72% 0.18 195) 0%, oklch(68% 0.22 295) 100% );
 }
 .dark {
 	--sidebar: oklch(14% 0.002 265);
@@ -1070,6 +1181,43 @@ body {
 	--field: oklch(21% 0.003 265);
 	--track: oklch(100% 0 0 / 0.145);
 	--primary-hover: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+	--field-edge: oklch(100% 0 0 / 0.18);
+	--field-edge-hover: oklch(100% 0 0 / 0.32);
+	--background: oklch(17% 0.002 265);
+	--foreground: oklch(96% 0.001 265);
+	--card: oklch(21% 0.003 265);
+	--popover: oklch(19.6% 0.002 265);
+	--muted: oklch(27% 0.004 265);
+	--muted-foreground: oklch(66% 0.004 265);
+	--border: oklch(100% 0 0 / 0.07);
+	--primary: oklch(70% 0.15 255);
+	--primary-foreground: #151515;
+	--secondary: oklch(27% 0.004 265);
+	--secondary-foreground: oklch(96% 0.001 265);
+	--accent: oklch(96% 0.001 265 / 0.045);
+	--accent-foreground: oklch(96% 0.001 265);
+	--card-foreground: oklch(96% 0.001 265);
+	--popover-foreground: oklch(96% 0.001 265);
+	--input: oklch(100% 0 0 / 0.07);
+	--ring: oklch(70% 0.15 255);
+	--destructive: oklch(58% 0.2 25);
+	--destructive-foreground: oklch(99.11% 0 0);
+	--chart-1: #3987e5;
+	--chart-2: #d95926;
+	--chart-3: #199e70;
+	--chart-4: #c98500;
+	--chart-5: #d55181;
+	--chart-scale-1: #184f95;
+	--chart-scale-2: #256abf;
+	--chart-scale-3: #3987e5;
+	--chart-scale-4: #6da7ec;
+	--chart-scale-5: #b7d3f6;
+	--chart-positive: #3987e5;
+	--chart-negative: #e66767;
+	--glass-bg: oklch(17% 0.002 265 / 0.55);
+	--glass-border: rgb(255 255 255 / 0.08);
+	--gradient-bg: linear-gradient(135deg, oklch(17% 0.002 265) 0%, oklch(21% 0.008 210) 100%);
+	--gradient-accent: linear-gradient( to right, oklch(80% 0.18 195) 0%, oklch(72% 0.18 295) 100% );
 }
 
 /* Vaul turns text selection off for the whole drawer so a drag can never start a selection.

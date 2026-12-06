@@ -441,8 +441,8 @@
       </div>
 
       <div class="mx-auto w-full max-w-3xl shrink-0 px-6 pb-5">
-        <section class="rounded-2xl bg-card p-2">
-          <Composer bind:value={prompt} variant="filled" loading={images.busy} onStop={() => images.cancel()} onSubmit={make}>
+        <section>
+          <Composer bind:value={prompt} variant="bare" loading={images.busy} onStop={() => images.cancel()} onSubmit={make}>
             <ComposerInput placeholder="Describe the picture you want" minRows={2} />
             <ComposerToolbar>
               <ToggleGroup type="single" variant="segmented" size="sm" bind:value={shape} label="Shape" disabled={images.busy}>

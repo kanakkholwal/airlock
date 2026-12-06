@@ -5,6 +5,65 @@
 
 
 export const commands = {
+async connectionProviders() : Promise<ProviderDef[]> {
+    return await TAURI_INVOKE("connection_providers");
+},
+async connectionList() : Promise<Result<Connection[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connection_list") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async connectionAddCloudflare(token: string, accountId: string | null) : Promise<Result<Connection, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connection_add_cloudflare", { token, accountId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async connectionSignIn(provider: string) : Promise<Result<Connection, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connection_sign_in", { provider }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async connectionProbe(id: string) : Promise<Result<Connection, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connection_probe", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async connectionRemove(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connection_remove", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async connectionModels(id: string) : Promise<Result<RemoteModel[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connection_models", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async connectionReadPage(id: string, url: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("connection_read_page", { id, url }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeBinding(id: string, binding: string) : Promise<Result<BindingResponse, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_binding", { id, binding }) };
@@ -907,9 +966,9 @@ async llmStop() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async chatStream(messages: WireMessage[], onEvent: TAURI_CHANNEL<ChatEvent>) : Promise<Result<null, string>> {
+async chatStream(messages: WireMessage[], onEvent: TAURI_CHANNEL<ChatEvent>, model: ModelRef | null) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("chat_stream", { messages, onEvent }) };
+    return { status: "ok", data: await TAURI_INVOKE("chat_stream", { messages, onEvent, model }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1848,6 +1907,7 @@ export type AttachedImage = {
  */
 path: string; name: string; size_bytes: number }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
+export type AuthKind = "api_token"
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
 /**
@@ -1866,9 +1926,25 @@ export type Automation = { id: number; name: string; cron: string; action: strin
 /**
  * `skip` or `run_once`.
  */
-catchup: string; next_run_ms: number | null; last_run_ms: number | null }
-export type AutomationInput = { id: number | null; name: string; cron: string; action: string; enabled: boolean; catchup: string }
+catchup: string; next_run_ms: number | null; last_run_ms: number | null; 
+/**
+ * The steps, when `action` is `recipe`.
+ */
+recipe: Recipe | null }
+export type AutomationInput = { id: number | null; name: string; cron: string; action: string; enabled: boolean; catchup: string; recipe?: Recipe | null }
 export type AutomationUpdated = Automation
+/**
+ * Whether a capability works on this connection, as last checked.
+ */
+export type Availability = { state: "ready" } | 
+/**
+ * Not checked yet, because checking would cost the person usage.
+ */
+{ state: "untested" } | 
+/**
+ * The key lacks the permission.
+ */
+{ state: "not_granted" } | { state: "failed"; reason: string }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 /**
  * Which official llama.cpp build to run. Decision (architecture): Vulkan is the default on
@@ -1876,6 +1952,11 @@ export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDevi
  */
 export type Backend = "auto" | "vulkan" | "cuda" | "metal" | "cpu"
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+/**
+ * What a connection can do for the app. The registry enables features from these.
+ */
+export type Capability = "chat" | "page_reader"
+export type CapabilityState = { capability: Capability; availability: Availability }
 export type ChatEvent = { type: "text"; delta: string } | { type: "reasoning"; delta: string } | 
 /**
  * The model asked for a tool; `title` says what it does in words.
@@ -1903,6 +1984,10 @@ export type ChineseScript =
  */
 "traditional_hk"
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
+/**
+ * A linked account. The key itself is in the OS key store under `id`.
+ */
+export type Connection = { id: string; provider: string; label: string; account_id?: string | null; created_ms: number; capabilities?: CapabilityState[] }
 export type Conversation = { id: number; title: string; model: string | null; updated_at: number }
 export type CustomSounds = { start: boolean; stop: boolean }
 export type DownloadEvent = { type: "progress"; downloaded: number; total: number; bytes_per_second: number } | { type: "verifying" } | { type: "done" } | { type: "cancelled" } | { type: "error"; message: string }
@@ -2074,8 +2159,36 @@ export type Mode =
  * Nothing asks. Only what a rule allows runs, and everything else is refused.
  */
 "dont_ask"
+/**
+ * Which model answers a step.
+ */
+export type ModelChoice = 
+/**
+ * The chat model on this computer.
+ */
+{ source: "local" } | ({ source: "linked" } & ModelRef)
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
+/**
+ * What a model is for. Pickers and features filter the model store by this.
+ */
+export type ModelKind = "chat" | 
+/**
+ * Text to speech.
+ */
+"speech" | 
+/**
+ * Speech to text.
+ */
+"transcription" | "image" | 
+/**
+ * Describes or reads images.
+ */
+"vision" | "embedding" | "translation" | "other"
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
+/**
+ * A model on a linked account, as the chat picker sends it.
+ */
+export type ModelRef = { connection_id: string; model: string }
 /**
  * Where a model comes from and how Airlock obtains it — the routing discriminant
  * for downloading and on-disk resolution.
@@ -2143,6 +2256,18 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
+/**
+ * OAuth authorization code with PKCE and no client secret, as desktop apps use.
+ */
+export type OAuthDef = { 
+/**
+ * Empty until a client is registered; sign-in then stays hidden and API tokens are used.
+ */
+client_id?: string; authorize_url: string; token_url: string; revoke_url?: string | null; scopes: string[]; 
+/**
+ * The loopback port registered as the redirect address.
+ */
+redirect_port: number }
 export type OverlayPosition = "top" | "bottom"
 /**
  * Which recording overlay to display. `Minimal` and `Live` share one base
@@ -2180,6 +2305,35 @@ export type PostProcessApiFormat =
 export type PostProcessProvider = { id: string; label: string; base_url: string; allow_base_url_edit?: boolean; models_endpoint?: string | null; supports_structured_output?: boolean; api_format?: PostProcessApiFormat }
 export type Privacy = "local_only" | "shareable"
 /**
+ * One provider from `catalog/providers.json`. URL templates take `{api}` and `{account_id}`.
+ */
+export type ProviderDef = { id: string; name: string; auth: AuthKind; api: string; chat_base?: string | null; page_markdown?: string | null; 
+/**
+ * Where the person creates a key.
+ */
+token_url?: string | null; 
+/**
+ * Permission names the key needs, shown when asking for it.
+ */
+permissions?: string[]; capabilities: Capability[]; 
+/**
+ * Sent as `max_tokens` when a request sets none; some APIs default to a few hundred.
+ */
+max_output_tokens?: number | null; 
+/**
+ * Models filed under text generation that are not chat models, such as safety classifiers.
+ */
+not_chat?: string[]; 
+/**
+ * Browser sign-in, when the provider offers it.
+ */
+oauth?: OAuthDef | null; 
+/**
+ * Models the provider only serves on a paid plan.
+ */
+paid_models?: string[] }
+export type Recipe = { steps: Step[] }
+/**
  * Recording phase events for windows that follow along (onboarding's Try it).
  */
 export type RecordingPhase = 
@@ -2202,6 +2356,18 @@ export type RecordingPhase =
 "cancelled"
 export type RecordingRetentionPeriod = "never" | "preserve_limit" | "days_3" | "weeks_2" | "months_3"
 export type RecordingStateEvent = { phase: RecordingPhase }
+/**
+ * A Workers AI model as the app shows it.
+ */
+export type RemoteModel = { id: string; description: string; 
+/**
+ * What the model is for, from the provider's task name.
+ */
+kind: ModelKind; 
+/**
+ * The provider's own task name, shown when `kind` is `other`.
+ */
+task: string; tools: boolean; context_window: number | null; needs_paid: boolean }
 /**
  * When the chat model frees its memory. Decision (architecture): chat and dictation share one
  * small GPU, so the chat model does not stay resident forever. It loads on the first message
@@ -2288,6 +2454,24 @@ export type SoundTheme = "marimba" | "pop" | "custom"
 export type SpeakRequest = { text: string; voice: number; speed: number }
 export type SpeechClip = { path: string; seconds: number }
 export type SpeedResult = { target: string; backend: string; value: number; unit: string }
+/**
+ * One step. Each step gets the previous step's output as its input.
+ * Decision (security): no step reads the library yet. One that does must go through the
+ * privacy gateway with `Provider::Cloud` whenever a later step uses a linked model.
+ */
+export type Step = 
+/**
+ * A web page as markdown, rendered on a linked account.
+ */
+{ kind: "read_page"; connection_id: string; url: string } | 
+/**
+ * Runs the instruction on the input. Models are tried in order until one answers.
+ */
+{ kind: "ask"; instruction: string; models: ModelChoice[] } | 
+/**
+ * Saves the input as a note in the library; passes it on unchanged.
+ */
+{ kind: "save_note"; title: string }
 export type StoragePaths = { models_dir: string; engines_dir: string; default_models_dir: string; default_engines_dir: string; models_custom: boolean; engines_custom: boolean }
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.

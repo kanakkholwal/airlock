@@ -1,8 +1,8 @@
 <script lang="ts">
 import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
-import { cn } from "../../../cn.js";
-import { type MenuSize, menu } from "../../../menu.js";
-import { ANCHORED, stagger } from "../../../anchor.js";
+import { cn } from "#lib/cn.js";
+import { type MenuContentSize, menu } from "#lib/menu.js";
+import { ANCHORED, stagger } from "#lib/anchor.js";
 import { dropdownMenuTrigger } from "./context";
 
 let {
@@ -12,7 +12,7 @@ let {
 	size = "default",
 	ref = $bindable(null),
 	...rest
-}: DropdownMenuPrimitive.ContentProps & { size?: MenuSize } = $props();
+}: DropdownMenuPrimitive.ContentProps & { size?: MenuContentSize } = $props();
 
 $effect(() => {
 	if (ref) stagger(ref.querySelectorAll<HTMLElement>("[role='menuitem']"));

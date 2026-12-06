@@ -1,10 +1,15 @@
-use super::engine::{Backend, EngineState, LlmEngine, Residency};
+use super::engine::{Backend, BusyGuard, EngineState, LlmEngine, Residency};
+use crate::connect::http::ChatTarget;
+use crate::connect::ModelRef;
+use crate::connect::retry::{with_retry, RetryPolicy};
+use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use specta::Type;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
 
@@ -186,26 +191,65 @@ pub fn chat_cancel(cancel: State<'_, ChatCancel>) {
 /// server reports in its final chunk. Provenance: Handy llm_client.rs (OpenAI-compatible client);
 /// reasoning deltas map to the `reasoning` part type.
 pub(crate) async fn stream_completion(
-    port: u16,
-    key: &str,
-    body: Value,
+    target: &ChatTarget,
+    mut body: Value,
     cancel: &AtomicBool,
     mut on_chunk: impl FnMut(ChatEvent),
 ) -> Result<StreamStats, String> {
-    let mut res = reqwest::Client::new()
-        .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
-        .bearer_auth(key)
-        .json(&body)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    if !res.status().is_success() {
-        return Err(format!("Engine returned {}", res.status()));
+    if let Some(model) = &target.model {
+        body["model"] = json!(model);
+    }
+    if let (Some(max), None) = (target.max_tokens, body.get("max_tokens")) {
+        body["max_tokens"] = json!(max);
+    }
+    let endpoint = &target.endpoint;
+    let (first_wait, idle_wait) = patience(target);
+    let started = std::time::Instant::now();
+    let mut first_token: Option<Duration> = None;
+    log::info!(
+        "Chat: asking {} ({})",
+        endpoint.provider,
+        target.model.as_deref().unwrap_or("loaded model")
+    );
+    // Retrying is safe only until the first byte arrives, which is all this covers.
+    let sent = tokio::time::timeout(
+        first_wait,
+        with_retry(RetryPolicy::default(), || {
+            endpoint.send(endpoint.request(Method::POST, "chat/completions").json(&body))
+        }),
+    )
+    .await
+    .map_err(|_| {
+        format!(
+            "{} did not answer within {} seconds.",
+            endpoint.provider,
+            first_wait.as_secs()
+        )
+    })?;
+    let mut res = sent.map_err(|e| {
+        log::warn!("Chat: request failed: {e}");
+        e.to_string()
+    })?;
+    let streamed = res
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.contains("text/event-stream"));
+    if !streamed {
+        // Some providers ignore `stream` for some models and answer in one piece.
+        let whole: Value = res.json().await.map_err(|e| {
+            format!("{} sent a reply that could not be read: {e}", endpoint.provider)
+        })?;
+        return Ok(whole_reply(&whole, &mut on_chunk));
     }
 
     let mut buf = String::new();
     let mut stats = StreamStats::default();
-    'read: while let Some(chunk) = res.chunk().await.map_err(|e| e.to_string())? {
+    'read: while let Some(chunk) = tokio::time::timeout(idle_wait, res.chunk())
+        .await
+        .map_err(|_| format!("{} stopped sending the reply.", endpoint.provider))?
+        .map_err(|e| e.to_string())?
+    {
         if cancel.load(Ordering::SeqCst) {
             break;
         }
@@ -222,6 +266,11 @@ pub(crate) async fn stream_completion(
             let Ok(v) = serde_json::from_str::<Value>(data) else {
                 continue;
             };
+            // OpenAI-style APIs report usage in the last chunk instead of llama.cpp timings.
+            if let Some(p) = v["usage"]["prompt_tokens"].as_u64() {
+                stats.prompt_tokens = Some(p);
+                stats.completion_tokens = v["usage"]["completion_tokens"].as_u64();
+            }
             let timings = &v["timings"];
             if let Some(t) = timings["predicted_per_second"].as_f64() {
                 stats.tokens_per_second = Some(t);
@@ -233,13 +282,17 @@ pub(crate) async fn stream_completion(
                 stats.completion_tokens = timings["predicted_n"].as_u64();
             }
             let delta = &v["choices"][0]["delta"];
+            // llama.cpp and most APIs send thinking as `reasoning_content`; some send `reasoning`.
             if let Some(s) = delta["reasoning_content"]
                 .as_str()
+                .or_else(|| delta["reasoning"].as_str())
                 .filter(|s| !s.is_empty())
             {
+                first_token.get_or_insert_with(|| started.elapsed());
                 on_chunk(ChatEvent::Reasoning { delta: s.into() });
             }
             if let Some(s) = delta["content"].as_str().filter(|s| !s.is_empty()) {
+                first_token.get_or_insert_with(|| started.elapsed());
                 on_chunk(ChatEvent::Text { delta: s.into() });
             }
             // Tool calls arrive in pieces keyed by `index`: the name once, the arguments a bit
@@ -265,7 +318,99 @@ pub(crate) async fn stream_completion(
             }
         }
     }
+    log::info!(
+        "Chat: {} answered, first token {}, total {:.1} s",
+        endpoint.provider,
+        first_token.map_or("never".into(), |d| format!("{:.1} s", d.as_secs_f64())),
+        started.elapsed().as_secs_f64()
+    );
     Ok(stats)
+}
+
+/// The loaded local model as a chat target, held busy until the guard drops.
+pub(crate) async fn local_target(app: &AppHandle) -> Result<(ChatTarget, BusyGuard), String> {
+    let engine = app.state::<Arc<LlmEngine>>();
+    let (port, _, key) = ready_port(&engine)
+        .await
+        .map_err(|_| "Load a chat model first, then try again.".to_string())?;
+    Ok((ChatTarget::local(port, &key), engine.inner().begin()))
+}
+
+/// One instruction and one text in, the trimmed reply out. Background work uses this.
+pub(crate) async fn ask_once(
+    target: &ChatTarget,
+    system: &str,
+    user: &str,
+    cancel: &AtomicBool,
+) -> Result<String, String> {
+    let body = json!({
+        "messages": [
+            { "role": "system", "content": system },
+            { "role": "user", "content": user },
+        ],
+        "temperature": 0.2,
+        "stream": true,
+    });
+    Ok(complete_text(target, body, cancel).await?.trim().to_string())
+}
+
+/// How long to wait for the first answer and between pieces of a reply. Decision (product): the
+/// local engine can take minutes to read a long prompt on a CPU, a cloud API should not.
+fn patience(target: &ChatTarget) -> (Duration, Duration) {
+    if target.local {
+        (Duration::from_secs(600), Duration::from_secs(300))
+    } else {
+        (Duration::from_secs(90), Duration::from_secs(90))
+    }
+}
+
+/// A reply that arrived in one piece, reported the same way a stream is.
+fn whole_reply(v: &Value, on_chunk: &mut impl FnMut(ChatEvent)) -> StreamStats {
+    let message = &v["choices"][0]["message"];
+    if let Some(s) = message["reasoning_content"].as_str().filter(|s| !s.is_empty()) {
+        on_chunk(ChatEvent::Reasoning { delta: s.into() });
+    }
+    if let Some(s) = message["content"].as_str().filter(|s| !s.is_empty()) {
+        on_chunk(ChatEvent::Text { delta: s.into() });
+    }
+    let calls = message["tool_calls"]
+        .as_array()
+        .map(|calls| {
+            calls
+                .iter()
+                .map(|c| ToolCallReq {
+                    id: c["id"].as_str().unwrap_or_default().into(),
+                    name: c["function"]["name"].as_str().unwrap_or_default().into(),
+                    arguments: match &c["function"]["arguments"] {
+                        Value::String(s) => s.clone(),
+                        other => other.to_string(),
+                    },
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    StreamStats {
+        prompt_tokens: v["usage"]["prompt_tokens"].as_u64(),
+        completion_tokens: v["usage"]["completion_tokens"].as_u64(),
+        calls,
+        ..StreamStats::default()
+    }
+}
+
+/// The whole text of a streamed reply, for background calls that show nothing while it runs.
+pub(crate) async fn complete_text(
+    target: &ChatTarget,
+    body: Value,
+    cancel: &AtomicBool,
+) -> Result<String, String> {
+    let mut out = String::new();
+    stream_completion(target, body, cancel, |e| {
+        if let ChatEvent::Text { delta } = e {
+            out.push_str(&delta);
+        }
+    })
+    .await?;
+    Ok(out)
 }
 
 #[tauri::command]
@@ -276,9 +421,16 @@ pub async fn chat_stream(
     cancel: State<'_, ChatCancel>,
     messages: Vec<WireMessage>,
     on_event: Channel<ChatEvent>,
+    model: Option<ModelRef>,
 ) -> Result<(), String> {
-    let (port, _, key) = ready_port(&engine).await?;
-    let _busy = engine.inner().begin();
+    // A linked account's model needs no local engine; only the local one is held busy.
+    let (target, _busy) = match &model {
+        Some(m) => (crate::connect::chat_target(&app, m).await?, None),
+        None => {
+            let (port, _, key) = ready_port(&engine).await?;
+            (ChatTarget::local(port, &key), Some(engine.inner().begin()))
+        }
+    };
     cancel.0.store(false, Ordering::SeqCst);
     let wire = match to_json_messages(&app, &messages) {
         Ok(m) => m,
@@ -289,7 +441,7 @@ pub async fn chat_stream(
             return Err(message);
         }
     };
-    match crate::agent::run::chat_loop(&app, port, &key, wire, &cancel.0, &on_event).await {
+    match crate::agent::run::chat_loop(&app, &target, wire, &cancel.0, &on_event).await {
         Ok(stats) => {
             let _ = on_event.send(ChatEvent::Done {
                 tokens_per_second: stats.tokens_per_second,
@@ -322,7 +474,7 @@ pub async fn speed_test_chat(
         "stream": true,
     });
     let never = AtomicBool::new(false);
-    let tps = stream_completion(port, &key, body, &never, |_| {})
+    let tps = stream_completion(&ChatTarget::local(port, &key), body, &never, |_| {})
         .await?
         .tokens_per_second
         .ok_or("The engine did not report timings")?;
@@ -358,13 +510,7 @@ Assistant: {}", clip(&first_user, 600), clip(&first_reply, 600)) },
         "stream": true,
     });
     let never = AtomicBool::new(false);
-    let mut title = String::new();
-    stream_completion(port, &key, body, &never, |e| {
-        if let ChatEvent::Text { delta } = e {
-            title.push_str(&delta);
-        }
-    })
-    .await?;
+    let title = complete_text(&ChatTarget::local(port, &key), body, &never).await?;
     Ok(clean_title(&title))
 }
 

@@ -1,0 +1,24 @@
+[package]
+name = "goose-acp-types"
+version = "0.1.0-alpha.16"
+edition = "2021"
+rust-version = "1.95.0"
+authors = ["AAIF <ai-oss-tools@block.xyz>"]
+license = "Apache-2.0"
+repository = "https://github.com/aaif-goose/goose"
+description = "Custom `_goose/*` ACP request and notification types for goose"
+
+[dependencies]
+agent-client-protocol = { version = "2.2.0", default-features = false }
+agent-client-protocol-schema = { version = ", default-features = false }
+serde = { version = "1.0.228", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.145", default-features = false, features = ["std"] }
+schemars = { version = "1.0.2", default-features = false, features = ["std", "derive"] }
+
+[dev-dependencies]
+tokio = { version = "1.48", default-features = false, features = ["rt-multi-thread", "macros", "process", "io-std", "io-util"] }
+tokio-util = { version = "0.7.12", default-features = false, features = ["compat", "rt"] }
+
+[package.metadata.cargo-machete]
+# Used to provide extras imports for agent-client-protocol
+ignored = ["agent-client-protocol-schema"]

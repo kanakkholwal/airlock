@@ -6,6 +6,8 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import ExploreModels from "#lib/components/app/explore-models.svelte";
+  import LinkedModels from "#lib/components/app/linked-models.svelte";
+  import { connections } from "#lib/connections.svelte.js";
   import SpeechModels from "#lib/components/app/speech-models.svelte";
   import VoiceGeneration from "#lib/components/app/voice-generation.svelte";
   import VoiceModels from "#lib/components/app/voice-models.svelte";
@@ -29,6 +31,8 @@
   // The tab lives in the URL, so other screens can link straight to Speech or Explore.
   const tab = $derived(page.url.searchParams.get("tab") ?? "chat");
   const setTab = (v: string) => void goto(`?tab=${v}`, { replace: true });
+  // Linked accounts are sources in the model store, one tab each.
+  if (!connections.loaded) void connections.load();
 
   let memory = $state<Record<string, MemoryCheck | null>>({});
   // Which delete or remove is waiting for a second click (multi-GB files are not recoverable).
@@ -97,6 +101,9 @@
       <TabsTrigger value="speech">Speech</TabsTrigger>
       <TabsTrigger value="voice">Voice</TabsTrigger>
       <TabsTrigger value="explore">Explore</TabsTrigger>
+      {#each connections.list as c (c.id)}
+        <TabsTrigger value={c.id}>{c.label}</TabsTrigger>
+      {/each}
     </TabsList>
   </Tabs>
 
@@ -117,6 +124,8 @@
     </div>
   {:else if tab === "explore"}
     <ExploreModels />
+  {:else if connections.list.some((c) => c.id === tab)}
+    <LinkedModels connectionId={tab} />
   {:else}
   {#if !inTauri()}
     <StateView

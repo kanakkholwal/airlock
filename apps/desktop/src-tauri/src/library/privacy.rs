@@ -11,7 +11,6 @@ use serde::Serialize;
 use std::io::Write;
 use tauri::{AppHandle, Manager};
 
-#[allow(dead_code)] // Cloud is used once cloud providers exist; the rules for it are tested now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Provider {
     /// A model running on this computer.

@@ -9,7 +9,9 @@ import {
   type EngineStatus,
   type EngineState,
   type MemoryCheck,
+  type ModelRef,
   type ModelStatus,
+  type RemoteModel,
   type SpeedResult,
   type StoragePaths,
 } from "../bindings";
@@ -43,6 +45,8 @@ const toChatEngine = (s: EngineState): ChatEngine =>
   s.state === "ready" ? "ready" : s.state === "loading" ? "loading" : s.state === "failed" ? "error" : "unavailable";
 
 const DEFAULT_CONTEXT_TOKENS = 4096;
+/** Used when a linked model does not report its window. */
+const REMOTE_CONTEXT_TOKENS = 32_768;
 
 /**
  * Decision (privacy): a mention gives the model the item's id, title and a short preview, and
@@ -99,7 +103,7 @@ const transport: ChatTransport = async (history, onDelta, signal, onTool) => {
   const onAbort = () => void commands.chatCancel();
   signal.addEventListener("abort", onAbort);
   try {
-    const res = await commands.chatStream(fitHistory(history, llm.contextTokens), channel);
+    const res = await commands.chatStream(fitHistory(history, llm.contextTokens), channel, llm.remote?.ref ?? null);
     if (res.status === "error") throw new Error(res.error);
     if (failure) throw new Error(failure);
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
@@ -121,9 +125,20 @@ class LlmStore {
   engines = $state<EngineStatus[]>([]);
   paths = $state<StoragePaths | null>(null);
   error = $state<string | null>(null);
-  /** Context window of the loaded model, from the engine itself. */
+  /**
+   * A model on a linked account chosen for chat; null means the model on this computer.
+   * Decision (product): choosing one needs no local engine, so chat is ready at once.
+   */
+  remote = $state<{ ref: ModelRef; model: RemoteModel } | null>(null);
+  /** Context window of the chat model: the linked model's, or the local engine's. */
   get contextTokens() {
+    if (this.remote) return this.remote.model.context_window ?? REMOTE_CONTEXT_TOKENS;
     return this.engine.state === "ready" ? this.engine.context : DEFAULT_CONTEXT_TOKENS;
+  }
+
+  useRemote(connectionId: string, model: RemoteModel) {
+    this.remote = { ref: { connection_id: connectionId, model: model.id }, model };
+    this.syncChat();
   }
 
   /** Models fully on disk, ready to load. */
@@ -145,6 +160,10 @@ class LlmStore {
 
   /** Loads a model after checking it fits in memory; the failure shows in `error`. */
   async switchTo(id: string) {
+    if (this.remote) {
+      this.remote = null;
+      this.syncChat();
+    }
     if (this.current?.id === id) return;
     // Decision (product): chat queues behind a running image instead of fighting it for memory.
     await images.idle();
@@ -248,6 +267,16 @@ class LlmStore {
 
   private setEngine(state: EngineState) {
     this.engine = state;
+    this.syncChat();
+  }
+
+  /** One place decides what chat sends to: a linked model, else the local engine when ready. */
+  private syncChat() {
+    if (this.remote) {
+      chat.attach(transport, "ready", `${this.remote.ref.connection_id}:${this.remote.ref.model}`);
+      return;
+    }
+    const state = this.engine;
     const model = state.state === "ready" || state.state === "loading" ? state.model : null;
     chat.attach(state.state === "ready" ? transport : null, toChatEngine(state), model);
   }

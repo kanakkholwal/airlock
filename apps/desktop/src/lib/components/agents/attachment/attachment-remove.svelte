@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLButtonAttributes } from "svelte/elements";
-import { cn } from "../../../cn.js";
+import { cn } from "#lib/cn.js";
 import { attachment } from "./variants";
 import { attachmentState } from "./context";
 
@@ -21,7 +21,7 @@ const ctx = attachmentState("AttachmentRemove");
 	data-slot="attachment-remove"
 	aria-label="{ctx.labels.remove} {ctx.name}"
 	disabled={ctx.leaving}
-	class={cn(attachment({ variant: ctx.variant }).action(), classProp)}
+	class={cn(attachment({ variant: ctx.variant }).remove(), classProp)}
 	onclick={(event) => ctx.leave(() => onclick?.(event))}
 	{...rest}
 >

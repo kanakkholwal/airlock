@@ -1,7 +1,9 @@
 use super::config;
 use super::permission::{self, Action, Decision, Rule};
-use super::tools;
+use super::tools::{self, ToolContext};
+use crate::library::privacy::Provider;
 use super::{Answer, Approvals};
+use crate::connect::http::ChatTarget;
 use crate::llm::commands::{stream_completion, ChatEvent, StreamStats};
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -13,6 +15,15 @@ use tauri::{AppHandle, Manager};
 /// model that keeps calling tools without ever answering.
 const MAX_STEPS: usize = 6;
 const APPROVAL_TIMEOUT: Duration = Duration::from_secs(300);
+
+/// Decision (security): under a cloud model, output from this computer leaves it, so such a
+/// tool always asks, whatever rules or remembered grants say. A deny still wins.
+fn cloud_guard(decision: Decision, provider: Provider, tool: &tools::ToolDef) -> Decision {
+    match decision {
+        Decision::Allow if provider == Provider::Cloud && tool.reads_local => Decision::Ask,
+        other => other,
+    }
+}
 
 /// Waits for the person's answer. Stopping the reply, or waiting too long, counts as a no.
 async fn wait_for_answer(
@@ -37,13 +48,13 @@ async fn wait_for_answer(
 /// answers in plain text. Every step is sent to the screen as it happens.
 pub async fn chat_loop(
     app: &AppHandle,
-    port: u16,
-    key: &str,
+    target: &ChatTarget,
     mut messages: Vec<Value>,
     cancel: &AtomicBool,
     on_event: &Channel<ChatEvent>,
 ) -> Result<StreamStats, String> {
     let mut config = config::load(app);
+    let provider = if target.local { Provider::Local } else { Provider::Cloud };
     let active = tools::active(&config);
     let specs = tools::specs(&active);
     let approvals = app.state::<Approvals>();
@@ -55,7 +66,7 @@ pub async fn chat_loop(
             body["tools"] = json!(specs);
         }
         let mut text = String::new();
-        let outcome = stream_completion(port, key, body, cancel, |e| {
+        let outcome = stream_completion(target, body, cancel, |e| {
             if let ChatEvent::Text { delta } = &e {
                 text.push_str(delta);
             }
@@ -108,12 +119,10 @@ pub async fn chat_loop(
                 Some(d) => match permission::check_args(d, &args) {
                     Err(problem) => (problem, true),
                     Ok(()) => {
-                        let decision = permission::decide(
-                            config.mode,
-                            &config.rules,
-                            &config.grants,
+                        let decision = cloud_guard(
+                            permission::decide(config.mode, &config.rules, &config.grants, d, &args),
+                            provider,
                             d,
-                            &args,
                         );
                         let allowed = match decision {
                             Decision::Allow => Ok(()),
@@ -147,7 +156,15 @@ pub async fn chat_loop(
                         };
                         match allowed {
                             Ok(()) => {
-                                match (d.run)(app.clone(), config.clone(), args.clone()).await {
+                                match (d.run)(
+                                    ToolContext {
+                                        app: app.clone(),
+                                        config: config.clone(),
+                                        provider,
+                                    },
+                                    args.clone(),
+                                )
+                                .await {
                                     Ok(out) => (tools::clip(out), false),
                                     Err(e) => (e, true),
                                 }
@@ -174,4 +191,37 @@ pub async fn chat_loop(
                 .into(),
     });
     Ok(stats)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tool(name: &str) -> &'static tools::ToolDef {
+        tools::find(name).expect("tool exists")
+    }
+
+    #[test]
+    fn a_cloud_model_must_ask_before_local_data_leaves() {
+        let d = cloud_guard(Decision::Allow, Provider::Cloud, tool("search_library"));
+        assert_eq!(d, Decision::Ask);
+    }
+
+    #[test]
+    fn a_local_model_keeps_the_allow() {
+        let d = cloud_guard(Decision::Allow, Provider::Local, tool("search_library"));
+        assert_eq!(d, Decision::Allow);
+    }
+
+    #[test]
+    fn tools_without_local_data_stay_allowed_under_a_cloud_model() {
+        let d = cloud_guard(Decision::Allow, Provider::Cloud, tool("get_time"));
+        assert_eq!(d, Decision::Allow);
+    }
+
+    #[test]
+    fn a_deny_still_wins_under_a_cloud_model() {
+        let d = cloud_guard(Decision::Deny("no".into()), Provider::Cloud, tool("read_item"));
+        assert_eq!(d, Decision::Deny("no".into()));
+    }
 }

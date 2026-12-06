@@ -1,4 +1,5 @@
 use super::config::{self, AgentConfig};
+use crate::library::privacy::Provider;
 use futures_util::future::BoxFuture;
 use futures_util::FutureExt;
 use serde::Serialize;
@@ -23,6 +24,15 @@ pub enum Risk {
 /// A tool runs on its own task, so a slow one (transcribing, summarizing) never blocks the app.
 pub type RunFuture = BoxFuture<'static, Result<String, String>>;
 
+/// What a running tool may know about its call. `provider` says where the output goes, so the
+/// privacy gateway can apply the cloud rules when the model is not on this computer.
+#[derive(Clone)]
+pub struct ToolContext {
+    pub app: AppHandle,
+    pub config: AgentConfig,
+    pub provider: Provider,
+}
+
 pub struct ToolDef {
     pub name: &'static str,
     pub description: &'static str,
@@ -32,7 +42,9 @@ pub struct ToolDef {
     pub parameters: fn() -> Value,
     /// What the call does in words, shown in chat and in the approval card.
     pub describe: fn(&Value) -> String,
-    pub run: fn(AppHandle, AgentConfig, Value) -> RunFuture,
+    /// Returns data from this computer. Under a cloud model such a call always asks first.
+    pub reads_local: bool,
+    pub run: fn(ToolContext, Value) -> RunFuture,
 }
 
 const AUDIO_EXTENSIONS: &[&str] = &[
@@ -47,7 +59,8 @@ pub const TOOLS: &[ToolDef] = &[
         needs_folder: false,
         parameters: || json!({ "type": "object", "properties": {} }),
         describe: |_| "Checking the time".into(),
-        run: |_, _, _| async { Ok(chrono::Local::now().format("%A, %d %B %Y, %H:%M (%:z)").to_string()) }.boxed(),
+        reads_local: false,
+        run: |_, _| async { Ok(chrono::Local::now().format("%A, %d %B %Y, %H:%M (%:z)").to_string()) }.boxed(),
     },
     ToolDef {
         name: "list_folder",
@@ -61,7 +74,8 @@ pub const TOOLS: &[ToolDef] = &[
             })
         },
         describe: |a| format!("Listing {}", a["path"].as_str().unwrap_or("the shared folder")),
-        run: |app, config, args| async move { list_folder(&app, &config, &args) }.boxed(),
+        reads_local: true,
+        run: |ctx, args| async move { list_folder(&ctx.app, &ctx.config, &args) }.boxed(),
     },
     ToolDef {
         name: "read_text_file",
@@ -76,7 +90,8 @@ pub const TOOLS: &[ToolDef] = &[
             })
         },
         describe: |a| format!("Reading {}", file_label(a["path"].as_str().unwrap_or("a file"))),
-        run: |app, config, args| async move { read_text_file(&app, &config, &args) }.boxed(),
+        reads_local: true,
+        run: |ctx, args| async move { read_text_file(&ctx.app, &ctx.config, &args) }.boxed(),
     },
     ToolDef {
         name: "search_library",
@@ -97,7 +112,8 @@ pub const TOOLS: &[ToolDef] = &[
             Some(q) => format!("Searching the library for \"{q}\""),
             None => "Looking through the library".into(),
         },
-        run: |app, _, args| async move { search_library(&app, &args) }.boxed(),
+        reads_local: true,
+        run: |ctx, args| async move { search_library(&ctx.app, &args) }.boxed(),
     },
     ToolDef {
         name: "read_item",
@@ -112,7 +128,8 @@ pub const TOOLS: &[ToolDef] = &[
             })
         },
         describe: |a| format!("Reading the full text of {}", a["id"].as_str().unwrap_or("an item")),
-        run: |app, _, args| async move { read_item(&app, &args) }.boxed(),
+        reads_local: true,
+        run: |ctx, args| async move { read_item(&ctx.app, ctx.provider, &args) }.boxed(),
     },
     ToolDef {
         name: "summarize_item",
@@ -127,7 +144,8 @@ pub const TOOLS: &[ToolDef] = &[
             })
         },
         describe: |a| format!("Summarizing {}", a["id"].as_str().unwrap_or("an item")),
-        run: |app, _, args| async move { summarize_item(&app, &args).await }.boxed(),
+        reads_local: true,
+        run: |ctx, args| async move { summarize_item(&ctx.app, &args).await }.boxed(),
     },
     ToolDef {
         name: "transcribe_file",
@@ -142,7 +160,8 @@ pub const TOOLS: &[ToolDef] = &[
             })
         },
         describe: |a| format!("Transcribing {}", file_label(a["path"].as_str().unwrap_or("a file"))),
-        run: |app, config, args| async move { transcribe_file(&app, &config, &args).await }.boxed(),
+        reads_local: true,
+        run: |ctx, args| async move { transcribe_file(&ctx.app, &ctx.config, &args).await }.boxed(),
     },
     ToolDef {
         name: "save_note",
@@ -160,7 +179,8 @@ pub const TOOLS: &[ToolDef] = &[
             })
         },
         describe: |a| format!("Saving the note \"{}\"", a["title"].as_str().unwrap_or("Untitled")),
-        run: |app, config, args| async move { save_note(&app, &config, &args) }.boxed(),
+        reads_local: true,
+        run: |ctx, args| async move { save_note(&ctx.app, &ctx.config, &args) }.boxed(),
     },
 ];
 
@@ -296,13 +316,13 @@ fn search_library(app: &AppHandle, args: &Value) -> Result<String, String> {
         .join("\n"))
 }
 
-fn read_item(app: &AppHandle, args: &Value) -> Result<String, String> {
-    use crate::library::privacy::{visible_text, Grant, Provider};
+fn read_item(app: &AppHandle, provider: Provider, args: &Value) -> Result<String, String> {
+    use crate::library::privacy::{visible_text, Grant};
     let id = args["id"].as_str().ok_or("Give a library id")?;
     // Every read of a person's text goes through the privacy gateway, which applies their flags
     // and writes the privacy log.
     crate::library::refresh(app)?;
-    Ok(clip(visible_text(app, id, Provider::Local, Grant::Full)?))
+    Ok(clip(visible_text(app, id, provider, Grant::Full)?))
 }
 
 async fn summarize_item(app: &AppHandle, args: &Value) -> Result<String, String> {
@@ -365,45 +385,10 @@ fn preview(text: &str) -> String {
     crate::library::preview_of(text)
 }
 
-/// A file name made only of safe characters.
-pub fn slug(title: &str) -> String {
-    let s: String = title
-        .chars()
-        .map(|c| {
-            if c.is_alphanumeric() {
-                c.to_ascii_lowercase()
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    let s = s
-        .split('-')
-        .filter(|p| !p.is_empty())
-        .collect::<Vec<_>>()
-        .join("-");
-    let s: String = s.chars().take(48).collect();
-    if s.is_empty() {
-        "note".into()
-    } else {
-        s
-    }
-}
-
 fn save_note(app: &AppHandle, _: &AgentConfig, args: &Value) -> Result<String, String> {
     let title = args["title"].as_str().unwrap_or("Untitled").trim();
     let text = args["text"].as_str().ok_or("Give the note text")?;
-    let dir = crate::portable::app_data_dir(app)
-        .map_err(|e| e.to_string())?
-        .join("notes");
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let name = format!(
-        "{}-{}.md",
-        slug(title),
-        chrono::Local::now().format("%Y%m%d-%H%M%S")
-    );
-    let path = dir.join(name);
-    std::fs::write(&path, format!("# {title}\n\n{text}\n")).map_err(|e| e.to_string())?;
+    let path = crate::library::write_note(app, title, text)?;
     Ok(format!("Saved to {}", path.display()))
 }
 
@@ -507,8 +492,8 @@ mod tests {
 
     #[test]
     fn note_names_are_safe() {
-        assert_eq!(slug("Plan: Q3 / launch!"), "plan-q3-launch");
-        assert_eq!(slug("../../evil"), "evil");
-        assert_eq!(slug("???"), "note");
+        assert_eq!(crate::library::slug("Plan: Q3 / launch!"), "plan-q3-launch");
+        assert_eq!(crate::library::slug("../../evil"), "evil");
+        assert_eq!(crate::library::slug("???"), "note");
     }
 }

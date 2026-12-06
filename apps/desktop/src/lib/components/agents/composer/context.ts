@@ -1,16 +1,22 @@
 import { getContext, hasContext, setContext } from "svelte";
-import type { ComposerSize, composer } from "./variants";
+import type { MentionValue } from "#lib/components/ui/mention-input/mention.js";
+import type { ComposerPasteFormat } from "./paste";
+import type { ComposerSize, ComposerStatus, composer } from "./variants";
 
 export interface ComposerState {
-	value: string;
+	draft: MentionValue;
 	readonly canSubmit: boolean;
 	readonly disabled: boolean;
-	readonly loading: boolean;
+	/** Sending, thinking or streaming. */
+	readonly busy: boolean;
+	readonly status: ComposerStatus;
 	readonly onStop: (() => void) | undefined;
+	readonly onRetry: (() => void) | undefined;
 	readonly size: ComposerSize;
+	readonly onAttach: ((files: File[]) => void) | undefined;
+	readonly pasteFormat: ComposerPasteFormat;
 	readonly styles: ReturnType<typeof composer>;
 	submit(): void;
-	registerInput(element: HTMLTextAreaElement | undefined): void;
 }
 
 const KEY = Symbol("composer");

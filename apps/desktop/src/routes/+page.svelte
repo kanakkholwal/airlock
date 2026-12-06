@@ -60,7 +60,7 @@
     <!-- Decision (product): the transcript is wider than the box you type in. Bubbles are sized
          against this container, not the window, so they stay readable at any width. -->
     <div class="@container min-h-0 flex-1">
-      <Conversation class="h-full">
+      <Conversation variant="plain" class="h-full">
         <ConversationContent>
           {#each chat.messages as m, i (m.id)}
             {@const text = textOf(m)}
@@ -91,13 +91,13 @@
                     {/if}
                   {/each}
                   {#if text}
-                    <MessageBubble variant="primary">{text}</MessageBubble>
+                    <MessageBubble>{text}</MessageBubble>
                   {/if}
                 </MessageContent>
               </Message>
             {:else}
               <Message align="start" aria-label="Assistant" animated={m.fresh === true}>
-                <MessageContent class="w-full max-w-[95cqw]">
+                <MessageContent class="w-full min-w-0 max-w-full">
                   {#if hasTools(m)}
                     <!-- A reply that used tools is shown step by step, in the order it happened. -->
                     <div class="flex flex-col gap-2">

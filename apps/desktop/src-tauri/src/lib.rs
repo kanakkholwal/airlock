@@ -8,6 +8,7 @@ mod catalog;
 mod chat;
 pub mod cli;
 mod commands;
+mod connect;
 mod data;
 mod dictation;
 use dictation::{actions, overlay, secure_input, shortcut, transcription_coordinator};
@@ -15,6 +16,7 @@ pub mod engine_supervisor;
 mod helpers;
 mod image;
 mod job_object;
+mod lanes;
 mod language_detection;
 mod languages;
 mod library;
@@ -226,7 +228,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(history_manager.clone());
     app_handle.manage(tray::TrayState::new());
     data::init(app_handle);
+    connect::manage(app_handle);
     agent::manage(app_handle);
+    lanes::manage(app_handle);
     library::manage(app_handle);
     automation::manage(app_handle);
     llm::commands::manage(app_handle);
@@ -732,6 +736,14 @@ pub fn run(cli_args: CliArgs) {
 
     let specta_builder = Builder::<tauri::Wry>::new()
         .commands(collect_commands![
+            connect::connection_providers,
+            connect::connection_list,
+            connect::connection_add_cloudflare,
+            connect::connection_sign_in,
+            connect::connection_probe,
+            connect::connection_remove,
+            connect::connection_models,
+            connect::connection_read_page,
             shortcut::change_binding,
             shortcut::reset_binding,
             shortcut::change_shortcut_activation_setting,

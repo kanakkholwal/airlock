@@ -7,11 +7,10 @@
 
 use super::privacy::{visible_text, Grant, Provider};
 use super::{get, preview_of, Library};
-use crate::llm::commands::{ready_port, stream_completion, ChatEvent};
-use crate::llm::engine::LlmEngine;
+use crate::lanes::Lane;
+use crate::llm::commands::{ask_once, local_target};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 use specta::Type;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -51,8 +50,6 @@ pub struct JobUpdated(pub Job);
 #[derive(Default)]
 pub struct Jobs {
     cancels: Mutex<HashMap<i64, Arc<AtomicBool>>>,
-    /// Held while a job runs, so jobs never overlap.
-    serial: tokio::sync::Mutex<()>,
 }
 
 pub fn manage(app: &AppHandle) {
@@ -151,27 +148,8 @@ async fn ask(
     user: &str,
     cancel: &AtomicBool,
 ) -> Result<String, String> {
-    let engine = app.state::<Arc<LlmEngine>>();
-    let (port, _, key) = ready_port(&engine)
-        .await
-        .map_err(|_| "Load a chat model first, then try again.".to_string())?;
-    let _busy = engine.inner().begin();
-    let body = json!({
-        "messages": [
-            { "role": "system", "content": system },
-            { "role": "user", "content": user },
-        ],
-        "temperature": 0.2,
-        "stream": true,
-    });
-    let mut out = String::new();
-    stream_completion(port, &key, body, cancel, |e| {
-        if let ChatEvent::Text { delta } = e {
-            out.push_str(&delta);
-        }
-    })
-    .await?;
-    Ok(out.trim().to_string())
+    let (target, _busy) = local_target(app).await?;
+    ask_once(&target, system, user, cancel).await
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -291,8 +269,10 @@ async fn run(app: AppHandle, id: i64) {
     let jobs = app.state::<Jobs>();
     let cancel = Arc::new(AtomicBool::new(false));
     jobs.cancels.lock().unwrap().insert(id, cancel.clone());
-    let _turn = jobs.serial.lock().await;
-    let result = if cancel.load(Ordering::SeqCst) {
+    let turn = crate::lanes::enter(&app, &Lane::Gpu).await;
+    let result = if let Err(e) = &turn {
+        Err(e.clone())
+    } else if cancel.load(Ordering::SeqCst) {
         Err("cancelled".to_string())
     } else {
         run_summarize(&app, id, &cancel).await

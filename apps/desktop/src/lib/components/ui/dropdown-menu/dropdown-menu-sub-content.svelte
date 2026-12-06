@@ -1,14 +1,14 @@
 <script lang="ts">
 import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
-import { cn } from "../../../cn.js";
-import { type MenuSize, menu } from "../../../menu.js";
-import { ANCHORED } from "../../../anchor.js";
+import { cn } from "#lib/cn.js";
+import { type MenuContentSize, menu } from "#lib/menu.js";
+import { ANCHORED } from "#lib/anchor.js";
 
 let {
 	class: classProp,
 	size = "default",
 	...rest
-}: DropdownMenuPrimitive.SubContentProps & { size?: MenuSize } = $props();
+}: DropdownMenuPrimitive.SubContentProps & { size?: MenuContentSize } = $props();
 </script>
 
 <DropdownMenuPrimitive.Portal>

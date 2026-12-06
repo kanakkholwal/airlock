@@ -1,0 +1,4 @@
+export { default as MentionInput } from "./mention-input.svelte";
+export { type MentionKind, type MentionPerson, type MentionChannel, type MentionItem, type MentionTriggerConfig, type Mention, type MentionValue, type MentionTrigger, type MentionSuggestion, EMPTY_MENTIONS, mentionText, peopleTrigger, channelTrigger, mentionTriggers, syncMentions, serializeMentions, reconcileMentions, findTrigger, suggestMentions, insertMention, snapOutOfMentions, mentionKey, mentionKeyAt, mentionChip, mentionAtCaret, MENTION_CARD_OPEN_MS, MENTION_CARD_CLOSE_MS } from "./mention";
+export { mentionInput, type MentionInputSize, type MentionInputVariant } from "./variants";
+export { default as Root } from "./mention-input.svelte";

@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { AddCircleIcon, DangerTriangleIcon } from "@solar-icons/svelte/linear";
-  import ModelPicker, { type PickerModel } from "#lib/components/app/model-picker.svelte";
-  import { providerOf } from "#lib/model-provider.js";
+  import { onMount } from "svelte";
+  import { CloudIcon, CpuIcon, DangerTriangleIcon } from "@solar-icons/svelte/linear";
+  import ModelSwitcher, { type SwitcherTab, type SwitcherValue } from "#lib/components/app/model-switcher.svelte";
+  import { connections } from "#lib/connections.svelte.js";
   import { formatBytes } from "#lib/format.js";
   import { commands, type Artifact, type FileHit } from "../../../bindings";
   import { chat } from "#lib/chat.svelte.js";
@@ -19,20 +20,18 @@
   } from "#lib/mention.js";
   import { llm } from "#lib/llm.svelte.js";
   import {
-    Attachment,
-    AttachmentContent,
-    AttachmentMeta,
-    AttachmentName,
-    AttachmentPreview,
-    AttachmentRemove,
-    Attachments,
-  } from "#lib/components/agents/attachment/index.js";
-  import {
     Composer,
     ComposerActions,
+    ComposerAttachment,
+    ComposerFiles,
     ComposerInput,
+    ComposerMenuHint,
+    ComposerMenuIcon,
+    ComposerMenuItem,
+    ComposerMenuTitle,
     ComposerSubmit,
     ComposerToolbar,
+    ComposerTools,
   } from "#lib/components/agents/composer/index.js";
   import { Alert, AlertDescription } from "#lib/components/ui/alert/index.js";
   import { Badge } from "#lib/components/ui/badge/index.js";
@@ -43,9 +42,55 @@
   // meter. Image-size pills belong to an image composer, not here.
   const hasEngine = $derived(llm.engines.some((e) => e.installed));
   const models = $derived(llm.downloaded);
-  const pickerModels = $derived<PickerModel[]>(
-    models.map((m) => ({ id: m.id, name: m.name, provider: providerOf(m), description: m.description, meta: formatBytes(m.size_bytes), speed: m.speed ?? undefined, intelligence: m.intelligence ?? undefined })),
+
+  // Decision (product): linked accounts sit beside this computer in one picker, so trying a
+  // cloud model is a click, not a settings trip. Their models load when their tab is opened.
+  onMount(() => {
+    if (!connections.loaded) void connections.load();
+  });
+  const chatAccounts = $derived(
+    connections.list.filter((c) => c.capabilities?.some((cap) => cap.capability === "chat" && cap.availability.state === "ready")),
   );
+  const tabs = $derived<SwitcherTab[]>([
+    {
+      id: "local",
+      label: "This computer",
+      icon: CpuIcon,
+      items: models.map((m) => ({ id: m.id, name: m.name, meta: formatBytes(m.size_bytes) })),
+      empty: "No models downloaded yet.",
+      action: { label: "Get more models", href: "/models" },
+    },
+    ...chatAccounts.map((c) => ({
+      id: c.id,
+      label: c.label,
+      icon: CloudIcon,
+      loading: connections.busy === c.id,
+      items: (connections.models[c.id] ?? []).filter((m) => m.kind === "chat").map((m) => ({
+        id: m.id,
+        name: m.id.split("/").pop() ?? m.id,
+        meta: m.needs_paid ? "Paid plan" : m.tools ? "Uses tools" : undefined,
+      })),
+      empty: "No chat models on this account.",
+      action: { label: "All models on this account", href: `/models?tab=${c.id}` },
+    })),
+  ]);
+  const pickerValue = $derived<SwitcherValue | null>(
+    llm.remote
+      ? { tab: llm.remote.ref.connection_id, item: llm.remote.ref.model }
+      : llm.current
+        ? { tab: "local", item: llm.current.id }
+        : null,
+  );
+
+  function pickModel(tab: string, item: string) {
+    if (tab === "local") return void llm.switchTo(item);
+    const model = connections.models[tab]?.find((m) => m.id === item);
+    if (model) llm.useRemote(tab, model);
+  }
+
+  function showTab(tab: string) {
+    if (tab !== "local" && !connections.models[tab]) void connections.loadModels(tab);
+  }
 
   const status = $derived.by(() => {
     if (chat.engine === "ready") return { label: "Ready", variant: "success" as const, hint: "" };
@@ -177,22 +222,6 @@
     e.stopPropagation();
   }
 
-  const attachActions = $derived([
-    {
-      value: "mention",
-      label: "Mention",
-      description: "A recording, note, image or file",
-    },
-    {
-      value: "image",
-      label: "Attach image",
-      description: llm.canSeeImages
-        ? "PNG, JPEG, GIF or WebP"
-        : "Load a vision model such as LFM3 VL to attach images",
-      disabled: !llm.canSeeImages,
-    },
-  ]);
-
   // A new hint every few seconds while the box is empty and nothing is running, so the tips
   // teach @ and attachments without taking space. Still while typing or reduced motion.
   const PLACEHOLDERS = ["Ask anything", "Type @ to mention a recording or file", "Ask about a note or an image"];
@@ -204,7 +233,8 @@
     return () => clearInterval(id);
   });
 
-  const kb = (bytes: number) => (bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+  const startMention = () =>
+    (draft.text = `${draft.text}${draft.text && !draft.text.endsWith(" ") ? " " : ""}@`);
 
   function submit(text: string) {
     chat.send(
@@ -217,7 +247,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<section class="relative flex flex-col gap-2 rounded-2xl bg-card p-2" onkeydowncapture={onKeyCapture}>
+<section class="relative flex flex-col gap-2" onkeydowncapture={onKeyCapture}>
   {#if openQuery !== null}
     <MentionList {rows} active={activeMention} onpick={pickMention} {heading} empty={emptyText} />
   {/if}
@@ -239,65 +269,39 @@
       {/each}
     </ul>
   {/if}
-  <Composer
-    bind:value={draft.text}
-    variant="filled"
-    loading={chat.busy}
-    onStop={() => chat.stop()}
-    onSubmit={submit}
-  >
-    {#if draft.images.length > 0 || draft.pending.length > 0}
-      <Attachments variant="scroll">
-        {#each draft.images as img (img.path)}
-          <Attachment name={img.name}>
-            <AttachmentPreview src={img.src} />
-            <AttachmentContent>
-              <AttachmentName />
-              <AttachmentMeta>{kb(img.sizeBytes)}</AttachmentMeta>
-            </AttachmentContent>
-            <AttachmentRemove onclick={() => draft.remove(img.path)} />
-          </Attachment>
-        {/each}
-        {#each draft.pending as name (name)}
-          <Attachment {name} status="uploading">
-            <AttachmentPreview />
-            <AttachmentContent>
-              <AttachmentName />
-              <AttachmentMeta>Adding</AttachmentMeta>
-            </AttachmentContent>
-          </Attachment>
-        {/each}
-      </Attachments>
-    {/if}
-    <ComposerInput placeholder={placeholder} minRows={2} />
+  <Composer bind:value={draft.text} loading={chat.busy} onStop={() => chat.stop()} onSubmit={submit}>
+    <ComposerFiles>
+      {#each draft.images as img (img.path)}
+        <ComposerAttachment name={img.name} src={img.src} onRemove={() => draft.remove(img.path)} />
+      {/each}
+      {#each draft.pending as name (name)}
+        <ComposerAttachment {name} progress={0} />
+      {/each}
+    </ComposerFiles>
+    <ComposerActions label="Add to message">
+      <ComposerMenuItem onSelect={startMention}>
+        <ComposerMenuIcon>@</ComposerMenuIcon>
+        <ComposerMenuTitle>Mention</ComposerMenuTitle>
+        <ComposerMenuHint>A recording, note, image or file</ComposerMenuHint>
+      </ComposerMenuItem>
+      <ComposerMenuItem disabled={!llm.canSeeImages} onSelect={() => draft.pickImages()}>
+        <ComposerMenuIcon>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" /></svg>
+        </ComposerMenuIcon>
+        <ComposerMenuTitle>Attach image</ComposerMenuTitle>
+        <ComposerMenuHint>{llm.canSeeImages ? "PNG, JPEG, GIF or WebP" : "Load a vision model such as LFM3 VL"}</ComposerMenuHint>
+      </ComposerMenuItem>
+    </ComposerActions>
+    <ComposerInput {placeholder} minRows={1} />
     <ComposerToolbar>
-      <ComposerActions
-        actions={attachActions}
-        onAction={(value) => (value === "mention" ? (draft.text = `${draft.text}${draft.text && !draft.text.endsWith(" ") ? " " : ""}@`) : draft.pickImages())}
-        label="Add to message"
-      />
-      <div class="ms-auto flex items-center gap-1">
-        {#if models.length > 0}
-          <ModelPicker
-            models={pickerModels}
-            value={llm.current?.id}
-            onchange={(id) => void llm.switchTo(id)}
-          >
-            {#snippet footer()}
-              <a
-                href="/models"
-                class="flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <AddCircleIcon size={16} />
-                Get more models
-              </a>
-            {/snippet}
-          </ModelPicker>
+      <ComposerTools>
+        {#if models.length > 0 || chatAccounts.length > 0}
+          <ModelSwitcher {tabs} value={pickerValue} onselect={pickModel} ontab={showTab} />
         {:else}
           <Button size="sm" variant="secondary" href="/models">Get a model</Button>
         {/if}
         <ComposerSubmit />
-      </div>
+      </ComposerTools>
     </ComposerToolbar>
   </Composer>
 

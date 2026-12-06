@@ -138,6 +138,47 @@ pub(crate) fn init(conn: &Connection) -> rusqlite::Result<()> {
     crate::automation::init(conn)
 }
 
+/// A file name made only of safe characters.
+pub fn slug(title: &str) -> String {
+    let s: String = title
+        .chars()
+        .map(|c| {
+            if c.is_alphanumeric() {
+                c.to_ascii_lowercase()
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let s = s
+        .split('-')
+        .filter(|p| !p.is_empty())
+        .collect::<Vec<_>>()
+        .join("-");
+    let s: String = s.chars().take(48).collect();
+    if s.is_empty() {
+        "note".into()
+    } else {
+        s
+    }
+}
+
+/// Saves a markdown note in the app's notes folder, where the library indexes it.
+pub(crate) fn write_note(app: &AppHandle, title: &str, text: &str) -> Result<PathBuf, String> {
+    let dir = crate::portable::app_data_dir(app)
+        .map_err(|e| e.to_string())?
+        .join("notes");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let name = format!(
+        "{}-{}.md",
+        slug(title),
+        chrono::Local::now().format("%Y%m%d-%H%M%S")
+    );
+    let path = dir.join(name);
+    std::fs::write(&path, format!("# {title}\n\n{text}\n")).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
 /// First ~160 characters on one line.
 pub fn preview_of(text: &str) -> String {
     let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");

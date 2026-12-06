@@ -3,6 +3,7 @@ fn main() {
     build_apple_intelligence_bridge();
 
     generate_tray_translations();
+    bake_dotenv();
 
     // Linux ships transcribe-cpp as a shared libtranscribe + loadable ggml
     // backend modules (the `dynamic-backends` posture in Cargo.toml). Bake an
@@ -591,4 +592,27 @@ fn is_command_line_tools_only() -> bool {
         .and_then(|out| String::from_utf8(out.stdout).ok())
         .map(|path| path.trim().ends_with("CommandLineTools"))
         .unwrap_or(false)
+}
+
+/// Bakes `AIRLOCK_*` keys from `apps/desktop/.env` into the build, so client ids stay out of git.
+/// Real env vars (CI) take precedence because cargo only sees them when `.env` lacks the key.
+fn bake_dotenv() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.env");
+    println!("cargo:rerun-if-changed={}", path.display());
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return;
+    };
+    for line in text.lines() {
+        let line = line.trim();
+        if line.starts_with('#') {
+            continue;
+        }
+        if let Some((key, value)) = line.split_once('=') {
+            let key = key.trim();
+            let value = value.trim().trim_matches('"');
+            if key.starts_with("AIRLOCK_") && !value.is_empty() && std::env::var_os(key).is_none() {
+                println!("cargo:rustc-env={key}={value}");
+            }
+        }
+    }
 }

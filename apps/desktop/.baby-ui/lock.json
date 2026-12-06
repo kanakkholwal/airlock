@@ -92,22 +92,23 @@
 			"name": "attachment",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T17:54:12.226Z",
-			"itemHash": "ac52b0497830bc2f6ed247942f1d3b28a858a13cd70d6c89b74a2bbb243f89af",
+			"installedAt": "2026-12-06T08:42:48.399Z",
+			"itemHash": "3321f12a9a0591c8373cd38ed2a1a6b45a71c5c8123127ec12b61e5cf9148f7f",
 			"files": {
 				"src/lib/components/agents/attachment/attachment-content.svelte": "4c003bbf819a0184007d0c3627ce6bd3fddfd32b0496f4d74714def721fc14ad",
-				"src/lib/components/agents/attachment/attachment-meta.svelte": "9c71ccf88ad58f3a955b1ec41d584311e3502341d9dd2691b796f29939eb8465",
+				"src/lib/components/agents/attachment/attachment-meta.svelte": "9ffa305b4fe4f0f3ec10b451b116904737753db96c9f5bd1bc83c288236953a9",
 				"src/lib/components/agents/attachment/attachment-name.svelte": "f398b1b64de319474e1dc64392b264a9203cc18370d9fee1201d5001c19f85bc",
-				"src/lib/components/agents/attachment/attachment-preview.svelte": "36ebfc28a0ee672f8359180517e408c2006f36475378a0a7cfe8c4f667431296",
+				"src/lib/components/agents/attachment/attachment-open.svelte": "73e7f6e6d22d6901e52cba16f54d3578710f434275f40cb5f1e20b0cd0b26aa6",
+				"src/lib/components/agents/attachment/attachment-preview.svelte": "1dd1fd0aaeeca7b8916783f86d36cb9e1759bf0b16813f9cea497978f74804dc",
 				"src/lib/components/agents/attachment/attachment-progress.svelte": "48708e5719c103db388c0df75909a098860e79b5c16e17f05d45c92455702ec6",
-				"src/lib/components/agents/attachment/attachment-remove.svelte": "9308eae099f1f2dd502716d30da735e0f21dfa38c7c924a2c2fc3f94c0ea4883",
+				"src/lib/components/agents/attachment/attachment-remove.svelte": "2a001732f8c2202b63d4fa48d91f2ec7c81e3c32af8b7d04feeb87a66e7d1a2c",
 				"src/lib/components/agents/attachment/attachment-retry.svelte": "1f63944481ab529b46cc4f0e0fed3bfcd3c0eac044936f63a8ee442ae3ab004f",
-				"src/lib/components/agents/attachment/attachment.svelte": "909cb9f6b36186d85be235ca89393769708a66a4acd359181a3126f05cd7f8b3",
+				"src/lib/components/agents/attachment/attachment.svelte": "f09dc23aa5cfe42cc38cc663732d6ec0ebc2ecb505337db2bbffe388e7b0789c",
 				"src/lib/components/agents/attachment/attachments.svelte": "f337020b4de552e02c91e1c15d7b9a6002193285c4ba63400a6a3c94837a5939",
-				"src/lib/components/agents/attachment/context.ts": "68b422963212b30c0db8956b015ef98b3c99bc4b9eb16dff23c46224556b6217",
-				"src/lib/components/agents/attachment/index.ts": "522b7b8d7a22760ba416a44b95fb3338f78423a08408d17682207b6991ca586d",
-				"src/lib/components/agents/attachment/labels.ts": "990fe7f91fd70524b2b5ea2830aecd3fb8b33d5bbeb55d1351a0bd130f2cddf5",
-				"src/lib/components/agents/attachment/variants.ts": "f28bee3ec7d4c5b653c69ed298fd7840b306f0ce5bbe1c8991fa67742af5389a",
+				"src/lib/components/agents/attachment/context.ts": "b18ad1e9f8bb86681e78d0744a73e8f00897c66420caadd313668405eece796f",
+				"src/lib/components/agents/attachment/index.ts": "2bee1e8d8ea92f6c249948b1793cc28f6c350957ddca8e113712f2c8b768bf18",
+				"src/lib/components/agents/attachment/labels.ts": "2a9d000c15777b9a3d48a8ab8a56d13e5237b19c6fad6ce324e4cd363aa73430",
+				"src/lib/components/agents/attachment/variants.ts": "32a9aeb6093d89df7a582a87db104a6366eedf9b5db1c0a8d7778cfaf61bf275",
 				"src/lib/motion.ts": "5e1df24c638a2c73934b2297ec504be001efeb1400aea4fda93ad93260438f66"
 			},
 			"dependencies": [
@@ -116,7 +117,8 @@
 				"tailwind-variants"
 			],
 			"registryDependencies": [
-				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+				"https://baby-ui.pages.dev/svelte/r/tokens.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens-effects.json"
 			]
 		},
 		"https://baby-ui.pages.dev/svelte/r/avatar.json": {
@@ -150,12 +152,13 @@
 			"name": "badge",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.486Z",
-			"itemHash": "5fe483e05dfc7d0a47d5efb5224a41d598e550b024a788019f335bf6cbe023f8",
+			"installedAt": "2026-12-01T19:37:52.918Z",
+			"itemHash": "bfdc8218873f7fc8028708216661401f1e7ab3a477cb5c56847ba342b364e1ca",
 			"files": {
-				"src/lib/components/ui/badge/badge.svelte": "33ddf70a99ecc2e81c4c011055c62aadef22d43ecb55708d86b06af67b34076d",
-				"src/lib/components/ui/badge/index.ts": "8ed7804b01f989b4d7b70461c736791249443687e89df2ff8b0ba1f8f837650b",
-				"src/lib/components/ui/badge/variants.ts": "b4a33f523c8ab56244eed078b72ae7c6d715f9c68e6db2504ad55eea7d17a0d3"
+				"src/lib/components/ui/badge/badge-anchor.svelte": "05fc381625c7473ff77054abc9cb3daafc9f40b7b4de98bed022be5bb41e691b",
+				"src/lib/components/ui/badge/badge.svelte": "fc38750e19dca9258623f8e58aa6bb9b2c1d1ddd06ead2e1ef29889f0c572337",
+				"src/lib/components/ui/badge/index.ts": "d4bbdd3028780a436a42b898d9a5a4015ae60ea98f42b97df1c5e7b9a05343e3",
+				"src/lib/components/ui/badge/variants.ts": "bd3a1fd45b425c7f27401b62df03d5968944111139a9eb5b6c0058611f498a68"
 			},
 			"dependencies": [
 				"clsx",
@@ -170,12 +173,12 @@
 			"name": "button",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.486Z",
-			"itemHash": "d37ddcff7256c34e7b8ce9d5724d6469622b26340f6c4bd38ad86d77e0a07b72",
+			"installedAt": "2026-12-01T19:37:52.917Z",
+			"itemHash": "87165780e8f631e91d9959b3e6b5d54ebe99a3dcb1d8d0e64e1f20e60ebb4919",
 			"files": {
-				"src/lib/components/ui/button/button.svelte": "d28ccaf33c764aef1b9623835a92a2a63698b6843c9eb6479cffaf9cb2bad798",
-				"src/lib/components/ui/button/index.ts": "8e5c8c88f573bb7ecc6f45416ea48e51427ccc0471c5a9467f7bafa7a56c392e",
-				"src/lib/components/ui/button/variants.ts": "1ab08aaf789347a28573e7356b19a94eaa6e70b9893b7d01c452e564a0069ff2"
+				"src/lib/components/ui/button/button.svelte": "269cc7c2e5ecdbfb058f232e1933027fbe687dc0a43a1af818d60a7485b01503",
+				"src/lib/components/ui/button/index.ts": "09a48d1575c140e08f2834d62a55abefe3e24084593acd9e343c96cfe011e553",
+				"src/lib/components/ui/button/variants.ts": "b99dfe366bfdc823ca28fbdedd19c1ff7605ec5e590107c56fcaf299fea4be9e"
 			},
 			"dependencies": [
 				"clsx",
@@ -190,16 +193,16 @@
 			"name": "card",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:31:16.409Z",
+			"installedAt": "2026-12-01T19:37:52.920Z",
 			"itemHash": "f7706ccb7c40f218d432726a5f40a838a9944f37ce7cac118cbc727090aa3424",
 			"files": {
-				"src/lib/components/ui/card/card-action.svelte": "45ebd3f42ab337b6e4eee258af2f0893192951c48fdbbc19b0ea024aea89e258",
-				"src/lib/components/ui/card/card-content.svelte": "14787e1442db2612f1762533f026ef9e2ac261f85119207ea9d536706735f5e7",
-				"src/lib/components/ui/card/card-description.svelte": "11e51b7b7d7029a9a15e27fe7e1d74f1ed8450588c99a2640f08ab01cac0b178",
-				"src/lib/components/ui/card/card-footer.svelte": "d90540411ef7c446deea6f07b27a37cfd6a12b962de1a264b6a461de826c54c6",
-				"src/lib/components/ui/card/card-header.svelte": "7f152be4856f413afbbb0dbf145150d00f092e1d1870d2d8f881d9f702bdfc7b",
-				"src/lib/components/ui/card/card-title.svelte": "adf83d76dc5a230b4bfe74528e4fd6ff64b3dd5be1ab5ee7c00612033d3a666b",
-				"src/lib/components/ui/card/card.svelte": "cecbaed5ada27a3fe5bdad91bade771fadc69bfaad48a75489022cedb1c2664f",
+				"src/lib/components/ui/card/card-action.svelte": "83e26cf1c3ef2266296d88cce35b3fb40f61bf74b2157e835ffd5f534303403f",
+				"src/lib/components/ui/card/card-content.svelte": "6cc0c5523f13f9b9e0de7f666ed8eb1aefa77b7aa55d6a099936860a2912cb05",
+				"src/lib/components/ui/card/card-description.svelte": "d119986c16f1f733c014c6e36cc369504eef0fc62c7a1b2489a70bbe0858e847",
+				"src/lib/components/ui/card/card-footer.svelte": "b815b8a7994eb0336b9fb5870c7faf4c48d88426ee630795ff7bc666c901eec7",
+				"src/lib/components/ui/card/card-header.svelte": "e111e4486af0f29d26aaaf45cf27e79d70fcc25081c6165ef604f1b6d134bba1",
+				"src/lib/components/ui/card/card-title.svelte": "b2210074683c21ff8b139ee9313fbac38fad85e38009e054d2361261c071458c",
+				"src/lib/components/ui/card/card.svelte": "86f12aecc5f748d2cb766910c58002f5deede0b5a99b5820135afe4c9d97fa44",
 				"src/lib/components/ui/card/context.ts": "ca0ce598e46fdc3a44a74fc28ebb858f9b8b1fe84b884c5286ae7c9b163d9e3b",
 				"src/lib/components/ui/card/index.ts": "0f4a6c05d5c20ffffa03e490e7d801abb039a8f1e39eb72c9854338931e6859b",
 				"src/lib/components/ui/card/variants.ts": "0a347dd5632c02b4819abcb0f92d153b10ff9ae9ab06fcda3f25848c1e14df6a"
@@ -239,19 +242,47 @@
 			"name": "composer",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.486Z",
-			"itemHash": "9757fd1eab0bb53b727e5ef402811110e6c12bf7f0181545a7e4ba4271ac83c1",
+			"installedAt": "2026-12-06T08:42:48.397Z",
+			"itemHash": "8122202263961f5d620ab750724a1fca52dc9f36199afda9ba64b9c3d9c9f368",
 			"files": {
-				"src/lib/components/agents/composer/composer-actions.svelte": "1269da3946e5d481e29ff516e487899f223089cfa7e2055b153ba023830f7d2f",
+				"src/lib/components/agents/composer/composer-actions.svelte": "58e0900be415308bffdac478bdf04b0e9d2d0d67efdf08d07a544f2b3d2899c7",
+				"src/lib/components/agents/composer/composer-attachment.svelte": "6a48bb6bc8e9f0b518036260cfdb69b9b5ee87e2328650b4193cccf30ae7f988",
+				"src/lib/components/agents/composer/composer-chip.svelte": "88b0a281d0fd67f79521235ce28129d3e1b97ed4232bd9df258b224a85cc3082",
+				"src/lib/components/agents/composer/composer-content.svelte": "b5448d400e63ebab36ad9bbf6d317647bcc90c47850cfbb7e3a8b62ba11bd143",
+				"src/lib/components/agents/composer/composer-context.svelte": "e7fb0dfd0bf35262993945bdc2cb8b11f4016f422c505bb7d6a5455d92523b9c",
+				"src/lib/components/agents/composer/composer-effort.svelte": "110cba1f5e3c7c9ef1e6dd00fcb39b231e8a6b99f110caa2441eaa6595e603fb",
+				"src/lib/components/agents/composer/composer-files.svelte": "90f2d96986b39ab3d98ae94d1cc13b44ea3b910a642c2174939d7ac059ab12b7",
+				"src/lib/components/agents/composer/composer-footer-end.svelte": "e26f85aca7afd5e2d83b8572779663b60f2ed760d4cc5a971e9e4e2e5c9881df",
+				"src/lib/components/agents/composer/composer-footer-note.svelte": "f238cf0e7f132536d6230e4daa25378746a77636c061bb42b71b9fc2ef9d3c71",
+				"src/lib/components/agents/composer/composer-footer-start.svelte": "4120daaefba62004343b5e0442325da06c8e61a375761f5af831f43b142d29fa",
+				"src/lib/components/agents/composer/composer-footer.svelte": "6f30f30cf38ac2a7fe797408cd1901645923b6e48003d39b47508e9904fbd91c",
+				"src/lib/components/agents/composer/composer-header.svelte": "928668bddfed4a31d14037ab306760c338514a498dd853bd96e41df6dc919610",
 				"src/lib/components/agents/composer/composer-input.svelte": "f50467130cc337c6333a6f57100a176c86f02987288a7f98d2e1f62ebb344ea1",
-				"src/lib/components/agents/composer/composer-model-select.svelte": "ccfbc0d98b8aae59398d465259a0b5b80df8ed56357667da9e5b7aaf26f44008",
-				"src/lib/components/agents/composer/composer-submit.svelte": "ca10cbce5240344c7899c18f63119158da142c8ba4dbeb9b4337e6a1c58bf0ff",
+				"src/lib/components/agents/composer/composer-menu-hint.svelte": "c405ca42ddcd51b0100fd80f3190e5ba1eda86ff009e277f19212b30357731d5",
+				"src/lib/components/agents/composer/composer-menu-icon.svelte": "53b3db405796531f890bb568cfcf28962f0a493e77fbf727bbebf048f78adbdc",
+				"src/lib/components/agents/composer/composer-menu-item.svelte": "2bee48abc9d4987912ce3875e06e99071c1215f2c7bfafb5cef10382d21342c5",
+				"src/lib/components/agents/composer/composer-menu-label.svelte": "8576de8e35a1ac2aa849d333b133c7434c36e317574de7eab8f18f510950fab9",
+				"src/lib/components/agents/composer/composer-menu-separator.svelte": "01e306a6c030e5ec4b08e3aab62e712a735956a89ed7964e9cf4e962f47ef93b",
+				"src/lib/components/agents/composer/composer-menu-text.svelte": "1c7508332cc4178a446ccb27d3e43cc3ee2fca6eed170008a11363d4c6e18e48",
+				"src/lib/components/agents/composer/composer-menu-title.svelte": "780cd81aba20045a7ec825b7c51dce38eebff3e3d50bcf2cc46ac41472d0b12b",
+				"src/lib/components/agents/composer/composer-mode.svelte": "b6ad8ec60cb8d406cf64f4882e5efe8e02e57878fd01c379734079dbc3eb09a6",
+				"src/lib/components/agents/composer/composer-model-content.svelte": "7c9971aee36e6a3df6e4b9043c96814581c38b79597cf3d25e58187b79feb8a1",
+				"src/lib/components/agents/composer/composer-model-group.svelte": "1013b4fc8366342fc17a5e0643fdebd531dd09a3d50cb7cf5f98ade8da00c803",
+				"src/lib/components/agents/composer/composer-model-item.svelte": "2c1040d558333edc4f1889e8d99ac26d5210cf192a8aa73f35019f19d0d6dccc",
+				"src/lib/components/agents/composer/composer-model-label.svelte": "cab8451c03f5acb6e65ea898b94cc11efb5cef79cce8b64e03899f86e441af9a",
+				"src/lib/components/agents/composer/composer-model-picker.svelte": "9bc2d05611b09f029ac89ec13888c0aceea2c3d926a0f78755ba07a88b99f4f5",
+				"src/lib/components/agents/composer/composer-model-trigger.svelte": "6fd0fbd9c986cba91f3b304e6b57435b65a720ad289a834941c28aa47d9cde87",
+				"src/lib/components/agents/composer/composer-submit.svelte": "c2855438457d874000d89406a047ef760a27f9a3f0dd4981c20ff5eebff0a8a7",
 				"src/lib/components/agents/composer/composer-toolbar.svelte": "f59b1b2ec75c127326a7d9d6152022c6629298af9b1145ce517a7b7be8d36a63",
-				"src/lib/components/agents/composer/composer.svelte": "48644000aeaf836d030d8b1280278745efa51b1a043698b35093c1e6889fe3a4",
-				"src/lib/components/agents/composer/context.ts": "338bb47ffa93bf56eed4b5471e9399c426ab332258b142688351e1bffcc3582e",
-				"src/lib/components/agents/composer/index.ts": "5c96a6079a1b3709d0377f4423a6620c657ff6693458c80278b2dcbf113e0b38",
+				"src/lib/components/agents/composer/composer-tools.svelte": "367bb36f6ee6eb416f3a7ed5253c57c02f7a1f400d19eab58cc36dab4d043ab5",
+				"src/lib/components/agents/composer/composer-voice.svelte": "71b21fc0aa1f73c5fb72d505ba169c717f47d0cb59d7f4b7b4801b88b8c73354",
+				"src/lib/components/agents/composer/composer.svelte": "cb3a38b7eb1e9415fd1beddbfa8e235618d56b7f506f0b60a88dda00a2af8d5b",
+				"src/lib/components/agents/composer/context.ts": "273aaecaa4cac6882bde1baec0f0597e486e102eb873b660e9354fa3f969f562",
+				"src/lib/components/agents/composer/flip.ts": "09b25aa75693750ea7e26db86137acdb95359e6651a8b736649a3ab5ce95dc18",
+				"src/lib/components/agents/composer/index.ts": "c3c4153aae8a6ae8d16b0b168ce5fc42a91cb5cbba6144affa54e3ee5e27a687",
+				"src/lib/components/agents/composer/paste.ts": "a92b50668645664ec9043d30de321151b9cce4aa0e6231a06c5363032e6a3612",
 				"src/lib/components/agents/composer/types.ts": "c4a3bc9270712167e5dae182e45c7956f2c06132027929ac029d4109f24e1288",
-				"src/lib/components/agents/composer/variants.ts": "78de705a40242fdbaa8db95eac1ffa30a21b26f54384e9b19dd11687305329b6"
+				"src/lib/components/agents/composer/variants.ts": "195d88dd8c2dc2f84d0f9d86a37a43f6783da62e18b05c90e44c8813a7bad115"
 			},
 			"dependencies": [
 				"clsx",
@@ -259,9 +290,14 @@
 				"tailwind-variants"
 			],
 			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/attachment.json",
 				"https://baby-ui.pages.dev/svelte/r/button.json",
 				"https://baby-ui.pages.dev/svelte/r/dropdown-menu.json",
-				"https://baby-ui.pages.dev/svelte/r/select.json",
+				"https://baby-ui.pages.dev/svelte/r/mention-input.json",
+				"https://baby-ui.pages.dev/svelte/r/popover.json",
+				"https://baby-ui.pages.dev/svelte/r/radio-group.json",
+				"https://baby-ui.pages.dev/svelte/r/slider.json",
+				"https://baby-ui.pages.dev/svelte/r/spinner.json",
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
@@ -304,18 +340,19 @@
 			"name": "conversation",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.487Z",
-			"itemHash": "147d5044cead203ac59bcc9bbf2d2a6673151e3a9398e678fd8e2fbfe5b26fbf",
+			"installedAt": "2026-12-01T19:37:52.922Z",
+			"itemHash": "38233175a91b7ba9b7395ab10e94bce57959af6bf6abe196b2d1542fc2ee68c9",
 			"files": {
-				"src/lib/components/agents/conversation/context.ts": "c800485a26128901fe9243dfef34ca4b5254828e927154267873b7fa5bbe8457",
-				"src/lib/components/agents/conversation/conversation-content.svelte": "5828e38606d1f1fe76dbd8751b08aea95752016667599e74d3d65df02248a418",
+				"src/lib/components/agents/conversation/context.ts": "40038a8f4388cd1a307a055379a7ab499e2382dbc75ffaa155cb7c1b1230aeeb",
+				"src/lib/components/agents/conversation/conversation-content.svelte": "224336442f567f65a6157437e7dada3fb6a28f3b9f54767b2b73d914709dddb6",
 				"src/lib/components/agents/conversation/conversation-empty.svelte": "51ca284e39f9ef266f20123f414ccae5d618315359c84620bc441ba44b0a2450",
+				"src/lib/components/agents/conversation/conversation-footer.svelte": "937cc7ac49d4d7502ea2b33872ec2f195e602fbdb42339d96fffa2f7fde7c666",
 				"src/lib/components/agents/conversation/conversation-rail.svelte": "abf5ec75911ff358a421f65204ee88e93a284234bb3bc22a2e689ca7d6126ca6",
 				"src/lib/components/agents/conversation/conversation-scroll-button.svelte": "dc5fe59b13a6c1127608a4a935c451c10ba9f4327bc2c10c382427b8126fa03e",
-				"src/lib/components/agents/conversation/conversation.svelte": "9d12ac210de0dc167250b88e0e6de525a2f9e68502eb96a514bd76751c1a379e",
-				"src/lib/components/agents/conversation/index.ts": "faa90670549d937f17e825f778102167dd2cf7e6e40e90295c9ddeda14c1dbfd",
+				"src/lib/components/agents/conversation/conversation.svelte": "2e9d2cf2c779be61e4e5cf0f5dc62485652828f9c79981a112ea1f53acf5198b",
+				"src/lib/components/agents/conversation/index.ts": "f344e3a27b32fc0a7c7ebf96c59e396f3212083519d987a316ff73bb13700b08",
 				"src/lib/components/agents/conversation/rail.ts": "1b484037e2397ce353ce098f77abba9652c032f86d3a24a3af9378207df73816",
-				"src/lib/components/agents/conversation/variants.ts": "600e8131d3869a541e544cad8ab3e208a9ad243e7f39a9c8ffca87f295247d75"
+				"src/lib/components/agents/conversation/variants.ts": "fc5118d1280cb89193e8d2926117bfcb1ca614945b27c139ad12d46ffc968a04"
 			},
 			"dependencies": [
 				"clsx",
@@ -332,10 +369,10 @@
 			"name": "copy-button",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T17:42:43.205Z",
-			"itemHash": "618e96b1a079bcd5b35ae0e9a5d2c029a182ee5dc2bc5cf9c9cfaa1e5f74a156",
+			"installedAt": "2026-12-01T19:37:52.923Z",
+			"itemHash": "8b716ef709bea9a7d00e212bd0e45c97e273641b36dbfdbf2526f308b3ea061d",
 			"files": {
-				"src/lib/components/ui/copy-button/copy-button.svelte": "007758ffc7de5b8bc67d87b79be331bace3482862045928f17edf54fb0b7fae0",
+				"src/lib/components/ui/copy-button/copy-button.svelte": "33f3777df5d4e7c310b141eb959e663c74367f3ff86fe8971e19f4c2418da777",
 				"src/lib/components/ui/copy-button/index.ts": "83a92424206443e878c56223d827cfda70763570776bb7dcaa03401b1c537439"
 			},
 			"dependencies": [
@@ -446,22 +483,23 @@
 			"name": "dropdown-menu",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.485Z",
-			"itemHash": "0b699317c63b09f186648da0f1a79143906333910de7e02e2d11a593594ae941",
+			"installedAt": "2026-12-01T19:40:40.493Z",
+			"itemHash": "b2b7a861421b1ea98b492cc93161320c418b66252fa97ed2ff66531bab9ef1a1",
 			"files": {
 				"src/lib/components/ui/dropdown-menu/context.ts": "f03a4878db70e49eff858fa495225ba26fad5e9955856f5df121c01b4cb16d89",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-checkbox-item.svelte": "5735f63e092ac08f53f788338f6e76734043c3f419e313332e93b3c7a3a29859",
-				"src/lib/components/ui/dropdown-menu/dropdown-menu-content.svelte": "c96dced7d307038fad5ec9ffd5498b3cc471c6082e819d06b5f96c629d0dea73",
+				"src/lib/components/ui/dropdown-menu/dropdown-menu-content.svelte": "15f0bc209862dedf712ad1761a0a97ad555f9cf6cf97db686d81ba1aedef87ff",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-item.svelte": "812eefba1279baf6cfc3b89354b529c75a68c5bcf81b0b72a156d07117c10383",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-label.svelte": "2a179062db77f14490880c810eda825e9ed6a6e019175d9004cece5dd0e29e62",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-separator.svelte": "25187c4afa4894bcb49f8c6bb51bac412e7404dab9ed22aecfec8210b6c15d03",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-shortcut.svelte": "7736a535fcd45ae28f2ac3ad580f6b0f3a42c609bf3c4f6540fd51240889782e",
-				"src/lib/components/ui/dropdown-menu/dropdown-menu-sub-content.svelte": "31400baa4a54d5c81e864e698ccd9fb5fdf842e05d83a6dc66d6cb5aa3452dbf",
+				"src/lib/components/ui/dropdown-menu/dropdown-menu-sub-content.svelte": "a6216aca69b71add706384346463a60196a0f61a4525fc4c06cefa7de05b46f7",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-sub-trigger.svelte": "7d5468618c7e6e64c449e015e09239f29346bc2f1bbd657cd9733af76eabe658",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-sub.svelte": "096619e3777a411ee85cba956a05ce621ddcf320b37f990ec97df48def9c8210",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-trigger.svelte": "a5eee013901a7ffd016840cf24fb3c3812e870c732786f18dc6a4aa1c7813736",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu.svelte": "2fd25794b573adc2b093b7d500c04a32150a3a29e055075c297cd1ae895134a7",
-				"src/lib/components/ui/dropdown-menu/index.ts": "9e521dcdc33efc3873ee166916d1acad1dc9676163d86c3708c47ac536af9cf3"
+				"src/lib/components/ui/dropdown-menu/index.ts": "9e521dcdc33efc3873ee166916d1acad1dc9676163d86c3708c47ac536af9cf3",
+				"src/lib/menu.ts": "ec4fef892fb4f9057969d24ef20b8d3850807251c897148e653e8a8bd0515f95"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -477,8 +515,8 @@
 			"name": "empty",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T18:01:58.151Z",
-			"itemHash": "12a4431652c4dbf89f8a0b2edf65c46c1fca8b5be2f568d94a1c2b84b1767124",
+			"installedAt": "2026-12-01T19:37:52.923Z",
+			"itemHash": "74323c25dceea3a1669446a13c63e1fc0248be70adb4e26d1af4ddc12ea4526d",
 			"files": {
 				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/empty/art.ts": "837797f27d1b749eac9c744d24d0ec3896c14c5dc2f811678a5b9564413d224a",
@@ -491,7 +529,7 @@
 				"src/lib/components/ui/empty/empty.svelte": "bf28213de37c12524383c052b602ddb15703ea0d65f4da25dca5241e0f0e7888",
 				"src/lib/components/ui/empty/illustration.ts": "7aab623bd8c972b9498eddc737c24b9c9d78de5a897761da23f9cdcbcb9b409d",
 				"src/lib/components/ui/empty/index.ts": "b6a9737f10be2842f820a41843f86f34cdddadc8ba99f488bfc8cf0edb545f63",
-				"src/lib/components/ui/empty/variants.ts": "c2e5ce18d5c28025419bf67794dfa715e9a3ebf2490e1ffd799119963b8af3d9"
+				"src/lib/components/ui/empty/variants.ts": "297343f586740bb4a070dfb47c735858552d6a9ea0c9fa8b3ecddd8360863d3c"
 			},
 			"dependencies": [
 				"clsx",
@@ -591,14 +629,14 @@
 			"name": "image-gallery",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-21T18:03:29.116Z",
-			"itemHash": "cad03b382e619146fe42fbc7e0720aebed0a383e8072e0d4fafe78432ac64ecd",
+			"installedAt": "2026-12-01T19:37:52.924Z",
+			"itemHash": "60638c50161f7e10424d6e812478f74e3cd9e1768c2c031ec7fdd0964036aa7a",
 			"files": {
 				"src/lib/components/ui/image-gallery/context.ts": "eb6b7c2519341e9df82d6603d8300dfddfc8f07e9ebe73b0a7e679ad04f22f9e",
 				"src/lib/components/ui/image-gallery/image-gallery-empty.svelte": "774d43aca3f780a920b3ed84bd7dede0b28a0ca5b6875b2f51085fcabf19536d",
 				"src/lib/components/ui/image-gallery/image-gallery-grid.svelte": "3acba16d75e6eaa0085b37e242d9ea220d96711444c0d2fda983cca81671ac9d",
 				"src/lib/components/ui/image-gallery/image-gallery-info.svelte": "4e6ba6ff16abf713e089bd85c5638e0dac77245a46bd9482164e8c1f41990859",
-				"src/lib/components/ui/image-gallery/image-gallery-item.svelte": "dcf7a8607952a197c6e270f2a07f86c4ec5cfdac1d6b5a7857e10cde99f85c0e",
+				"src/lib/components/ui/image-gallery/image-gallery-item.svelte": "c0c0691053a2d80084e7ce0d7975745801c72753b0fb7f100755e9ce86924ead",
 				"src/lib/components/ui/image-gallery/image-gallery.svelte": "6c7eacb74d5ad5db3040007be44c0894b5c5cad952cccbe459327d919bc96877",
 				"src/lib/components/ui/image-gallery/index.ts": "9a325ef8905cc8a2f10105e98ede40306fc26f40d138508adaee0fa4a0b17e5b",
 				"src/lib/components/ui/image-gallery/variants.ts": "5b200103a13c3f8afa3d723eb7bfd9936b50f454d4baf94fe619fc2c2b487c1b"
@@ -690,13 +728,13 @@
 			"name": "input",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T17:42:43.206Z",
-			"itemHash": "150d6ce430f1ee2f07e47177de5e407baf5e7a3993360cd0dc8617e891819328",
+			"installedAt": "2026-12-01T19:37:52.925Z",
+			"itemHash": "83cd6f6ca1b80abc71149f7405b1e517cac7ccae857267d2fc110347b120d9d7",
 			"files": {
 				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/input/index.ts": "98c55aa4849c065bbd24aba83c9cd754c9f6b23e84333adec90d9214e5a7f708",
 				"src/lib/components/ui/input/input.svelte": "6371fde2de39da2b95c8ef1bdfa6700710314e4e21014673e45cad406ab308e6",
-				"src/lib/components/ui/input/variants.ts": "e731b343936d1766ed16373e0fc441f7c835a77d09016d8069767243beaef5f2",
+				"src/lib/components/ui/input/variants.ts": "af6537b48935f18a981f866b1299e098f6d505a63d82ce853234d79489c97e4e",
 				"src/lib/control.ts": "c549ced4d9eb20af1d1b0d73d8100916e435948150485b0a944e358ffaf7921b"
 			},
 			"dependencies": [
@@ -834,6 +872,29 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/mention-input.json": {
+			"name": "mention-input",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-06T08:42:48.400Z",
+			"itemHash": "e3ffc7dbfcbdbdd3ac4d7a819f6987411ead44625829f87543376fc45e487827",
+			"files": {
+				"src/lib/components/ui/mention-input/index.ts": "4d029a69b451acf25dc5531b5878614dbaf392901ce67f03e4ad5fac17ecf58a",
+				"src/lib/components/ui/mention-input/mention-input.svelte": "93fc36aefae1e92af95d1c0e057d6bb3c86917aed2f2b0f31cff3e2ebd2a433b",
+				"src/lib/components/ui/mention-input/mention.ts": "0bf15199c48b389ca617cf786dbdb2de29bd5623d7854e8e860719fc405dde18",
+				"src/lib/components/ui/mention-input/variants.ts": "5b9fa9c71e5014445e5d4e69497c8bd5f17caec4bb38dff4a53ae3651fe7f7da"
+			},
+			"dependencies": [
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/avatar.json",
+				"https://baby-ui.pages.dev/svelte/r/popover.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/message-actions.json": {
 			"name": "message-actions",
 			"type": "registry:ui",
@@ -871,12 +932,12 @@
 			"name": "message",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.487Z",
-			"itemHash": "df8e50ece71c03afa4227210e5ce588e5699328dd65c7a2f82a1c6a445d271da",
+			"installedAt": "2026-12-01T19:37:52.927Z",
+			"itemHash": "d87c86721dff768dc9ad7a01f1fdca0bae71445c36051060ad799571c27d7f85",
 			"files": {
 				"src/lib/components/agents/message/index.ts": "90ff4a076ea37216f32b0c9eadb203deb9b71d743fd7e5b50b5acea9c4eee537",
 				"src/lib/components/agents/message/message-avatar.svelte": "451838f01a5d25f9d454a5c2355ca3ed964d063e7bfca421f4385935ea7817ef",
-				"src/lib/components/agents/message/message-bubble.svelte": "74b336710ef96f396eaa08ba5843a42cd600af05ec7e4c867d8d6b1fafc5a4b8",
+				"src/lib/components/agents/message/message-bubble.svelte": "227e9b89746f8322ca2d7e4895f2fd6212ab9f91cf3131f42c1c659d70610c90",
 				"src/lib/components/agents/message/message-content.svelte": "68362a702accc8c03b72590bd9e1e03d76010c5a799a086029dc670744b98c0f",
 				"src/lib/components/agents/message/message-footer.svelte": "2f1caf7cbf7020c53215f6130d13e775f05ca51c8cc0a6bca142be53f35596ee",
 				"src/lib/components/agents/message/message-group.svelte": "518edb0af72e523c5c795bb8603934ce8645db631d4f2977906125704087d7aa",
@@ -884,7 +945,7 @@
 				"src/lib/components/agents/message/message-marker.svelte": "aafa60531e2cd71ea93f8b886540a47c0b5bed3e61e8510da3164074a463e349",
 				"src/lib/components/agents/message/message-typing.svelte": "dd864ede6aad34145507037384d9b4d834b9ef6925a3b04c54a2fae8b2f5d32d",
 				"src/lib/components/agents/message/message.svelte": "6a537957e85f97180e4640b9bfc0bbb7e89bc1ab237de6effd02398a6a671726",
-				"src/lib/components/agents/message/variants.ts": "205bc1eb7c7de19b2fb2ca914de5c52eab8875fd3127baa68e3692b0f2f6e44c"
+				"src/lib/components/agents/message/variants.ts": "cb535d888d9f1143a058866ad406c0cc906244264a37b862376e9dc3f7cc64c5"
 			},
 			"dependencies": [
 				"clsx",
@@ -899,14 +960,14 @@
 			"name": "number-input",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-23T13:34:40.510Z",
-			"itemHash": "50bc93b61ec4006579572f5cb12b10f67d9c70024a1fc9e92d91d71b886b125f",
+			"installedAt": "2026-12-01T19:37:52.927Z",
+			"itemHash": "8667ea7305e2d6a99fc476b91f8608975a16e425a2f387cced58544f8d2910e1",
 			"files": {
 				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/number-input/index.ts": "73481bb355f4f85ab9b1cc3fa2a0dfae4a5361c9149cbf7cc654a099b6259ef4",
 				"src/lib/components/ui/number-input/limit.ts": "23a2c37c4ac4d6f8b6a6431ddd5310f05b07d52a4d6fc177fcb6ed31ed5c8c70",
 				"src/lib/components/ui/number-input/number-input.svelte": "e24fbf22f0c2627be49f4887f548dc5fe1f7d15c1763dd8ad73fc25735fe7ca2",
-				"src/lib/components/ui/number-input/variants.ts": "19f6e3ca78ca205360d3e819ad0322ce4fe3a0b0bca6f662b7d63e1353a5f64b",
+				"src/lib/components/ui/number-input/variants.ts": "5cd494c0c119e0b0745975508a72b2bd5d7cb95cf82d4720569584742b6a8018",
 				"src/lib/control.ts": "c549ced4d9eb20af1d1b0d73d8100916e435948150485b0a944e358ffaf7921b"
 			},
 			"dependencies": [
@@ -922,8 +983,8 @@
 			"name": "popover",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T17:54:12.230Z",
-			"itemHash": "9c07c4d146ae05172ae3b3d38f4f5b6e6dbc65f52318ce64fa3a660e28e8cb5e",
+			"installedAt": "2026-12-01T19:37:52.921Z",
+			"itemHash": "367a5edfa1f33460203f725de9a5cb43c5413c10dfad9e10a07e616a8bd0b9b6",
 			"files": {
 				"src/lib/anchor.ts": "ee6a400672d75cf4c257a823108006ae666e45873e05add270d7cbad68e1283c",
 				"src/lib/anchored-surface.ts": "2bf307cf25c9e8e9c122feec29ac64c74cbbe26ee623b57c469f097a96877357",
@@ -931,7 +992,7 @@
 				"src/lib/components/ui/popover/popover-content.svelte": "492ff16dbf90e5fda14324a1a2cc5714f75e23d96736690ad8bc686d4074833e",
 				"src/lib/components/ui/popover/popover-trigger.svelte": "72bd857ad5e94251a61eac13a9e78731c29d44888422fda8a1158ec52805105c",
 				"src/lib/components/ui/popover/popover.svelte": "7ee74576e29d179d424b55c646e22a8f1842dc0942a93e84bddffa5f1ecfa990",
-				"src/lib/components/ui/popover/variants.ts": "aaab082ee9e379478b59eae2738a06ac27d49cdabcf2941238e2279afdd1eabe"
+				"src/lib/components/ui/popover/variants.ts": "7178cb84f611b53f89d86b64ffcb5ab44cea373ed449b73c092dda8ddca8549a"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -965,15 +1026,45 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/radio-group.json": {
+			"name": "radio-group",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-01T19:40:40.494Z",
+			"itemHash": "aa95e434ee1ade77d35736ada901bdda55d0f735f76ac068d5f26e3985f41345",
+			"files": {
+				"src/lib/components/ui/radio-group/context.ts": "8172b7431c03813fef9822d485f6bfc5acd4167998f367314a27882b37f50353",
+				"src/lib/components/ui/radio-group/glide.ts": "273bd50c946e75feb87b8148bf304afd82d1bfc30ca40027270a12291c6f9902",
+				"src/lib/components/ui/radio-group/index.ts": "445fc34c62f13fc439db222586ebd684639741d5574530c3e6e4cf9f00957b0a",
+				"src/lib/components/ui/radio-group/radio-group-item.svelte": "8d800b7a37d5f3fd80d80ed2b762ef138bfdc66fdc64a3826e2a893767a81e30",
+				"src/lib/components/ui/radio-group/radio-group.svelte": "85ffd7008768a26b113a192c26a3a930bb9b7f62fe27b1e34c22861823825e48",
+				"src/lib/components/ui/radio-group/variants.ts": "2641916b8ea6dee883a88792fbb6dd3117587359d6481ae71f4a2bdff3ea04e2",
+				"src/lib/pill.ts": "e92a6a73691d44d7184d1a0a73720e7bde1af949de374c17029b84180571be90"
+			},
+			"dependencies": [
+				"bits-ui",
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/reasoning.json": {
 			"name": "reasoning",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T17:42:43.206Z",
-			"itemHash": "05de1206930f943cb37660a0590248f4d57f56cd8e6f762458fecd26b77ab108",
+			"installedAt": "2026-12-01T19:37:52.927Z",
+			"itemHash": "66965165d92474b65f03ade3744f50cafd8176e623df1aaa964236682d6af130",
 			"files": {
-				"src/lib/components/agents/reasoning/context.ts": "828748ee6733a313ade118347d1562daa7bea51365dcebfa4d763c548b4ce0b6",
-				"src/lib/components/agents/reasoning/index.ts": "26317e254b61337d9656f3d917314782ac677d808551ddb034ac3cff7a88141e",
+				"src/lib/components/agents/reasoning/context.ts": "c6bf715065fb098e1c911b53a73ace78382d745d64a719ce15a48b9c5a7f78c4",
+				"src/lib/components/agents/reasoning/index.ts": "ba0963e579fc27bbc8f0ccf553b5edcafb826824646f2d0db6676416b39544eb",
+				"src/lib/components/agents/reasoning/reasoning-chevron.svelte": "c4ed3efef11417b4100515a374c54139658ae42911166f59bb5e76f58c56597a",
+				"src/lib/components/agents/reasoning/reasoning-content.svelte": "5cb4e444f412aa5a5ce19292679c439a3c9b8730a05f263c81b6fa2520e624d3",
+				"src/lib/components/agents/reasoning/reasoning-duration.svelte": "bddc25426f558bbdea226d7acc93d71a56f89f01cc5ca420184dbef7a3606aeb",
+				"src/lib/components/agents/reasoning/reasoning-icon.svelte": "547a560cb28f18777283aff17dfa32a378014f43414d398ee655c6717a37ec10",
+				"src/lib/components/agents/reasoning/reasoning-preview.svelte": "8eeb390a19e11f0de5fd7e803b4968e71b062e9ce028c483a703eda6c20b2137",
 				"src/lib/components/agents/reasoning/reasoning-rows.svelte": "7f196d0144ad82b5a5e0ee7ea266076ca863b0f246f353b31400f919dbe8c7c3",
 				"src/lib/components/agents/reasoning/reasoning-step-details.svelte": "d5593ed09785bab2aa080354d2942e256b784b4aa0728523b51ea832b44a1c42",
 				"src/lib/components/agents/reasoning/reasoning-step-image.svelte": "cd6024ffdda0e5e521a7b22a6a1043856d21923333d049c24d251b8a411ba5fe",
@@ -981,8 +1072,10 @@
 				"src/lib/components/agents/reasoning/reasoning-step-sources.svelte": "b877c3ed4bdd372d12c782313c6b290f81a8db688e1f471e81fbfa4dcd653cd5",
 				"src/lib/components/agents/reasoning/reasoning-step.svelte": "f51a21d4c4c67b7cbbed162c019882d6bab430a06d84b3090dbd648bd6cf5b8a",
 				"src/lib/components/agents/reasoning/reasoning-steps.svelte": "5abd77f5148c91caae733b0ea1bffc657dd2e04fbfe08c05e5a5322cbed71901",
-				"src/lib/components/agents/reasoning/reasoning.svelte": "0320086b75e4ad2909aa7063a95ce4a76880b34c67a538bc315479efacf4ee52",
-				"src/lib/components/agents/reasoning/variants.ts": "4fa053d5efa2dab8157d5785d2aedee21d94b16b702d0877a07d9f135af7339f"
+				"src/lib/components/agents/reasoning/reasoning-title.svelte": "945a2fb3297fd403451c857fa253c8d49f9396b8bc9fe529200874144ceed56b",
+				"src/lib/components/agents/reasoning/reasoning-trigger.svelte": "9075c019df9cade2705f9b5029d8494c65cd604cf86cf3c8cf804f832d58b703",
+				"src/lib/components/agents/reasoning/reasoning.svelte": "3fd4d8f96fff94c1ee9559e07c89c0403c4883d6d90ddf80a4955a4a93d3e1f1",
+				"src/lib/components/agents/reasoning/variants.ts": "0f10360fcc840fa72124b8a83c1ee948c52c17610f64edc1e4fd22ec68a458a7"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1027,8 +1120,8 @@
 			"name": "rolling-digits",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T18:38:34.185Z",
-			"itemHash": "c343e4b603bfc73e392fc2733d0deca72fb592903ec8a712a9ccd7858b3493b3",
+			"installedAt": "2026-12-01T19:37:52.922Z",
+			"itemHash": "362fbb277ad2bf6fcd2000e96e22f84fb24b569cd16d3313a0d2dbae5ebe713f",
 			"files": {
 				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/text/rolling-digits/format.ts": "55681ad1872ac357bc325bb3f84894064e508568d50e0585f8c3ff1e98a21446",
@@ -1050,12 +1143,12 @@
 			"name": "scroll-area",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.487Z",
-			"itemHash": "ba5f0d483f4b0772ebc9cb8d302852e6523cf773ce7c18563fe70a5db87d0941",
+			"installedAt": "2026-12-01T19:37:52.923Z",
+			"itemHash": "8f5dc93ec102211f63b5dd90a8de75ad108cd9215847cbf37e76308f6bde2cd3",
 			"files": {
-				"src/lib/components/ui/scroll-area/index.ts": "a3944768844b4286e885a9c40058eda0a90b6019f462f6862290b33bf08bf4a2",
-				"src/lib/components/ui/scroll-area/scroll-area.svelte": "43082342f972d5bcc965fa9cd5c032f75c28210a7d61de2821f5120dc3dd9f3d",
-				"src/lib/components/ui/scroll-area/variants.ts": "3642bdaf69f1e9b4a90c14624f17578c510f38b40c9d50a0a7a83c3c67cbbcf0"
+				"src/lib/components/ui/scroll-area/index.ts": "ae8f780ef76d036c721404eed4183e50d7503715c47974ec21e4e8b4ae44bf19",
+				"src/lib/components/ui/scroll-area/scroll-area.svelte": "1da6b954110c9726a14d323fcb8de0b4da3d33818864fc1c1d5ba66a27ce60d0",
+				"src/lib/components/ui/scroll-area/variants.ts": "46177ea2baf9e02cee0943339fb7ff3f0416bc3e75ab1261e625e58b9e2ae475"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1071,8 +1164,8 @@
 			"name": "select",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-21T18:03:29.119Z",
-			"itemHash": "67968350aa99bab6ff3bb019d28d505fc552f885a461d45166fc481178364870",
+			"installedAt": "2026-12-01T19:37:52.928Z",
+			"itemHash": "869d5cce4fca59ca1f004b94927b82b5e58bb4dbba04fc991e5200be68cd6de5",
 			"files": {
 				"src/lib/anchor.ts": "ee6a400672d75cf4c257a823108006ae666e45873e05add270d7cbad68e1283c",
 				"src/lib/anchored-surface.ts": "2bf307cf25c9e8e9c122feec29ac64c74cbbe26ee623b57c469f097a96877357",
@@ -1084,12 +1177,12 @@
 				"src/lib/components/ui/select/select-item.svelte": "41745a2ac8d8cd0b1867a03731dca00bb0c1e37d45751ae7aaa637f95c96cc9b",
 				"src/lib/components/ui/select/select-label.svelte": "1f72dbc729f74a374d94f6ebaaa436603a06181148488bf7a55c77e0b2ae72ee",
 				"src/lib/components/ui/select/select-separator.svelte": "4a2bc6967de7b8a0aa496e0c660c72c8ce661c60653c1d831e3a705f53086c71",
-				"src/lib/components/ui/select/select-trigger.svelte": "cdcd8453698c079c27b21faae45459f8fa359c2b5b33fe853b32e42035cdde48",
+				"src/lib/components/ui/select/select-trigger.svelte": "97899710eb647763b96eb3367ea29f59d8a5116591f1e47287368ed3e3d772d5",
 				"src/lib/components/ui/select/select-value.svelte": "373a65767d601e96232c6ca562d3d20413c4b2138a3007208ab8a98aca62c95e",
 				"src/lib/components/ui/select/select.svelte": "2a9027942cc79ba32c01d563ead8ffef5d2a52a4daa7d582ab78067511a18dc6",
-				"src/lib/components/ui/select/variants.ts": "66215bdf4c45b78ff87a1df40228186eff2bee3a8703c8802caba1c60ca3021c",
+				"src/lib/components/ui/select/variants.ts": "43f943a8e1efcae72a6ffb0eb789e10f809c116369cfd883d0b8a40bb6ea75b1",
 				"src/lib/control.ts": "c549ced4d9eb20af1d1b0d73d8100916e435948150485b0a944e358ffaf7921b",
-				"src/lib/menu.ts": "ba32ef01b59644f8429265143699d70e8ded9b2123e07407408875e671b7cc59"
+				"src/lib/menu.ts": "ec4fef892fb4f9057969d24ef20b8d3850807251c897148e653e8a8bd0515f95"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1134,13 +1227,13 @@
 			"name": "shortcut-recorder",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T15:59:43.682Z",
-			"itemHash": "a3c13969dadcd00fe3d425d7f0dc5ba719a514c99c46f618fe2d655ff9ed7c29",
+			"installedAt": "2026-12-01T19:37:52.928Z",
+			"itemHash": "86a4053a77dd3d5dc0d2621b728419563174d4901ee592b35b1015482e0dfde3",
 			"files": {
 				"src/lib/components/ui/shortcut-recorder/index.ts": "481ee7d0cb34a12e227ea1987658efcabde9d1adda19fd5540e2fdb11f26d2dc",
 				"src/lib/components/ui/shortcut-recorder/recorder.ts": "8001ac8498dbb3f156111fbc1dcf6b3d91839e5eb16545d36b5867a081035074",
 				"src/lib/components/ui/shortcut-recorder/shortcut-recorder.svelte": "bd9824a55a8320c75f1ffca455d038faaf586a13f5b9b1c4386be91ecf2a678a",
-				"src/lib/components/ui/shortcut-recorder/variants.ts": "917d22d120058d231a61b6f9c2782d0ae97ac7240a9c88b41280c2b31db86b5b"
+				"src/lib/components/ui/shortcut-recorder/variants.ts": "7d7de4d136617a1285cd9a8a14c090888e1c084bf4808872c82f1b30d4d95c47"
 			},
 			"dependencies": [
 				"clsx",
@@ -1223,15 +1316,15 @@
 			"name": "slider",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-21T06:43:41.985Z",
-			"itemHash": "f1284194dd5aff93337a41b1968f1b9384803469935beedf003b3e65043b7ff3",
+			"installedAt": "2026-12-01T19:37:52.921Z",
+			"itemHash": "768292a2ad76cf7950a957479c6b59aa70b5c175b34f346e8d40b203ce5ac510",
 			"files": {
 				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
-				"src/lib/components/ui/slider/core.ts": "843198b2a9832d19716068a8b2de26cbe0f95f4e7a818eda630631346e032112",
+				"src/lib/components/ui/slider/core.ts": "2313e0ae29f9e7dadf8a4714f1a98449077a7b421fa597be1b1b21f11725711d",
 				"src/lib/components/ui/slider/elastic.ts": "ecc39c8438b7d56298c9049703638e8fc95d75a6e62b21f01ec0c4430e8e90c4",
-				"src/lib/components/ui/slider/index.ts": "f6f49858396428ec47404eb1de76c45ee0a9cc41da85af73d5e21a6fd0e68b4d",
-				"src/lib/components/ui/slider/slider.svelte": "756b4a48a661581b9726e538dce3af3cb20c5e09ce769d8756462f25a2dbc79d",
-				"src/lib/components/ui/slider/variants.ts": "5912596be62be3ae3211606287ddb1708b2562be2e4a044922817e9a06216087"
+				"src/lib/components/ui/slider/index.ts": "c4d94fd967f85d390a80c88ba9443ebdd6984923854f8b9c0bf3a6862c9b98f8",
+				"src/lib/components/ui/slider/slider.svelte": "b330dc7c24b94ebf330c9ea09ed76c907aaac889a13ef5c341f6d2e0b20248c7",
+				"src/lib/components/ui/slider/variants.ts": "3598e370288fc887681d14e55d41be946e87f26646ccdb233da707b52a9988d6"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1280,9 +1373,10 @@
 			"name": "spinner",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T18:00:02.533Z",
+			"installedAt": "2026-12-06T08:42:48.401Z",
 			"itemHash": "2644dcff6fa195cb1cb33e1d46c8e022accf0c6ac594a2206b7e1321a2024f5e",
 			"files": {
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/spinner/index.ts": "eb26b4c21b0bb146ab2e66564780775895c2679e806e2cb1b66637a66defb68b",
 				"src/lib/components/ui/spinner/spinner.svelte": "1cf05cceaf9b8cb72d57016615308d5cc7a8fa646e5f417f2631648c89b644bb",
 				"src/lib/components/ui/spinner/variants.ts": "bf1d45f88e1a6c45f6da0b27435ce10ff0be0f83adfb641b32cb679160590e07"
@@ -1321,12 +1415,12 @@
 			"name": "streaming-text",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T17:42:43.204Z",
-			"itemHash": "10606d2eb70ce000f0adf7b4a4b373ee5486519e802e091fcb248cd5333977d2",
+			"installedAt": "2026-12-01T19:37:52.929Z",
+			"itemHash": "4e906351a98570750b5967f5a397bf08b5510648263a07d8ee638ae0416ed55d",
 			"files": {
 				"src/lib/components/agents/streaming-text/context.ts": "c4fd0e1619e4fe2d4cd742d68ce5063cfc86faa29d7440b480f11951b4ac917e",
 				"src/lib/components/agents/streaming-text/index.ts": "184e09e2563e2ab5859d59daa44adef3e81242b65dda7471d462d6151bbf1afb",
-				"src/lib/components/agents/streaming-text/streaming-text-content.svelte": "6c275f06d52b1c5a0d4c006175db9e15c0b7909f0f2884d77006dfbc0e35bdf9",
+				"src/lib/components/agents/streaming-text/streaming-text-content.svelte": "a497a92f47d4b4fa0c3cc203d2ac6ebbec9866650a28c17b045d034185fc0162",
 				"src/lib/components/agents/streaming-text/streaming-text-copy.svelte": "29e2edf6fa985d709690aaccc3a21ef714abd3f67bae7ef4ff265a249d3642f2",
 				"src/lib/components/agents/streaming-text/streaming-text-follow-ups.svelte": "4b63f0fa0846a55d0ab95e050c49d67b18578c51efc755e4cf371a79174f98a7",
 				"src/lib/components/agents/streaming-text/streaming-text-footer.svelte": "0b30b6118d34c72090df982ecd64f7203d9872a64ee121bf8180642f7ab687fa",
@@ -1350,12 +1444,12 @@
 			"name": "switch",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T15:59:43.619Z",
-			"itemHash": "15c0df6fd87f30f7f4b10c7b4de4eeb2d41ed995732c547642c0fee6d462bf5b",
+			"installedAt": "2026-12-01T19:37:52.929Z",
+			"itemHash": "c1b8ad588862de2b8e6a830322571594d79f187903707d579783210162ceb81b",
 			"files": {
-				"src/lib/components/ui/switch/index.ts": "393ace18062c7c81937d3d697aa449d86282a32f360d7d73e28dfdb8b6092f9e",
-				"src/lib/components/ui/switch/switch.svelte": "7c6f3af604515bcfcf7725c81992c0eb4b66f3e28b2b28249570aaf4c102308c",
-				"src/lib/components/ui/switch/variants.ts": "2784bc9e4156915b3a74a1b82712ec7d4df2d7dc8a6b4b1be97cb0cb873d2f19"
+				"src/lib/components/ui/switch/index.ts": "29bcfef711344a41bea754011bb7dcde3fa888b912962bf1b2343dd80950b139",
+				"src/lib/components/ui/switch/switch.svelte": "29bf43693b368b45c274eefc187f2152a1d9a3fa204cc2efc1cd8f3d470819cb",
+				"src/lib/components/ui/switch/variants.ts": "673069969b3ff0b8baef347d5c1e86a50ca43517610c362959b3b6ffeecd83a9"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1371,16 +1465,16 @@
 			"name": "tabs",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:57:48.486Z",
-			"itemHash": "b7a5700cda5bdc4c123d23e66e010a4eec7c8c6f7fec4467c94a2ec026169171",
+			"installedAt": "2026-12-01T19:37:52.930Z",
+			"itemHash": "416405d849d9bb5e521f9dfc3d999fd7fcf10459f85d2df9bca73e5f346bbbd0",
 			"files": {
-				"src/lib/components/ui/tabs/context.ts": "f7cecab34aeac46a41c1007c2d1cf22af3e3b9ee9c9a0b697f590256b0c949a1",
+				"src/lib/components/ui/tabs/context.ts": "70369ec91babd6e6ecc2a3ce901c8116f3e4ddd292628f1e6da5fd3302721c1a",
 				"src/lib/components/ui/tabs/index.ts": "ac157c5a785512dd175e18ff7b007176e758404f3c6aa918c99c3f1e25dee027",
 				"src/lib/components/ui/tabs/tabs-content.svelte": "4ea4faf0a1cf860e064ebf67d463cc01192cd19fe500832205fb486a9641dd8c",
-				"src/lib/components/ui/tabs/tabs-list.svelte": "83804363f33c834e6ee518a1868373f03c0e7ea3f8c2f9b18ed4fdb16f8d4022",
-				"src/lib/components/ui/tabs/tabs-trigger.svelte": "243fd7eb15ec61430b5062df29eaef0fe7c141167858a84e4a8afd6db71a1b1c",
-				"src/lib/components/ui/tabs/tabs.svelte": "bf348309701e06543ebdccf3d26d7c53647f2bce3223ab061c358a705a89007a",
-				"src/lib/components/ui/tabs/variants.ts": "7f7af1eb01d086630d18b227f0b912bd0c9a34460f828dc01e1bdc347ae76df9"
+				"src/lib/components/ui/tabs/tabs-list.svelte": "c91d4e12b3d57535e3aa7fcd5bb761bdf07c4a25f3e5a226757501a2fd79ce06",
+				"src/lib/components/ui/tabs/tabs-trigger.svelte": "b0cbdf49919d8be18fdd633bc9b465d0d8f82c7bcc82ea178aafc59ac38e11bb",
+				"src/lib/components/ui/tabs/tabs.svelte": "c23825d568c1710ec7c47dbf810a19672c10d49da774b19eba50d246b6b606b3",
+				"src/lib/components/ui/tabs/variants.ts": "0e437fcb596f69c1cb1f218a2cd4bda1524844c41c1a96fb6917886c22f91ea7"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1396,13 +1490,13 @@
 			"name": "tag-input",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T19:17:37.868Z",
-			"itemHash": "47443bb04e57fa5e9ffd97a8c46236d49eedbdc82dc9369b7a93f58053f3be98",
+			"installedAt": "2026-12-01T19:37:52.930Z",
+			"itemHash": "8af28ed78beb9b3100839fb68857ad6f0a2e174785fdf9867c28b0a76e2a4b86",
 			"files": {
 				"src/lib/components/ui/tag-input/arm.ts": "2c9407044478c0914c60bdcafe511a45dd599ab4e033b014a6831e5293cfc0ad",
 				"src/lib/components/ui/tag-input/index.ts": "5686465b7818f4c5f5c8e252e8d3fd9af897c5ffecf9c7050eef41d262025cd1",
 				"src/lib/components/ui/tag-input/tag-input.svelte": "b8453772deee2a2ad99ee655e80f512a1b91534ec5a6b609d2910041b3a538b3",
-				"src/lib/components/ui/tag-input/variants.ts": "f815ebcfc8ef1747f50eec90ba6b3623d1f33940ed1e0acb2606b5d808ea5d65",
+				"src/lib/components/ui/tag-input/variants.ts": "0bcca4c8feec7f8b24e09cd52f65305ad1cd6c647b617a85a3b3d4c25ca030c0",
 				"src/lib/control.ts": "c549ced4d9eb20af1d1b0d73d8100916e435948150485b0a944e358ffaf7921b"
 			},
 			"dependencies": [
@@ -1419,14 +1513,14 @@
 			"name": "textarea",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T18:38:34.183Z",
-			"itemHash": "093f621eb934a216ae75d691cf88a5c46216d95e81d6755dfca1c3527a5da86f",
+			"installedAt": "2026-12-01T19:37:52.930Z",
+			"itemHash": "8123459dc16f0a1a38af1d182049be3bb24f5130394e96b979d74ca1a98e176a",
 			"files": {
 				"src/lib/components/ui/textarea/index.ts": "e97b2c85de576367240320b4b8652ecb026f7ced1afe877a2e43f5b734d8915a",
 				"src/lib/components/ui/textarea/textarea-count.svelte": "3251cd7a0da7ef1d8cd9425f5f78ce15d6b371fbcee8e31f05bc35176b5aecc5",
 				"src/lib/components/ui/textarea/textarea.svelte": "7f25c22fd3330082d1c96951b8309096f32ee9b350f166f7a5f59c079bf6ca04",
-				"src/lib/components/ui/textarea/variants.ts": "8345f3fc0645b6cfe9b5006cf35016031bb72110400ceae18bb11303fbe3bce7",
-				"src/lib/control.ts": "c549ced4d9eb20af1d1b0d73d8100916e435948150485b0a944e358ffaf7921b"
+				"src/lib/components/ui/textarea/variants.ts": "c4438baf9ccceb2a5365a0c13acd6af1e8d781e1839ce4f9d1373661491a894f",
+				"src/lib/control.ts": "111ade82dcb26626ada84f67e0f3f092a1577708edde93cc2f2ac72237f83ea1"
 			},
 			"dependencies": [
 				"clsx",
@@ -1464,8 +1558,8 @@
 			"name": "theme",
 			"type": "registry:theme",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:31:06.974Z",
-			"itemHash": "15fc31c02df7b764c42e6b2c671dc7b57d326683e579e7ad509ed8099342e99b",
+			"installedAt": "2026-12-01T19:37:52.930Z",
+			"itemHash": "13d9f6f22d2079963bc7a555a517ec7eed38b2515b6477afafda86454a5ba025",
 			"files": {},
 			"dependencies": [],
 			"registryDependencies": [
@@ -1499,15 +1593,15 @@
 			"name": "toggle-group",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T17:42:43.206Z",
-			"itemHash": "4711d1a1c0be2d74f5bc88356d7c647532ff347e48f19d9e86e3ced9ebc4eb44",
+			"installedAt": "2026-12-01T19:37:52.926Z",
+			"itemHash": "66575215c4f1de0dcee370feead6415cde16e17caa23e110c05a101fa49bc53e",
 			"files": {
 				"src/lib/components/ui/toggle-group/context.ts": "74be736038cec5018cd94c9f64a5e2faacd927ff2f564252f29a1ddec5df4e2a",
 				"src/lib/components/ui/toggle-group/index.ts": "a57fe32160415f5c6d19c9cdd90da0efc7cbdb9612c46742781a4aa5d0fbca87",
 				"src/lib/components/ui/toggle-group/segment.ts": "85b430e999d5241169a8d0687320469c2fb282baa6afdbf15284fbb5c50dbb69",
 				"src/lib/components/ui/toggle-group/toggle-group-item.svelte": "8760637a2ad051ec89aa95d5fb97b935d78f06a01563dd9adab53b6842c87102",
 				"src/lib/components/ui/toggle-group/toggle-group.svelte": "601e6fe4eb1d1ae06810f1008be4250c70e491f77e986d8db4e1f5db410572e7",
-				"src/lib/components/ui/toggle-group/variants.ts": "c9d58f13b50fbd9971e65ad133bc75ff711531e124215f9126b471e81bffc57f",
+				"src/lib/components/ui/toggle-group/variants.ts": "68f639f73d864850e31b247b6501143445e4f844a127d0dfd4f59ccf07dc7f5a",
 				"src/lib/pill.ts": "e92a6a73691d44d7184d1a0a73720e7bde1af949de374c17029b84180571be90"
 			},
 			"dependencies": [
@@ -1548,8 +1642,8 @@
 			"name": "tokens",
 			"type": "registry:style",
 			"framework": "svelte",
-			"installedAt": "2026-11-20T14:31:06.975Z",
-			"itemHash": "36c1be6c9c2c6902e407978dd3a1603c2d3a1b0fb9a0ddaa04b149906215c049",
+			"installedAt": "2026-12-01T19:37:52.917Z",
+			"itemHash": "6e9304c18d51c465edc03591cd72a5403de8af94f7836660ecfb371443c0a764",
 			"files": {},
 			"dependencies": [],
 			"registryDependencies": []
@@ -1668,9 +1762,10 @@
 			"name": "voice-picker",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-11-21T18:03:29.119Z",
+			"installedAt": "2026-12-01T19:37:52.931Z",
 			"itemHash": "47f7a3805d148eb228196289a1b27be8ab42e9d5c1fc3f93780555b4b0ee60db",
 			"files": {
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/agents/voice-picker/context.ts": "7a72ba1b3f153716c17a937542cee1c2a9bfd8c6fd1c4a5a856665d4f5910b14",
 				"src/lib/components/agents/voice-picker/index.ts": "bdf3cc1d51917c3d375c11b70ee93f4838d01fa277b6da72aad315f51abcf54d",
 				"src/lib/components/agents/voice-picker/variants.ts": "f28fffd75403991ad6661534b4a6a376e16fc0355850b4eb5bc141a90530aa61",

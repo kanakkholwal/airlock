@@ -1,7 +1,7 @@
 <script lang="ts">
 import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
-import { cn } from "../../../cn.js";
-import { menu } from "../../../menu.js";
+import { cn } from "#lib/cn.js";
+import { menu } from "#lib/menu.js";
 
 let {
 	class: classProp,

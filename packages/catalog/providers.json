@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "auth": "api_token",
+      "api": "https://api.cloudflare.com/client/v4",
+      "chat_base": "{api}/accounts/{account_id}/ai/v1",
+      "page_markdown": "{api}/accounts/{account_id}/browser-rendering/markdown",
+      "token_url": "https://dash.cloudflare.com/profile/api-tokens",
+      "permissions": ["Workers AI Read", "Browser Rendering Edit"],
+      "capabilities": ["chat", "page_reader"],
+      "max_output_tokens": 4096,
+      "not_chat": ["@cf/meta/llama-guard-3-8b"],
+      "oauth": {
+        "client_id_env": "AIRLOCK_CLOUDFLARE_CLIENT_ID",
+        "authorize_url": "https://dash.cloudflare.com/oauth2/auth",
+        "token_url": "https://dash.cloudflare.com/oauth2/token",
+        "revoke_url": "https://dash.cloudflare.com/oauth2/revoke",
+        "scopes": ["ai.read", "browser-rendering.write", "account-settings.read", "offline_access"],
+        "redirect_port": 53419
+      },
+      "paid_models": [
+        "@cf/moonshotai/kimi-k2.6",
+        "@cf/moonshotai/kimi-k2.7-code",
+        "@cf/zai-org/glm-5.2",
+        "@cf/zai-org/glm-5.3",
+        "@cf/zai-org/glm-5.3-flash",
+        "@cf/deepseek-ai/deepseek-v4-flash-0731",
+        "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        "@cf/deepseek-ai/deepseek-v4-pro-0813",
+        "@cf/thinkingmachines/inkling-2-small"
+      ]
+    }
+  ]
+}

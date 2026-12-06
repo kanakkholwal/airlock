@@ -1,0 +1,47 @@
+[package]
+name = "oi-kit-provider-types"
+version = "0.1.0-alpha.16"
+edition = "2021"
+rust-version = "1.95.0"
+authors = ["AAIF <ai-oss-tools@block.xyz>"]
+license = "Apache-2.0"
+repository = "https://github.com/aaif-goose/goose"
+description = "An AI agent"
+
+[dependencies]
+anyhow = { version = "1.0.102", default-features = false, features = ["std"] }
+async-stream = { version = "0.3.6", default-features = false }
+async-trait = { version = "0.1.89", default-features = false }
+base64 = { version = "0.23.0", default-features = false, features = ["std"] }
+chrono = { version = "0.4.44", default-features = false, features = ["serde", "std"] }
+futures = { version = "0.3.32", default-features = false, features = ["std"] }
+once_cell = { version = "1.21.3", default-features = false, features = ["std"] }
+rand = { version = "0.10.1" }
+regex = { version = "1.12.3", default-features = false, features = ["std", "unicode"] }
+reqwest = { version = "0.13.2", default-features = false, features = ["multipart", "form", "stream"] }
+rmcp = { version = "3.9.0", default-features = false, features = ["schemars", "server", "macros"] }
+serde = { version = "1.0.228", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.145", default-features = false, features = ["std"] }
+strum = { version = "0.28.0", default-features = false, features = ["derive", "std"] }
+thiserror = { version = "2.0.18", default-features = false }
+tokio = { version = "1.48", default-features = false, features = ["sync", "time"] }
+tracing = { version = "0.1.43", default-features = false, features = ["std"] }
+unicode-normalization = { version = "0.1.22", default-features = false, features = ["std"] }
+uuid = { version = "1.23", default-features = false, features = ["v4", "std"] }
+zstd = "0.14.3"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
+uuid = { version = "1.23", default-features = false, features = ["v4", "std", "js"] }
+chrono = { version = "0.4.44", default-features = false, features = ["serde", "std", "wasmbind"] }
+gloo-timers = { version = "0.4.0", features = ["futures"] }
+
+[dev-dependencies]
+env-lock = { version = "1", default-features = false }
+tempfile = { version = "3.10.1", default-features = false }
+test-case = { version = "3", default-features = false }
+tokio = { version = "1.48", default-features = false, features = ["rt-multi-thread"] }
+tokio-stream = { version = "0.1.16", default-features = false }
+
+[build-dependencies]
+zstd = "0.14.3"

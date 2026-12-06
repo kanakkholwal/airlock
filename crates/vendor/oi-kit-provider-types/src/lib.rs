@@ -1,0 +1,20 @@
+// Vendored from github.com/aaif-goose/goose (crates/oi-kit-provider-types, commit 8c075f5), Apache-2.0. See crates/vendor/UPSTREAM.
+pub mod base;
+pub mod cache_semantics;
+pub mod canonical;
+pub mod context_limit;
+pub mod conversation;
+pub mod documents;
+pub mod errors;
+pub mod formats;
+pub mod goose_mode;
+pub mod images;
+pub mod json;
+pub mod maybe_send;
+pub(crate) mod mcp_utils;
+pub mod model;
+pub mod permission;
+pub mod request_log;
+pub mod retry;
+pub mod thinking;
+pub mod utils;

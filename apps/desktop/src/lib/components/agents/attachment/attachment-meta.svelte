@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../cn.js";
-import { attachment } from "./variants";
+import { cn } from "#lib/cn.js";
+import { attachment, fileType } from "./variants";
 import { attachmentState } from "./context";
 
 let {
@@ -26,6 +26,6 @@ const s = $derived(attachment({ variant: ctx.variant, status: ctx.status }));
 	{:else if children}
 		{@render children()}
 	{:else}
-		{ctx.labels.ready}
+		{[ctx.labels[ctx.kind], fileType(ctx.name)].filter(Boolean).join(" · ")}
 	{/if}
 </span>

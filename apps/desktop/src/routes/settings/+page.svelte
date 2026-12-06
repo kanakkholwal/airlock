@@ -16,6 +16,7 @@
   import PageHeader from "#lib/components/app/page-header.svelte";
   import PageScroll from "#lib/components/app/page-scroll.svelte";
   import AssistantSettings from "#lib/components/app/assistant-settings.svelte";
+  import ConnectionsSettings from "#lib/components/app/connections-settings.svelte";
   import SettingRow from "#lib/components/app/setting-row.svelte";
   import SettingsGroup from "#lib/components/app/settings-group.svelte";
   import SettingsSkeleton from "#lib/components/app/settings-skeleton.svelte";
@@ -45,6 +46,7 @@
   const sections = [
     { id: "general", label: "General", icon: SettingsIcon },
     { id: "assistant", label: "Assistant", icon: ShieldCheckIcon },
+    { id: "connections", label: "Connections", icon: ShieldCheckIcon },
     { id: "privacy", label: "Privacy", icon: ShieldCheckIcon },
     { id: "storage", label: "Storage", icon: FolderIcon },
   ];
@@ -56,6 +58,11 @@
     { title: "Model downloads", detail: "Hugging Face, when you press Download.", badge: "On request" },
     { title: "Engine downloads", detail: "GitHub, when you press Install.", badge: "On request" },
     { title: "Chats, images and voice", detail: "Stays on this computer.", badge: "Never leaves" },
+    {
+      title: "Linked accounts",
+      detail: "Cloudflare, only when you choose one of its models or an automation step uses it. Private library items are never sent.",
+      badge: "When you choose",
+    },
     {
       title: "Update checks",
       detail: "GitHub. Version number only.",
@@ -213,6 +220,9 @@
 {/if}
 {#if tab === "assistant"}
 <AssistantSettings />
+{/if}
+{#if tab === "connections"}
+<ConnectionsSettings />
 {/if}
 {#if tab === "privacy"}
 <SettingsGroup id="privacy" icon={ShieldCheckIcon} title="Privacy">

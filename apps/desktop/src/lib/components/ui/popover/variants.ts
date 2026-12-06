@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { anchoredSurface } from "../../../anchored-surface.js";
+import { anchoredSurface } from "#lib/anchored-surface.js";
 
 /** The popover look; NavigationMenu's panel reads `surface` too, so both change together. */
 export const popover = tv({
@@ -9,10 +9,6 @@ export const popover = tv({
 	},
 	variants: {
 		size: {
-			xs: {
-				surface: anchoredSurface({ size: "xs" }).surface(),
-				content: anchoredSurface({ size: "xs" }).content(),
-			},
 			sm: {
 				surface: anchoredSurface({ size: "sm" }).surface(),
 				content: anchoredSurface({ size: "sm" }).content(),

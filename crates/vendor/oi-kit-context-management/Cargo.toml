@@ -1,0 +1,28 @@
+[package]
+name = "oi-kit-context-management"
+version = "0.1.0-alpha.16"
+edition = "2021"
+rust-version = "1.95.0"
+authors = ["AAIF <ai-oss-tools@block.xyz>"]
+license = "Apache-2.0"
+repository = "https://github.com/aaif-goose/goose"
+description = "Conversation compaction for Goose"
+
+[features]
+default = []
+rustls-tls = []
+native-tls = []
+
+[dependencies]
+oi-kit-provider-types = { version = "0.1.0-alpha.16", path = "../oi-kit-provider-types", default-features = false }
+anyhow = { version = "1.0.102", default-features = false, features = ["std"] }
+async-trait = { version = "0.1.89", default-features = false }
+include_dir = { version = "0.7", default-features = false }
+minijinja = { version = "2.18", default-features = false, features = ["loader", "multi_template", "serde"] }
+rmcp = { version = "3.9.0", default-features = false, features = ["schemars"] }
+serde = { version = "1.0.228", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.145", default-features = false, features = ["std", "preserve_order"] }
+tracing = { version = "0.1.43", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+tokio = { version = "1.48", default-features = false, features = ["rt-multi-thread", "macros"] }

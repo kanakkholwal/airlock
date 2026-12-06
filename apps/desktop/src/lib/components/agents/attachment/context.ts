@@ -1,12 +1,13 @@
 import { getContext, hasContext, setContext } from "svelte";
 import type { AttachmentLabels } from "./labels";
-import type { AttachmentStatus, AttachmentVariant } from "./variants";
+import type { AttachmentKind, AttachmentStatus, AttachmentVariant } from "./variants";
 
 export type AttachmentState = {
 	name: string;
 	status: AttachmentStatus;
 	progress: number;
 	variant: AttachmentVariant;
+	kind: AttachmentKind;
 	labels: AttachmentLabels;
 	leaving: boolean;
 	leave: (then?: () => void) => void;
