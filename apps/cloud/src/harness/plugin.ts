@@ -11,6 +11,8 @@ export interface Tool<S extends z.ZodType = z.ZodType, Out = unknown> {
 	name: string;
 	capability: Capability;
 	description: string;
+	/** Anything that leaves the system (a message, an email). The builder always makes it `ask`. */
+	outbound?: boolean;
 	parameters: S;
 	run(ctx: ToolContext, args: z.infer<S>): Promise<Out>;
 }

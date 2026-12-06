@@ -2,6 +2,7 @@ import { getAgentByName } from "agents";
 import { Hono } from "hono";
 import { z } from "zod";
 import { createAuth } from "./auth";
+import { BuilderRequest, propose } from "./builder";
 import { AgentSpec } from "./harness/spec";
 import { harness } from "./plugins";
 import { TEMPLATES } from "./templates";
@@ -22,6 +23,16 @@ app.use("*", async (c, next) => {
 
 app.get("/api/capabilities", (c) => c.json({ capabilities: harness.capabilities() }));
 app.get("/api/templates", (c) => c.json(TEMPLATES));
+
+app.post("/api/builder", async (c) => {
+	const body = BuilderRequest.safeParse(await c.req.json().catch(() => null));
+	if (!body.success) return c.json({ error: z.prettifyError(body.error) }, 400);
+	try {
+		return c.json(await propose(c.env, harness, body.data.messages));
+	} catch {
+		return c.json({ error: "The builder could not answer. Try again in a moment." }, 502);
+	}
+});
 
 app.get("/api/agents", async (c) => {
 	const { results } = await c.env.DB.prepare("SELECT spec FROM agents WHERE userId = ? ORDER BY createdAt")

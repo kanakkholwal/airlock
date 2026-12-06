@@ -19,6 +19,10 @@ export interface Harness {
 	capabilities(): string[];
 	/** Only the tools this spec may see. Others are absent, not hidden. */
 	toolsFor(spec: AgentSpec): Tool[];
+	/** What each capability gives, for the builder prompt. */
+	catalog(): { capability: string; tools: { name: string; description: string; outbound: boolean }[] }[];
+	/** Forces `ask` on every outbound tool the spec can reach, unless it is already `deny`. */
+	enforceApprovals(spec: AgentSpec): AgentSpec;
 	/** Unknown capability names in a spec, so the builder can reject them before saving. */
 	unknownCapabilities(spec: AgentSpec): string[];
 	run(spec: AgentSpec, env: Env, tool: string, args: unknown): Promise<Outcome>;
@@ -46,6 +50,21 @@ export function createHarness(plugins: readonly Plugin[]): Harness {
 	return {
 		capabilities: () => [...new Set([...tools.values()].map((t) => t.capability))].sort(),
 		toolsFor,
+		catalog() {
+			return this.capabilities().map((capability) => ({
+				capability,
+				tools: [...tools.values()]
+					.filter((t) => t.capability === capability)
+					.map((t) => ({ name: t.name, description: t.description, outbound: Boolean(t.outbound) })),
+			}));
+		},
+		enforceApprovals(spec) {
+			const approval = { ...spec.approval };
+			for (const tool of toolsFor(spec)) {
+				if (tool.outbound && approval[tool.name] !== "deny") approval[tool.name] = "ask";
+			}
+			return { ...spec, approval };
+		},
 		unknownCapabilities(spec) {
 			const known = new Set([...tools.values()].map((t) => t.capability));
 			return spec.capabilities.filter((c) => !known.has(c));

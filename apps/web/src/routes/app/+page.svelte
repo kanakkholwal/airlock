@@ -10,7 +10,10 @@
 <svelte:head><title>Your agents · Airlock</title></svelte:head>
 
 <section class="flex flex-col gap-3 py-6">
-  <h1 class="font-heading font-semibold text-2xl">Your agents</h1>
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="font-heading font-semibold text-2xl">Your agents</h1>
+    <Button href="/app/new">Build with chat</Button>
+  </div>
   <p class="max-w-prose text-muted-foreground">
     Each agent gets only the capabilities it declares, and anything outbound waits for your approval.
   </p>

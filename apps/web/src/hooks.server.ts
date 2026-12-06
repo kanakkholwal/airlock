@@ -1,8 +1,19 @@
 import { redirect } from "@sveltejs/kit";
 import type { Handle } from "@sveltejs/kit/hooks";
-import { cloudFetch } from "#lib/server/cloud.js";
+import { cloudFetch, cloudService } from "#lib/server/cloud.js";
 
 const SIGNED_IN_AREA = /^\/app(\/|$)/;
+
+async function sessionUser(event: Parameters<Handle>[0]["event"]): Promise<App.Locals["user"]> {
+	try {
+		const res = await cloudFetch(event, "/api/auth/get-session");
+		const body = res.ok ? ((await res.json()) as { user?: App.Locals["user"] } | null) : null;
+		return body?.user ?? null;
+	} catch {
+		// Cloud unreachable: treat as signed out so /login still renders instead of a 500.
+		return null;
+	}
+}
 
 /**
  * Decision (architecture): one deployment. This Worker serves the site and the workspace; the
@@ -14,15 +25,17 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
 
 	if (pathname.startsWith("/api/")) {
-		const cloud = event.platform?.env.CLOUD;
+		const cloud = cloudService(event.platform);
 		if (!cloud) return new Response("Cloud is not connected.", { status: 503 });
-		return cloud.fetch(event.request);
+		try {
+			return await cloud.fetch(event.request);
+		} catch {
+			return Response.json({ error: "Airlock Cloud is not reachable right now." }, { status: 502 });
+		}
 	}
 
 	if (SIGNED_IN_AREA.test(pathname) || pathname === "/login") {
-		const res = await cloudFetch(event, "/api/auth/get-session");
-		const body = res.ok ? ((await res.json()) as { user?: App.Locals["user"] } | null) : null;
-		event.locals.user = body?.user ?? null;
+		event.locals.user = await sessionUser(event);
 		if (SIGNED_IN_AREA.test(pathname) && !event.locals.user) redirect(303, "/login");
 		if (pathname === "/login" && event.locals.user) redirect(303, "/app");
 	}

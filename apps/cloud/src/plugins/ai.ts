@@ -24,6 +24,7 @@ const ai: Plugin = (api) => {
 	api.registerTool({
 		name: "draft_message",
 		capability: "ai",
+		outbound: true,
 		description: "Draft a short message. Never sent; a human approves and sends it.",
 		parameters: z.object({ context: z.string().min(1) }),
 		run: ({ env }, { context }) => generate(env, "Draft a short, polite message. Output only the message.", context),
