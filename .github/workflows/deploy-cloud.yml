@@ -1,0 +1,54 @@
+name: Deploy cloud agents
+
+# Publishes apps/cloud to Cloudflare when it changes on main; other branches and PRs only build.
+# Secrets: CLOUDFLARE_API_TOKEN (Workers, D1 and AI edit) and CLOUDFLARE_ACCOUNT_ID, same as deploy-web.
+# Run apps/cloud/scripts/setup-remote.mjs once first: it creates the D1 database and the secrets.
+on:
+  push:
+    paths:
+      - "apps/cloud/**"
+      - "packages/catalog/**"
+      - ".github/workflows/deploy-cloud.yml"
+  pull_request:
+    paths:
+      - "apps/cloud/**"
+      - "packages/catalog/**"
+      - ".github/workflows/deploy-cloud.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloud-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @airlock/catalog check
+      - run: pnpm --filter @airlock/cloud check
+      - run: pnpm --filter @airlock/cloud test
+      # Bundles exactly as a deploy would, without credentials.
+      - run: npx wrangler deploy --dry-run --outdir .tmp/dry
+        working-directory: apps/cloud
+      # Migrations before the code that needs them; D1 migrations are forward-only.
+      - if: github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/cloud
+          command: d1 migrations apply airlock-cloud --remote
+      - if: github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/cloud
+          command: deploy

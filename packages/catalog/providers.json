@@ -22,14 +22,8 @@
         "redirect_port": 53419
       },
       "paid_models": [
-        "@cf/moonshotai/kimi-k2.6",
-        "@cf/moonshotai/kimi-k2.7-code",
-        "@cf/zai-org/glm-5.2",
         "@cf/zai-org/glm-5.3",
-        "@cf/zai-org/glm-5.3-flash",
-        "@cf/deepseek-ai/deepseek-v4-flash-0731",
         "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-        "@cf/deepseek-ai/deepseek-v4-pro-0813",
         "@cf/thinkingmachines/inkling-2-small"
       ]
     }

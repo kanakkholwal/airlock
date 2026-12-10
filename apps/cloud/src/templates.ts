@@ -10,10 +10,11 @@ export const TEMPLATES = {
 	}),
 	briefing: AgentSpec.parse({
 		name: "daily-briefing",
-		description: "A short morning briefing. It works from what you paste in; reading pages for you is coming next.",
-		instructions: "Each morning read the user's sources and write one short briefing.",
+		description: "A short morning briefing from the pages and topics you give it, at 07:00 UTC.",
+		instructions: "Each morning search and read the user's sources and topics, then write one short briefing with links.",
 		capabilities: ["ai", "browser"],
-		approval: { draft_message: "ask" },
 		schedule: "0 7 * * *",
+		// Preset: the briefing lands in your inbox when the morning run finishes.
+		onFinish: [{ type: "email", subject: "Your morning briefing", on: ["schedule"], when: ["done"] }],
 	}),
 } as const;

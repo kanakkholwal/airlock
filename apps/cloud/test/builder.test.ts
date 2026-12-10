@@ -5,9 +5,9 @@ import { createHarness } from "../src/harness/harness";
 import type { Plugin } from "../src/harness/plugin";
 
 const plugin: Plugin = (api) => {
-	api.registerTool({ name: "summarize", capability: "ai", description: "Summarize", parameters: z.object({}), run: async () => 1 });
-	api.registerTool({ name: "draft_message", capability: "ai", description: "Draft", outbound: true, parameters: z.object({}), run: async () => 1 });
-	api.registerTool({ name: "read_page", capability: "browser", description: "Read", parameters: z.object({}), run: async () => 1 });
+	api.registerTool({ name: "summarize", effect: "read", capability: "ai", description: "Summarize", parameters: z.object({}), run: async () => 1 });
+	api.registerTool({ name: "draft_message", capability: "ai", description: "Draft", effect: "outbound", parameters: z.object({}), run: async () => 1 });
+	api.registerTool({ name: "read_page", effect: "read", capability: "browser", description: "Read", parameters: z.object({}), run: async () => 1 });
 };
 const harness = createHarness([plugin]);
 const spec = { name: "news", instructions: "Read news", capabilities: ["ai", "browser"] };
@@ -18,9 +18,9 @@ describe("builder", () => {
 		expect(prompt).toContain('"browser" gives these tools: read_page');
 		expect(prompt).toContain("summarize (Summarize)");
 	});
-	it("accepts a valid proposal and forces outbound tools to ask", () => {
+	it("a proposal cannot make an outbound tool run unasked", () => {
 		const out = parseProposal(JSON.stringify({ reply: "Done", spec: { ...spec, approval: { draft_message: "allow" } } }), harness);
-		expect(out.spec?.approval.draft_message).toBe("ask");
+		expect(out.spec && harness.decide(out.spec, "draft_message").kind).toBe("ask");
 	});
 	it("keeps deny when the model chose it", () => {
 		const out = parseProposal(JSON.stringify({ reply: "ok", spec: { ...spec, approval: { draft_message: "deny" } } }), harness);
@@ -53,5 +53,15 @@ describe("builder", () => {
 		const out = parseProposal("not json at all", harness);
 		expect(out.spec).toBeUndefined();
 		expect(out.reply.length).toBeGreaterThan(0);
+	});
+	it("drops junk optional fields instead of rejecting the agent", () => {
+		const out = parseProposal(JSON.stringify({ reply: "Ok", spec: { ...spec, schedule: ":null", description: null } }), harness);
+		expect(out.spec?.schedule).toBeUndefined();
+		expect(out.spec?.name).toBe("news");
+	});
+	it("drops an invalid schedule and says so", () => {
+		const out = parseProposal(JSON.stringify({ reply: "Ok", spec: { ...spec, schedule: "every minute" } }), harness);
+		expect(out.spec?.schedule).toBeUndefined();
+		expect(out.reply).toContain("left the schedule out");
 	});
 });

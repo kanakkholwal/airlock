@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { chatPrompt } from "../src/chat";
+import { chatPrompt } from "../src/harness/context";
 import { createHarness } from "../src/harness/harness";
 import type { Plugin } from "../src/harness/plugin";
 import { AgentSpec } from "../src/harness/spec";
 
 const plugin: Plugin = (api) => {
-	api.registerTool({ name: "summarize", capability: "ai", description: "Summarize", parameters: z.object({}), run: async () => 1 });
-	api.registerTool({ name: "read_page", capability: "browser", description: "Read", parameters: z.object({}), run: async () => 1 });
+	api.registerTool({ name: "summarize", effect: "read", capability: "ai", description: "Summarize", parameters: z.object({}), run: async () => 1 });
+	api.registerTool({ name: "read_page", effect: "read", capability: "browser", description: "Read", parameters: z.object({}), run: async () => 1 });
 };
 const harness = createHarness([plugin]);
 

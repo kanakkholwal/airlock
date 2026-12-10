@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "ref": "workers-ai:@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "name": "Llama 3.3 70B",
+      "context": 24000,
+      "max_context": 24000,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "json"
+      ],
+      "speed": 4,
+      "intelligence": 3,
+      "price": {
+        "in_per_mtok": 0.293,
+        "out_per_mtok": 2.253
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "profile": {
+        "cost": "medium",
+        "smartness": "good",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/meta/llama-4-scout-17b-16e-instruct",
+      "name": "Llama 4 Scout",
+      "context": 131000,
+      "max_context": 131000,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "vision"
+      ],
+      "speed": 4,
+      "intelligence": 3,
+      "price": {
+        "in_per_mtok": 0.27,
+        "out_per_mtok": 0.85
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "good",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "name": "Mistral Small 3.1",
+      "context": 128000,
+      "max_context": 128000,
+      "max_output": 4096,
+      "caps": [
+        "tools"
+      ],
+      "speed": 4,
+      "intelligence": 4,
+      "price": {
+        "in_per_mtok": 0.351,
+        "out_per_mtok": 0.555
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "strong",
+        "heaviness": "remote"
+      }
+    }
+  ]
+}

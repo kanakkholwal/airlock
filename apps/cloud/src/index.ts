@@ -1,11 +1,15 @@
-import { getAgentByName } from "agents";
+import { getAgentByName, routeAgentEmail } from "agents";
 import { Hono } from "hono";
 import { z } from "zod";
 import { createAuth } from "./auth";
 import { BuilderRequest, propose } from "./builder";
-import { type ChatMessage, ChatRequest, reply } from "./chat";
+import { modelsFor } from "./adapters/models";
+import { agentIndex, agentKey } from "./adapters/store/agent-index";
+import { webFor } from "./adapters/web";
 import { AgentSpec } from "./harness/spec";
 import { harness } from "./plugins";
+import { routeInbound } from "./inbound-email";
+import { resolve } from "./harness/router";
 import { TEMPLATES } from "./templates";
 
 export { AgentRuntime } from "./runtime";
@@ -24,130 +28,111 @@ app.use("*", async (c, next) => {
 
 app.get("/api/capabilities", (c) => c.json({ capabilities: harness.capabilities() }));
 app.get("/api/templates", (c) => c.json(TEMPLATES));
+/** Every model this deploy can reach, with its window, capabilities, ratings and labels, for the model picker. */
+app.get("/api/models", (c) => {
+	const hub = modelsFor(c.env);
+	return c.json({
+		models: hub.catalog.map((m) => ({ ...m, available: hub.has(m.ref.slice(0, m.ref.indexOf(":"))) })),
+		tiers: { smart: resolve(hub, { tier: "smart" }).primary.ref, fast: resolve(hub, { tier: "fast" }).primary.ref, cheap: resolve(hub, { tier: "cheap" }).primary.ref },
+	});
+});
+/** The web provider store: every search and page provider, whether it is set up, and what it costs. */
+app.get("/api/web-providers", (c) => c.json({ providers: webFor(c.env).providers() }));
 
 app.post("/api/builder", async (c) => {
 	const body = BuilderRequest.safeParse(await c.req.json().catch(() => null));
 	if (!body.success) return c.json({ error: z.prettifyError(body.error) }, 400);
 	try {
-		return c.json(await propose(c.env, harness, body.data.messages));
+		return c.json(await propose(modelsFor(c.env), harness, body.data.messages));
 	} catch {
 		return c.json({ error: "The builder could not answer. Try again in a moment." }, 502);
 	}
 });
 
-app.get("/api/agents", async (c) => {
-	const { results } = await c.env.DB.prepare(
-		`SELECT a.spec, a.createdAt,
-			(SELECT content FROM messages m WHERE m.userId = a.userId AND m.agent = a.name ORDER BY m.createdAt DESC LIMIT 1) AS lastMessage,
-			(SELECT createdAt FROM messages m WHERE m.userId = a.userId AND m.agent = a.name ORDER BY m.createdAt DESC LIMIT 1) AS lastAt
-		FROM agents a WHERE a.userId = ? ORDER BY COALESCE(lastAt, a.createdAt) DESC`,
-	)
-		.bind(c.get("userId"))
-		.all<{ spec: string; createdAt: string; lastMessage: string | null; lastAt: string | null }>();
-	return c.json({
-		agents: results.map((r) => ({
-			...(JSON.parse(r.spec) as AgentSpec),
-			createdAt: r.createdAt,
-			lastMessage: r.lastMessage,
-			lastAt: r.lastAt,
-		})),
-	});
-});
+app.get("/api/agents", async (c) => c.json({ agents: await agentIndex(c.env.DB).list(c.get("userId")) }));
+
+type Ctx = { env: Env; get(k: "userId"): string };
+
+const agentStub = (c: Ctx, name: string) => getAgentByName(c.env.AgentRuntime, agentKey(c.get("userId"), name));
 
 app.post("/api/agents", async (c) => {
 	const parsed = AgentSpec.safeParse(await c.req.json().catch(() => null));
 	if (!parsed.success) return c.json({ error: z.prettifyError(parsed.error) }, 400);
 	const unknown = harness.unknownCapabilities(parsed.data);
 	if (unknown.length) return c.json({ error: `Unknown capabilities: ${unknown.join(", ")}` }, 400);
+	const index = agentIndex(c.env.DB);
 	const userId = c.get("userId");
-	const taken = await c.env.DB.prepare("SELECT 1 FROM agents WHERE userId = ? AND name = ?")
-		.bind(userId, parsed.data.name)
-		.first();
-	if (taken) return c.json({ error: `You already have an agent named "${parsed.data.name}".` }, 409);
-	await c.env.DB.prepare("INSERT INTO agents (id, userId, name, spec, createdAt) VALUES (?, ?, ?, ?, ?)")
-		.bind(crypto.randomUUID(), userId, parsed.data.name, JSON.stringify(parsed.data), new Date().toISOString())
-		.run();
+	if (await index.owns(userId, parsed.data.name)) return c.json({ error: `You already have an agent named "${parsed.data.name}".` }, 409);
+	await index.add(userId, parsed.data);
 	try {
-		const stub = await getAgentByName(c.env.AgentRuntime as never, `${userId}:${parsed.data.name}`);
-		const res = await (stub as unknown as Fetcher).fetch("https://agent/", { method: "PUT", body: JSON.stringify(parsed.data) });
+		const res = await (await agentStub(c, parsed.data.name)).fetch("https://agent/", { method: "PUT", body: JSON.stringify(parsed.data) });
 		if (!res.ok) throw new Error(`agent init ${res.status}`);
 	} catch {
 		// Never leave a listed agent that cannot run.
-		await c.env.DB.prepare("DELETE FROM agents WHERE userId = ? AND name = ?").bind(userId, parsed.data.name).run();
+		await index.remove(userId, parsed.data.name);
 		return c.json({ error: "Could not start that agent. Try again." }, 502);
 	}
 	return c.json(parsed.data, 201);
 });
 
+app.get("/api/agents/:name", (c) => forward(c, c.req.param("name"), "/"));
+
+/** Change an agent's permission level, site rules, tool settings, schedule or limits. */
+app.patch("/api/agents/:name", (c) => forward(c, c.req.param("name"), "/"));
+
 app.delete("/api/agents/:name", async (c) => {
-	const userId = c.get("userId");
-	await c.env.DB.batch([
-		c.env.DB.prepare("DELETE FROM messages WHERE userId = ? AND agent = ?").bind(userId, c.req.param("name")),
-		c.env.DB.prepare("DELETE FROM agents WHERE userId = ? AND name = ?").bind(userId, c.req.param("name")),
-	]);
+	const name = c.req.param("name");
+	await agentIndex(c.env.DB).remove(c.get("userId"), name);
+	// The DO wipes its own storage and aborts, so its response may never arrive.
+	await (await agentStub(c, name)).fetch("https://agent/", { method: "DELETE" }).catch(() => null);
 	return c.body(null, 204);
 });
 
-async function ownedSpec(c: { env: Env; get(k: "userId"): string }, name: string): Promise<AgentSpec | null> {
-	const row = await c.env.DB.prepare("SELECT spec FROM agents WHERE userId = ? AND name = ?")
-		.bind(c.get("userId"), name)
-		.first<{ spec: string }>();
-	return row ? (JSON.parse(row.spec) as AgentSpec) : null;
+/** The agent's DO owns its thread and runs; these routes check ownership and forward. */
+async function forward(c: Ctx & { req: { text(): Promise<string>; method: string } }, name: string, path: string): Promise<Response> {
+	if (!(await agentIndex(c.env.DB).owns(c.get("userId"), name))) return Response.json({ error: "No such agent." }, { status: 404 });
+	const body = c.req.method === "GET" || c.req.method === "HEAD" ? undefined : await c.req.text();
+	return (await agentStub(c, name)).fetch(`https://agent${path}`, { method: c.req.method, body });
 }
 
-app.get("/api/agents/:name/messages", async (c) => {
-	const name = c.req.param("name");
-	if (!(await ownedSpec(c, name))) return c.json({ error: "No such agent." }, 404);
-	const { results } = await c.env.DB.prepare(
-		"SELECT id, role, content, createdAt FROM messages WHERE userId = ? AND agent = ? ORDER BY createdAt LIMIT 200",
-	)
-		.bind(c.get("userId"), name)
-		.all<ChatMessage>();
-	return c.json({ messages: results });
+app.get("/api/agents/:name/messages", (c) => forward(c, c.req.param("name"), "/messages"));
+app.get("/api/agents/:name/runs", (c) => forward(c, c.req.param("name"), "/runs"));
+app.post("/api/agents/:name/run", (c) => forward(c, c.req.param("name"), "/run"));
+app.get("/api/agents/:name/mcp", (c) => forward(c, c.req.param("name"), "/mcp"));
+app.post("/api/agents/:name/mcp", (c) => forward(c, c.req.param("name"), "/mcp"));
+app.delete("/api/agents/:name/mcp/:id", (c) => forward(c, c.req.param("name"), `/mcp/${encodeURIComponent(c.req.param("id"))}`));
+/** OAuth return from an MCP server: the raw request (with its code and state) goes to the agent unchanged. */
+app.get("/api/agents/:name/mcp/callback", async (c) => {
+	if (!(await agentIndex(c.env.DB).owns(c.get("userId"), c.req.param("name")))) return c.json({ error: "No such agent." }, 404);
+	return (await agentStub(c, c.req.param("name"))).fetch(c.req.raw);
 });
+app.get("/api/agents/:name/memory", (c) => forward(c, c.req.param("name"), "/memory"));
+app.delete("/api/agents/:name/memory/:id", (c) => forward(c, c.req.param("name"), `/memory/${encodeURIComponent(c.req.param("id"))}`));
+app.get("/api/agents/:name/audit", (c) => forward(c, c.req.param("name"), `/audit?limit=${Number(c.req.query("limit") ?? 200) || 200}`));
+app.get("/api/agents/:name/runs/:runId/transcript", (c) =>
+	forward(c, c.req.param("name"), `/runs/${encodeURIComponent(c.req.param("runId"))}/transcript`),
+);
+app.get("/api/agents/:name/runs/:runId", (c) => forward(c, c.req.param("name"), `/runs/${encodeURIComponent(c.req.param("runId"))}`));
+app.get("/api/agents/:name/events", (c) => forward(c, c.req.param("name"), `/events?after=${Number(c.req.query("after") ?? 0) || 0}`));
+app.post("/api/agents/:name/chat", (c) => forward(c, c.req.param("name"), "/chat"));
+app.post("/api/agents/:name/cancel", (c) => forward(c, c.req.param("name"), "/cancel"));
 
-app.post("/api/agents/:name/chat", async (c) => {
-	const name = c.req.param("name");
-	const spec = await ownedSpec(c, name);
-	if (!spec) return c.json({ error: "No such agent." }, 404);
-	const body = ChatRequest.safeParse(await c.req.json().catch(() => null));
-	if (!body.success) return c.json({ error: z.prettifyError(body.error) }, 400);
-	const userId = c.get("userId");
-	const save = (role: ChatMessage["role"], content: string): ChatMessage => ({
-		id: crypto.randomUUID(),
-		role,
-		content,
-		createdAt: new Date().toISOString(),
-	});
-	const asked = save("user", body.data.content);
-	await c.env.DB.prepare("INSERT INTO messages (id, userId, agent, role, content, createdAt) VALUES (?, ?, ?, ?, ?, ?)")
-		.bind(asked.id, userId, name, asked.role, asked.content, asked.createdAt)
-		.run();
-	const { results } = await c.env.DB.prepare(
-		"SELECT role, content FROM messages WHERE userId = ? AND agent = ? ORDER BY createdAt DESC LIMIT 20",
-	)
-		.bind(userId, name)
-		.all<Pick<ChatMessage, "role" | "content">>();
-	let answer: ChatMessage;
-	try {
-		answer = save("assistant", await reply(c.env, spec, harness, results.reverse()));
-	} catch {
-		return c.json({ error: "The agent could not answer. Try again in a moment.", asked }, 502);
-	}
-	await c.env.DB.prepare("INSERT INTO messages (id, userId, agent, role, content, createdAt) VALUES (?, ?, ?, ?, ?, ?)")
-		.bind(answer.id, userId, name, answer.role, answer.content, answer.createdAt)
-		.run();
-	return c.json({ asked, answer });
+/** Live stream of the agent's events and messages. The session cookie rides on the upgrade request. */
+app.get("/api/agents/:name/ws", async (c) => {
+	if (c.req.header("upgrade")?.toLowerCase() !== "websocket") return c.json({ error: "Expected a WebSocket upgrade." }, 426);
+	if (!(await agentIndex(c.env.DB).owns(c.get("userId"), c.req.param("name")))) return c.json({ error: "No such agent." }, 404);
+	return (await agentStub(c, c.req.param("name"))).fetch(c.req.raw);
 });
+app.post("/api/agents/:name/approvals/:approvalId", (c) =>
+	forward(c, c.req.param("name"), `/approvals/${encodeURIComponent(c.req.param("approvalId"))}`),
+);
 
-app.post("/api/agents/:name/run", async (c) => {
-	const userId = c.get("userId");
-	const owned = await c.env.DB.prepare("SELECT 1 FROM agents WHERE userId = ? AND name = ?")
-		.bind(userId, c.req.param("name"))
-		.first();
-	if (!owned) return c.json({ error: "No such agent." }, 404);
-	const stub = await getAgentByName(c.env.AgentRuntime as never, `${userId}:${c.req.param("name")}`);
-	return (stub as unknown as Fetcher).fetch("https://agent/", { method: "POST", body: await c.req.text() });
-});
-
-export default app;
+export default {
+	fetch: app.fetch,
+	/** Mail to agents+<agent-name>@your-domain, routed here by Email Routing. Strangers are refused at the edge. */
+	async email(message, env) {
+		const route = await routeInbound(env, message.from, message.to);
+		if (!route.ok) return message.setReject(route.reason);
+		await routeAgentEmail(message, env, { resolver: async () => ({ agentName: "AgentRuntime", agentId: route.agentId }) });
+	},
+} satisfies ExportedHandler<Env>;
