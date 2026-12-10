@@ -6,6 +6,7 @@ pub mod events;
 pub mod permissions;
 pub mod store;
 pub mod tools;
+pub mod usage;
 
 #[cfg(feature = "sqlite")]
 pub mod sqlite;

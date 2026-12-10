@@ -6,6 +6,7 @@ import { z } from "zod";
 import { runFinishActions } from "./adapters/finish";
 import { modelsFor } from "./adapters/models";
 import { agentIndex, splitAgentKey } from "./adapters/store/agent-index";
+import { usageLedger } from "./adapters/store/usage-ledger";
 import { migrateMemory, sqlMemoryStore } from "./adapters/store/memory-store";
 import { migrate, type Sql, sqlRunLog, sqlThreadStore } from "./adapters/store/thread-store";
 import { htmlToText } from "./adapters/web/providers";
@@ -16,7 +17,9 @@ import { expirePending, MCP_CAPABILITY, NotPendingError, resolveApproval, runAge
 import { buildActivity } from "./harness/activity";
 import { actionsFor, type FinishReport } from "./harness/finish";
 import { effectFromHints } from "./harness/permissions";
+import { entryFor } from "./harness/router";
 import { AgentSpec } from "./harness/spec";
+import { SAVINGS_BASELINE, UsageTally } from "./harness/usage";
 import { harness } from "./plugins";
 import type { McpTools, ThreadStore } from "./ports";
 import { type ChatTurn, toTurn, turns } from "./views";
@@ -135,7 +138,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		};
 	}
 
-	private async deps(): Promise<TurnDeps> {
+	/** `tally`, when given, counts every model call of the run for the usage ledger. */
+	private async deps(tally?: UsageTally): Promise<TurnDeps> {
 		const store = sqlThreadStore(this.db);
 		const mcp = await this.mcpTools(this.spec);
 		const live: ThreadStore = {
@@ -155,6 +159,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			...(mcp ? { mcp } : {}),
 			emit: (event) => {
 				if (isEphemeral(event)) return this.send({ type: "delta", event });
+				tally?.add(event, this.key.name, now());
 				const seq = store.recordEvent(event);
 				this.send({ type: "event", seq, at: now(), event });
 			},
@@ -216,11 +221,17 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		if (this.active) throw new BusyError();
 		const controller = new AbortController();
 		this.active = controller;
+		const models = modelsFor(this.env);
+		const tally = new UsageTally((ref) => entryFor(models, ref), entryFor(models, SAVINGS_BASELINE));
 		try {
-			return await work(await this.deps(), controller.signal);
+			return await work(await this.deps(tally), controller.signal);
 		} finally {
 			this.active = null;
 			await this.project().catch(() => {});
+			// Failed and cancelled runs still spent tokens, so they are counted too.
+			await usageLedger(this.env.DB)
+				.add(this.key.userId, tally.drain())
+				.catch(() => {});
 		}
 	}
 

@@ -1,15 +1,17 @@
 import { getAgentByName, routeAgentEmail } from "agents";
 import { Hono } from "hono";
 import { z } from "zod";
-import { createAuth } from "./auth";
-import { BuilderRequest, propose } from "./builder";
 import { modelsFor } from "./adapters/models";
 import { agentIndex, agentKey } from "./adapters/store/agent-index";
+import { usageLedger } from "./adapters/store/usage-ledger";
 import { webFor } from "./adapters/web";
+import { createAuth } from "./auth";
+import { BuilderRequest, propose } from "./builder";
+import { entryFor, resolve } from "./harness/router";
 import { AgentSpec } from "./harness/spec";
-import { harness } from "./plugins";
+import { SAVINGS_BASELINE } from "./harness/usage";
 import { routeInbound } from "./inbound-email";
-import { resolve } from "./harness/router";
+import { harness } from "./plugins";
 import { TEMPLATES } from "./templates";
 
 export { AgentRuntime } from "./runtime";
@@ -47,6 +49,15 @@ app.post("/api/builder", async (c) => {
 	} catch {
 		return c.json({ error: "The builder could not answer. Try again in a moment." }, 502);
 	}
+});
+
+/** Tokens, cost and what local models saved, for the last `days` days (default 30, at most 366). */
+app.get("/api/usage", async (c) => {
+	const days = Math.min(Math.max(Number(c.req.query("days") ?? 30) || 30, 1), 366);
+	const since = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10);
+	const baseline = entryFor(modelsFor(c.env), SAVINGS_BASELINE);
+	const summary = await usageLedger(c.env.DB).summary(c.get("userId"), since);
+	return c.json({ ...summary, baseline: baseline ? { ref: baseline.ref, name: baseline.name } : null });
 });
 
 app.get("/api/agents", async (c) => c.json({ agents: await agentIndex(c.env.DB).list(c.get("userId")) }));

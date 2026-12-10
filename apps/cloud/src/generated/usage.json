@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "note": "How usage is counted and what local models save, shared by apps/cloud and crates/harness.",
+  "savings": {
+    "baseline": "workers-ai:@cf/mistralai/mistral-small-3.1-24b-instruct",
+    "note": "Tokens a local model handled are priced at this cloud model's rates to show what running locally saved. Cloud calls save nothing."
+  },
+  "cases": [
+    {
+      "local": true,
+      "input": 1000000,
+      "output": 500000,
+      "savedUsd": 0.6285
+    },
+    {
+      "local": false,
+      "input": 1000000,
+      "output": 500000,
+      "savedUsd": 0
+    }
+  ],
+  "telemetry": {
+    "default": "off",
+    "note": "Not sent anywhere yet. When it is, it is opt-in and carries only these daily totals.",
+    "fields": [
+      "day",
+      "model",
+      "local",
+      "calls",
+      "input",
+      "output",
+      "costUsd",
+      "savedUsd"
+    ],
+    "never": [
+      "prompts",
+      "answers",
+      "tool arguments",
+      "URLs",
+      "file names",
+      "agent names",
+      "email addresses"
+    ]
+  }
+}
