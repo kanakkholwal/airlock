@@ -6,7 +6,7 @@ export const Level = z.enum(["read-only", "basic", "auto", "full"]);
 export type Level = z.infer<typeof Level>;
 
 /** What a tool does to the world. Every tool declares one; the level decides what each means. */
-export const Effect = z.enum(["read", "web", "spend", "write", "outbound"]);
+export const Effect = z.enum(["read", "web", "spend", "write", "outbound", "private"]);
 export type Effect = z.infer<typeof Effect>;
 
 export const Kind = z.enum(["allow", "ask", "deny"]);
@@ -18,6 +18,14 @@ export type Kind = z.infer<typeof Kind>;
  * asks for nothing. The matrix lives in packages/catalog/harness/permissions.json, shared with Rust.
  */
 const MATRIX = z.record(Level, z.record(Effect, Kind)).parse(shared.matrix) as Record<Level, Record<Effect, Kind>>;
+
+const CAPPED = new Set(z.array(Effect).parse(shared.capped.effects));
+
+/**
+ * Decision (product, user 2026-12-10): sending and private reads stay with the person. No setting
+ * loosens them, and helpers (which cannot ask) never run them.
+ */
+export const isCapped = (effect: Effect) => CAPPED.has(effect);
 
 export const WebRules = z
 	.object({
@@ -33,6 +41,9 @@ export type WebRules = z.infer<typeof WebRules>;
 export interface Target {
 	url?: string;
 	recipient?: string;
+	/** Not judged; shown in the run log as what the call touched. */
+	query?: string;
+	path?: string;
 }
 
 export interface Verdict {
@@ -83,7 +94,7 @@ export function judge(input: PolicyInput): Verdict {
 	let verdict: Verdict = { kind: base, rule: `level:${level}`, reason: REASON[base](level, effect) };
 	if (setting && setting !== base) {
 		const loosens = RANK[setting] < RANK[base];
-		const capped = base === "deny" || effect === "outbound";
+		const capped = base === "deny" || isCapped(effect);
 		if (!loosens || !capped) verdict = { kind: setting, rule: "tool-setting", reason: `This agent's setting for the tool is "${setting}".` };
 	}
 	const host = input.target?.url ? hostOf(input.target.url) : undefined;

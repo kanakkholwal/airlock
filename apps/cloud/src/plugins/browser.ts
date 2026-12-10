@@ -20,6 +20,7 @@ const browser: Plugin = (api) => {
 		name: "web_search",
 		capability: "browser",
 		effect: "web",
+		target: ({ query }) => ({ query }),
 		description: "Search the web. Returns titles, links and short snippets; use read_page for a full page.",
 		// Coerced: Workers AI models send numbers as strings ("limit": "5").
 		parameters: z.object({ query: z.string().min(1).max(400), limit: z.coerce.number().int().min(1).max(10).optional() }),

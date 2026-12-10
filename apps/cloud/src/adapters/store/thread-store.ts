@@ -1,4 +1,4 @@
-import type { RunEvent } from "../../contracts/events";
+import { AUDIT_TYPES, type RunEvent } from "../../contracts/events";
 import type { StoredMessage } from "../../contracts/message";
 import schema from "../../generated/store-schema.json";
 import type { ApprovalRecord, ApprovalStatus, RunRecord, ThreadStore } from "../../ports";
@@ -190,7 +190,7 @@ export function sqlRunLog(sql: Sql) {
 		/** Decisions and what they let happen, newest first: verdicts, approvals, and tool outcomes. */
 		audit(limit = 200): StoredEvent[] {
 			return sql<EventRow>`SELECT seq, runId, type, data, at FROM run_events
-				WHERE type IN ('permission.decided', 'approval.requested', 'approval.resolved', 'tool.end', 'action.finished')
+				WHERE type IN (SELECT value FROM json_each(${JSON.stringify(AUDIT_TYPES)}))
 				ORDER BY seq DESC LIMIT ${limit}`.map(toEvent);
 		},
 		/** After a restart nothing is running; say so instead of showing a run that never ends. */

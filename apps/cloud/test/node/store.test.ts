@@ -27,5 +27,9 @@ describe("thread store on SQLite", () => {
 		expect(store.recordEvent({ type: "run.end", runId: "r1", status: "done", usage })).toBe(1);
 		expect(store.history("t", 10).map((m) => m.id)).toEqual(["m1"]);
 		expect(sqlRunLog(sql).runs()[0]).toMatchObject({ id: "r1", status: "done", usage });
+		store.recordEvent({ type: "tool.start", runId: "r1", callId: "c", tool: "web_search", effect: "web", target: "q" });
+		store.recordEvent({ type: "tool.end", runId: "r1", callId: "c", tool: "web_search", ok: true, ms: 1, bytes: 1 });
+		// The audit list comes from events.json through json_each, which Durable Object SQLite also has.
+		expect(sqlRunLog(sql).audit().map((e) => e.event.type)).toEqual(["tool.end"]);
 	});
 });

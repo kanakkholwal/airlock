@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "note": "Every event an agent run emits, for the live stream, the stored timeline, the audit trail and the inspector. Shared by apps/cloud and crates/harness; a field ending in ? is optional.",
+  "types": {
+    "run.start": {
+      "fields": {
+        "runId": "string",
+        "threadId": "string",
+        "agent": "string",
+        "trigger": "trigger",
+        "model": "string",
+        "parentRunId?": "string"
+      },
+      "note": "A helper run carries parentRunId, so runs form a tree.",
+      "example": {
+        "type": "run.start",
+        "runId": "r1",
+        "threadId": "main",
+        "agent": "briefing",
+        "trigger": "schedule",
+        "model": "workers-ai:@cf/x",
+        "parentRunId": "r0"
+      }
+    },
+    "context.built": {
+      "fields": {
+        "runId": "string",
+        "tokens": "number",
+        "messages": "number",
+        "trimmed": "number"
+      },
+      "example": {
+        "type": "context.built",
+        "runId": "r1",
+        "tokens": 900,
+        "messages": 4,
+        "trimmed": 0
+      }
+    },
+    "model.start": {
+      "fields": {
+        "runId": "string",
+        "model": "string",
+        "attempt": "number"
+      },
+      "example": {
+        "type": "model.start",
+        "runId": "r1",
+        "model": "workers-ai:@cf/x",
+        "attempt": 1
+      }
+    },
+    "model.delta": {
+      "fields": {
+        "runId": "string",
+        "kind": "text | reasoning",
+        "text": "string"
+      },
+      "live": true,
+      "note": "Live only: the finished message holds the text.",
+      "example": {
+        "type": "model.delta",
+        "runId": "r1",
+        "kind": "text",
+        "text": "Hel"
+      }
+    },
+    "model.end": {
+      "fields": {
+        "runId": "string",
+        "model": "string",
+        "usage": "usage",
+        "ms": "number",
+        "finish": "string"
+      },
+      "example": {
+        "type": "model.end",
+        "runId": "r1",
+        "model": "workers-ai:@cf/x",
+        "usage": {
+          "input": 10,
+          "output": 5,
+          "cachedInput": 0,
+          "reasoning": 0,
+          "costUsd": 0.0001
+        },
+        "ms": 800,
+        "finish": "stop"
+      }
+    },
+    "model.fallback": {
+      "fields": {
+        "runId": "string",
+        "from": "string",
+        "to": "string",
+        "reason": "string"
+      },
+      "example": {
+        "type": "model.fallback",
+        "runId": "r1",
+        "from": "a",
+        "to": "b",
+        "reason": "HTTP 503"
+      }
+    },
+    "tool.start": {
+      "fields": {
+        "runId": "string",
+        "callId": "string",
+        "tool": "string",
+        "effect": "effect",
+        "target?": "string",
+        "args?": "string"
+      },
+      "note": "target is what the call touched (query, url, path, recipient); args is the call's JSON, clipped.",
+      "example": {
+        "type": "tool.start",
+        "runId": "r1",
+        "callId": "c1",
+        "tool": "web_search",
+        "effect": "web",
+        "target": "cloudflare d1 replicas",
+        "args": "{\"query\":\"cloudflare d1 replicas\"}"
+      }
+    },
+    "tool.end": {
+      "fields": {
+        "runId": "string",
+        "callId": "string",
+        "tool": "string",
+        "ok": "boolean",
+        "ms": "number",
+        "bytes": "number",
+        "preview?": "string"
+      },
+      "audit": true,
+      "note": "preview is the start of the result (or the error), for the inspector.",
+      "example": {
+        "type": "tool.end",
+        "runId": "r1",
+        "callId": "c1",
+        "tool": "web_search",
+        "ok": true,
+        "ms": 420,
+        "bytes": 1800,
+        "preview": "Results from cloudflare: 1. D1 read replication"
+      }
+    },
+    "agent.spawn": {
+      "fields": {
+        "runId": "string",
+        "childRunId": "string",
+        "task": "string"
+      },
+      "example": {
+        "type": "agent.spawn",
+        "runId": "r0",
+        "childRunId": "r1",
+        "task": "Find the newest post"
+      }
+    },
+    "action.finished": {
+      "fields": {
+        "runId": "string",
+        "action": "webhook | email",
+        "target": "string",
+        "ok": "boolean",
+        "status?": "number",
+        "error?": "string"
+      },
+      "audit": true,
+      "example": {
+        "type": "action.finished",
+        "runId": "r1",
+        "action": "webhook",
+        "target": "hooks.example",
+        "ok": true,
+        "status": 200
+      }
+    },
+    "permission.decided": {
+      "fields": {
+        "runId": "string",
+        "tool": "string",
+        "decision": "allow | ask | deny",
+        "rule": "string",
+        "reason": "string",
+        "target?": "string"
+      },
+      "audit": true,
+      "example": {
+        "type": "permission.decided",
+        "runId": "r1",
+        "tool": "send_email",
+        "decision": "ask",
+        "rule": "level:basic",
+        "reason": "At \"basic\", outbound tools need your approval.",
+        "target": "you"
+      }
+    },
+    "approval.requested": {
+      "fields": {
+        "runId": "string",
+        "approvalId": "string",
+        "tool": "string",
+        "args": "json"
+      },
+      "audit": true,
+      "example": {
+        "type": "approval.requested",
+        "runId": "r1",
+        "approvalId": "a1",
+        "tool": "send_email",
+        "args": {
+          "subject": "Hi"
+        }
+      }
+    },
+    "approval.resolved": {
+      "fields": {
+        "runId": "string",
+        "approvalId": "string",
+        "tool": "string",
+        "decision": "approved | rejected | expired"
+      },
+      "audit": true,
+      "example": {
+        "type": "approval.resolved",
+        "runId": "r1",
+        "approvalId": "a1",
+        "tool": "send_email",
+        "decision": "approved"
+      }
+    },
+    "run.end": {
+      "fields": {
+        "runId": "string",
+        "status": "runStatus",
+        "usage": "usage",
+        "error?": "string"
+      },
+      "example": {
+        "type": "run.end",
+        "runId": "r1",
+        "status": "done",
+        "usage": {
+          "input": 10,
+          "output": 5,
+          "cachedInput": 0,
+          "reasoning": 0,
+          "costUsd": 0.0001
+        }
+      }
+    }
+  },
+  "subjectKeys": {
+    "keys": [
+      "url",
+      "path",
+      "query",
+      "to",
+      "recipient",
+      "id",
+      "title",
+      "name"
+    ],
+    "note": "When a tool does not say what it touched, the first of these arguments that is set is the target."
+  },
+  "activity": {
+    "note": "How the inspector names a step, from the tool's effect and what its target is.",
+    "rules": [
+      {
+        "effect": "web",
+        "targetIs": "url",
+        "kind": "read"
+      },
+      {
+        "effect": "web",
+        "kind": "searched"
+      },
+      {
+        "effect": "private",
+        "kind": "opened"
+      },
+      {
+        "effect": "write",
+        "kind": "changed"
+      },
+      {
+        "effect": "outbound",
+        "kind": "sent"
+      },
+      {
+        "effect": "spend",
+        "kind": "delegated"
+      },
+      {
+        "kind": "used"
+      }
+    ]
+  }
+}

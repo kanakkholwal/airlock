@@ -26,6 +26,8 @@ pub enum Effect {
     Spend,
     Write,
     Outbound,
+    /// Reads the person's private data on this computer. Asks at every level.
+    Private,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -74,16 +76,28 @@ pub struct PolicyInput<'a> {
 #[derive(Deserialize)]
 struct Shared {
     matrix: HashMap<Level, HashMap<Effect, Kind>>,
+    capped: Capped,
+}
+
+#[derive(Deserialize)]
+struct Capped {
+    effects: Vec<Effect>,
+}
+
+fn shared() -> &'static Shared {
+    static SHARED_RULES: OnceLock<Shared> = OnceLock::new();
+    // The file is compiled in and covered by tests, so a bad edit fails the build's tests, not a run.
+    SHARED_RULES.get_or_init(|| serde_json::from_str(SHARED).expect("permissions.json is valid"))
 }
 
 fn matrix() -> &'static HashMap<Level, HashMap<Effect, Kind>> {
-    static MATRIX: OnceLock<HashMap<Level, HashMap<Effect, Kind>>> = OnceLock::new();
-    // The file is compiled in and covered by tests, so a bad edit fails the build's tests, not a run.
-    MATRIX.get_or_init(|| {
-        serde_json::from_str::<Shared>(SHARED)
-            .expect("permissions.json is valid")
-            .matrix
-    })
+    &shared().matrix
+}
+
+/// Sending and private reads stay with the person: no setting loosens them, and helpers that
+/// cannot ask never run them.
+pub fn is_capped(effect: Effect) -> bool {
+    shared().capped.effects.contains(&effect)
 }
 
 fn level_name(level: Level) -> &'static str {
@@ -102,6 +116,7 @@ fn effect_name(effect: Effect) -> &'static str {
         Effect::Spend => "spend",
         Effect::Write => "write",
         Effect::Outbound => "outbound",
+        Effect::Private => "private",
     }
 }
 
@@ -130,7 +145,7 @@ pub fn judge(input: &PolicyInput) -> Verdict {
     };
     if let Some(setting) = input.setting.filter(|s| *s != base) {
         let loosens = setting < base;
-        let capped = base == Kind::Deny || input.effect == Effect::Outbound;
+        let capped = base == Kind::Deny || is_capped(input.effect);
         if !loosens || !capped {
             verdict = Verdict {
                 kind: setting,
@@ -283,6 +298,7 @@ mod tests {
                 Effect::Spend,
                 Effect::Write,
                 Effect::Outbound,
+                Effect::Private,
             ] {
                 assert!(
                     matrix()[&level].contains_key(&effect),

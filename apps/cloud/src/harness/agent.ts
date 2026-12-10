@@ -1,16 +1,16 @@
-import { type LanguageModelUsage, type ModelMessage, type StopCondition, type TextStreamPart, type ToolApprovalStatus, type ToolCallRepairFunction, type ToolSet, generateText, isStepCount, jsonSchema, streamText, tool } from "ai";
 import type { JSONSchema7 } from "@ai-sdk/provider";
+import { type LanguageModelUsage, type ModelMessage, type StopCondition, type TextStreamPart, type ToolApprovalStatus, type ToolCallRepairFunction, type ToolSet, generateText, isStepCount, jsonSchema, streamText, tool } from "ai";
 import type { z } from "zod";
 import type { EventSink, RunStatus, Trigger } from "../contracts/events";
 import { type StoredMessage, textOf } from "../contracts/message";
-import { type CatalogEntry, priced, type Usage, ZERO_USAGE, addUsage } from "../contracts/model";
+import { addUsage, type CatalogEntry, priced, type Usage, ZERO_USAGE } from "../contracts/model";
 import type { McpTools, MemoryStore, RunRecord, ThreadStore } from "../ports";
-import { effectFromHints, judge } from "./permissions";
-import type { Decision } from "./harness";
+import { clipText, targetText } from "./activity";
 import { chatPrompt, closeDanglingCalls, fitHistory, wrapToolOutput } from "./context";
-import type { Harness } from "./harness";
+import type { Decision, Harness } from "./harness";
 import { helperSpec, type SubResult, type SubTask } from "./helpers";
-import type { ToolContext } from "./plugin";
+import { type Effect, effectFromHints, judge, type Target } from "./permissions";
+import type { Tool, ToolContext } from "./plugin";
 import { entryFor, type ModelHub, resolve, type Route, routeModel } from "./router";
 import type { AgentSpec } from "./spec";
 
@@ -178,21 +178,32 @@ function toolContext(deps: TurnDeps, scope: RunScope): ToolContext {
  * Decision (architecture): an approved call is marked `running` before it starts. If the DO dies
  * mid-call, the replayed approval finds `running` and refuses, so an outbound action never runs twice.
  */
-async function guarded(deps: TurnDeps, scope: RunScope, tool: string, toolCallId: string, run: () => Promise<unknown>): Promise<string> {
+/** A call as the run log shows it: which tool, what kind of action, and what it touched. */
+interface Call {
+	tool: string;
+	effect: Effect;
+	target?: string;
+	args: unknown;
+}
+
+async function guarded(deps: TurnDeps, scope: RunScope, call: Call, toolCallId: string, run: () => Promise<unknown>): Promise<string> {
+	const { tool } = call;
 	const approval = deps.store.approvalForCall(scope.threadId, toolCallId);
 	if (approval?.status === "running") throw new Error("This call was interrupted and is not retried, so it cannot run twice.");
 	if (approval?.status === "done") return approval.output ?? "";
 	if (approval) deps.store.saveApproval({ ...approval, status: "running" });
-	deps.emit({ type: "tool.start", runId: scope.runId, callId: toolCallId, tool });
+	const args = call.args === undefined ? undefined : clipText(JSON.stringify(call.args), 500);
+	deps.emit({ type: "tool.start", runId: scope.runId, callId: toolCallId, tool, effect: call.effect, ...(call.target ? { target: call.target } : {}), ...(args ? { args } : {}) });
 	const started = Date.now();
 	try {
 		const text = clip(await run());
 		if (approval) deps.store.saveApproval({ ...approval, status: "done", output: text });
-		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: true, ms: Date.now() - started, bytes: text.length });
+		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: true, ms: Date.now() - started, bytes: text.length, preview: clipText(text) });
 		return text;
 	} catch (e) {
-		if (approval) deps.store.saveApproval({ ...approval, status: "failed", output: (e as Error).message });
-		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: false, ms: Date.now() - started, bytes: 0 });
+		const message = (e as Error).message;
+		if (approval) deps.store.saveApproval({ ...approval, status: "failed", output: message });
+		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: false, ms: Date.now() - started, bytes: 0, preview: clipText(message) });
 		throw e;
 	}
 }
@@ -249,6 +260,15 @@ function approvalFor(deps: TurnDeps, scope: RunScope, tool: string, decide: (inp
 	};
 }
 
+/** The tool's own target, from arguments the SDK already checked against its schema. */
+function targetOf(t: Tool, input: unknown): Target | undefined {
+	try {
+		return t.target?.(input as never);
+	} catch {
+		return undefined;
+	}
+}
+
 /** The spec's tools in AI SDK form, plus the approval policy the SDK enforces. Absent tools stay absent. */
 function toolsFor(deps: TurnDeps, scope: RunScope) {
 	const ctx = toolContext(deps, scope);
@@ -259,7 +279,9 @@ function toolsFor(deps: TurnDeps, scope: RunScope) {
 			description: t.description,
 			inputSchema: t.parameters,
 			execute: (input: unknown, { toolCallId }: { toolCallId: string }) =>
-				guarded(deps, scope, t.name, toolCallId, () => deps.gate.execute(scope.spec, ctx, t.name, input)),
+				guarded(deps, scope, { tool: t.name, effect: t.effect, target: targetText(targetOf(t, input), input), args: input }, toolCallId, () =>
+					deps.gate.execute(scope.spec, ctx, t.name, input),
+				),
 			toModelOutput: ({ output }: { output: unknown }) => ({ type: "text" as const, value: wrapToolOutput(t.name, String(output)) }),
 		});
 		approval[t.name] = approvalFor(deps, scope, t.name);
@@ -290,7 +312,9 @@ function addMcpTools(deps: TurnDeps, mcp: McpTools, scope: RunScope, tools: Tool
 			description: (t.description ?? t.name).slice(0, 1000),
 			inputSchema: jsonSchema(modelSchema(t.inputSchema)),
 			execute: (input: unknown, { toolCallId, abortSignal }: { toolCallId: string; abortSignal?: AbortSignal }) =>
-				guarded(deps, scope, name, toolCallId, () => mcp.call(t.serverId, t.name, input, abortSignal)),
+				guarded(deps, scope, { tool: name, effect, target: targetText(undefined, input), args: input }, toolCallId, () =>
+					mcp.call(t.serverId, t.name, input, abortSignal),
+				),
 			toModelOutput: ({ output }: { output: unknown }) => ({ type: "text" as const, value: wrapToolOutput(name, String(output)) }),
 		});
 		approval[name] = approvalFor(deps, scope, name, () =>

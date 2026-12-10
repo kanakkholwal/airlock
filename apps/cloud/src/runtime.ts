@@ -13,6 +13,7 @@ import { isEphemeral, type RunEvent, type RunStatus, type Trigger } from "./cont
 import type { StoredMessage } from "./contracts/message";
 import { ZERO_USAGE } from "./contracts/model";
 import { expirePending, MCP_CAPABILITY, NotPendingError, resolveApproval, runAgent, type TurnDeps, type TurnResult } from "./harness/agent";
+import { buildActivity } from "./harness/activity";
 import { actionsFor, type FinishReport } from "./harness/finish";
 import { effectFromHints } from "./harness/permissions";
 import { AgentSpec } from "./harness/spec";
@@ -463,6 +464,11 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			return c.json({ audit: trail, permission: spec().permission, web: spec().web });
 		});
 		app.get("/runs/:id/transcript", (c) => c.json({ messages: sqlRunLog(this.db).transcript(c.req.param("id")) }));
+		// One run as a tree of agents (the run and its helpers), each with the steps it took.
+		app.get("/runs/:id/activity", (c) => {
+			const tree = buildActivity(c.req.param("id"), sqlRunLog(this.db).timeline(c.req.param("id")));
+			return tree ? c.json(tree) : c.json({ error: "No such run." }, 404);
+		});
 		app.get("/runs/:id", (c) => {
 			const log = sqlRunLog(this.db);
 			return c.json({ helpers: log.children(c.req.param("id")), events: log.timeline(c.req.param("id")) });

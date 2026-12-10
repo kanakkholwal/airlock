@@ -17,6 +17,10 @@ import agents from "../src/plugins/agents";
 import { toTurn } from "../src/views";
 import localSource from "../../../packages/catalog/chat-models.json";
 import source from "../../../packages/catalog/models.json";
+import eventsSource from "../../../packages/catalog/harness/events.json";
+import { AUDIT_TYPES, isEphemeral } from "../src/contracts/events";
+import eventsCopy from "../src/generated/events.json";
+import { buildActivity, stepKind } from "../src/harness/activity";
 import { call, entry, failing, hub, logged, memoryStore, mockModel, type Script, say } from "./fakes";
 
 const ran: string[] = [];
@@ -377,5 +381,56 @@ describe("fitHistory", () => {
 	it("keeps the newest block even when it alone is too big, and drops orphan tool messages", () => {
 		expect(fitHistory("sys", 0, [m("user", 5000)], small).messages).toHaveLength(1);
 		expect(fitHistory("sys", 0, [m("tool", 5), m("user", 3)], small).messages.map((x) => x.role)).toEqual(["user"]);
+	});
+});
+
+describe("run inspection", () => {
+	const root = () => AgentSpec.parse({ name: "root", instructions: "lead", capabilities: ["ai", "agents"] });
+	const stored = (store: ReturnType<typeof memoryStore>) => store.events.map((event, i) => ({ seq: i + 1, at: `t${i + 1}`, event }));
+
+	it("tool events say what kind of action it was, what it touched and how it ended", async () => {
+		const { deps, store } = setup([call(["notify", { to: "a@b.co" }]), say("done")]);
+		await runAgent(deps, spec(), "t", "chat");
+		const start = store.events.find((e) => e.type === "tool.start");
+		const end = store.events.find((e) => e.type === "tool.end");
+		expect(start).toMatchObject({ tool: "notify", effect: "read", target: "a@b.co", args: '{"to":"a@b.co"}' });
+		expect(end).toMatchObject({ ok: true, preview: "ok" });
+	});
+
+	it("shows a run as a tree of agents with their tasks and steps", async () => {
+		const { deps, store } = setup([call(["delegate", { tasks: [{ task: "find A" }, { task: "find B" }] }]), say("result one"), say("result two"), say("Summary.")]);
+		const r = await runAgent(deps, root(), "t", "chat");
+		const tree = buildActivity(r.runId, stored(store));
+		expect(tree).toMatchObject({ runId: r.runId, agent: "root", status: "done" });
+		expect(tree?.steps.map((s) => s.kind)).toEqual(["delegated"]);
+		expect(tree?.helpers.map((h) => [h.task, h.status, h.parentRunId])).toEqual([
+			["find A", "done", r.runId],
+			["find B", "done", r.runId],
+		]);
+	});
+
+	it("names steps from the shared activity rules, and shows paused calls", () => {
+		expect(stepKind("web", "cloudflare d1")).toBe("searched");
+		expect(stepKind("web", "https://blog.cloudflare.com/")).toBe("read");
+		expect(stepKind("private", "C:/notes/a.md")).toBe("opened");
+		expect(stepKind("write", undefined)).toBe("changed");
+		expect(stepKind("outbound", "you")).toBe("sent");
+		expect(stepKind("read", undefined)).toBe("used");
+		const tree = buildActivity("r1", [
+			{ seq: 1, at: "a", event: { type: "run.start", runId: "r1", threadId: "t", agent: "a", trigger: "chat", model: "m" } },
+			{ seq: 2, at: "b", event: { type: "permission.decided", runId: "r1", tool: "send_email", decision: "ask", rule: "level:basic", reason: "needs approval", target: "you" } },
+		]);
+		expect(tree?.steps).toEqual([{ seq: 2, at: "b", kind: "asked", tool: "send_email", preview: "needs approval", target: "you" }]);
+	});
+
+	it("the shared event list matches the code: examples, live and audit flags", () => {
+		expect(eventsCopy).toEqual(eventsSource);
+		for (const [type, info] of Object.entries(eventsSource.types)) {
+			expect(info.example.type).toBe(type);
+			const required = Object.keys(info.fields).filter((f) => !f.endsWith("?"));
+			expect(Object.keys(info.example)).toEqual(expect.arrayContaining(required));
+		}
+		expect(isEphemeral({ type: "model.delta", runId: "r", kind: "text", text: "x" })).toBe(true);
+		expect(AUDIT_TYPES).toEqual(["tool.end", "action.finished", "permission.decided", "approval.requested", "approval.resolved"]);
 	});
 });

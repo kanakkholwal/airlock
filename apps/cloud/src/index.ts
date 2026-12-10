@@ -112,6 +112,9 @@ app.get("/api/agents/:name/audit", (c) => forward(c, c.req.param("name"), `/audi
 app.get("/api/agents/:name/runs/:runId/transcript", (c) =>
 	forward(c, c.req.param("name"), `/runs/${encodeURIComponent(c.req.param("runId"))}/transcript`),
 );
+app.get("/api/agents/:name/runs/:runId/activity", (c) =>
+	forward(c, c.req.param("name"), `/runs/${encodeURIComponent(c.req.param("runId"))}/activity`),
+);
 app.get("/api/agents/:name/runs/:runId", (c) => forward(c, c.req.param("name"), `/runs/${encodeURIComponent(c.req.param("runId"))}`));
 app.get("/api/agents/:name/events", (c) => forward(c, c.req.param("name"), `/events?after=${Number(c.req.query("after") ?? 0) || 0}`));
 app.post("/api/agents/:name/chat", (c) => forward(c, c.req.param("name"), "/chat"));

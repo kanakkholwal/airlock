@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Tier } from "../contracts/model";
 import type { Harness } from "./harness";
+import { isCapped } from "./permissions";
 import { AgentSpec } from "./spec";
 
 export const SubTask = z.object({
@@ -34,7 +35,7 @@ export function helperSpec(parent: AgentSpec, gate: Harness, task: SubTask, budg
 	const draft = { ...parent, capabilities };
 	const approval: Record<string, "allow" | "ask" | "deny"> = {};
 	for (const tool of gate.toolsFor(draft)) {
-		approval[tool.name] = tool.effect === "outbound" || gate.decide(parent, tool.name).kind !== "allow" ? "deny" : "allow";
+		approval[tool.name] = isCapped(tool.effect) || gate.decide(parent, tool.name).kind !== "allow" ? "deny" : "allow";
 	}
 	return AgentSpec.parse({
 		name: `${parent.name.slice(0, 52)}.helper`,
