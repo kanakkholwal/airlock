@@ -33,7 +33,7 @@ const McpServerRequest = z.object({
 	/** For servers that take a token instead of OAuth. Stored by the SDK in this agent only. */
 	headers: z.record(z.string(), z.string()).optional(),
 });
-const SettingsPatch = AgentSpec.pick({ permission: true, web: true, approval: true, schedule: true, budgetUsd: true, maxTurns: true, onFinish: true }).partial();
+const SettingsPatch = AgentSpec.pick({ permission: true, web: true, approval: true, schedule: true, budgetUsd: true, maxTurns: true, onFinish: true, plugins: true }).partial();
 
 /** What a client may send over the socket. Chat and approvals also exist as HTTP routes. */
 const ClientMessage = z.discriminatedUnion("type", [
@@ -160,6 +160,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			emit: (event) => {
 				if (isEphemeral(event)) return this.send({ type: "delta", event });
 				tally?.add(event, this.key.name, now());
+				// Plugin observers see every stored event; the DO stays up until they finish.
+				this.ctx.waitUntil(harness.notify(event, { agent: this.key.name, env: this.env }));
 				const seq = store.recordEvent(event);
 				this.send({ type: "event", seq, at: now(), event });
 			},
@@ -387,6 +389,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			if (!parsed.success) return invalid(parsed.error);
 			const unknown = harness.unknownCapabilities(parsed.data);
 			if (unknown.length) return c.json({ error: `Unknown capabilities: ${unknown.join(", ")}` }, 400);
+			const issues = harness.settingsIssues(parsed.data);
+			if (issues.length) return c.json({ error: issues.join(" ") }, 400);
 			this.setState({ spec: parsed.data });
 			await this.syncSchedule(parsed.data);
 			return c.json(parsed.data);
@@ -399,6 +403,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			if (!parsed.success) return invalid(parsed.error);
 			const next = AgentSpec.safeParse({ ...current, ...parsed.data, approval: { ...current.approval, ...parsed.data.approval } });
 			if (!next.success) return invalid(next.error);
+			const issues = harness.settingsIssues(next.data);
+			if (issues.length) return c.json({ error: issues.join(" ") }, 400);
 			this.setState({ spec: next.data });
 			await this.syncSchedule(next.data);
 			await agentIndex(this.env.DB).update(this.key.userId, next.data);

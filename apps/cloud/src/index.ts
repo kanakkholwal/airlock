@@ -29,6 +29,8 @@ app.use("*", async (c, next) => {
 });
 
 app.get("/api/capabilities", (c) => c.json({ capabilities: harness.capabilities() }));
+/** Installed plugins with their tools and settings schema, for the agent settings UI. */
+app.get("/api/plugins", (c) => c.json({ plugins: harness.manifests() }));
 app.get("/api/templates", (c) => c.json(TEMPLATES));
 /** Every model this deploy can reach, with its window, capabilities, ratings and labels, for the model picker. */
 app.get("/api/models", (c) => {
@@ -71,6 +73,8 @@ app.post("/api/agents", async (c) => {
 	if (!parsed.success) return c.json({ error: z.prettifyError(parsed.error) }, 400);
 	const unknown = harness.unknownCapabilities(parsed.data);
 	if (unknown.length) return c.json({ error: `Unknown capabilities: ${unknown.join(", ")}` }, 400);
+	const issues = harness.settingsIssues(parsed.data);
+	if (issues.length) return c.json({ error: issues.join(" ") }, 400);
 	const index = agentIndex(c.env.DB);
 	const userId = c.get("userId");
 	if (await index.owns(userId, parsed.data.name)) return c.json({ error: `You already have an agent named "${parsed.data.name}".` }, 409);

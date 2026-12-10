@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { CapabilityError, createHarness } from "../src/harness/harness";
-import type { Plugin } from "../src/harness/plugin";
+import { definePlugin, type Plugin } from "../src/harness/plugin";
 import { AgentSpec } from "../src/harness/spec";
 
 const ctx = { env: {} as Env, ask: async () => "", spawn: async () => [] };
@@ -64,5 +64,60 @@ describe("harness gate", () => {
 		const h = createHarness([fake, (api) => { api.on("beforeTool", (e) => void seen.push(`before ${e.tool}`)); api.on("afterTool", (e) => void seen.push(`after ${e.tool}`)); }]);
 		await h.execute(spec({ name: "s", capabilities: ["ai"] }), ctx, "summarize", {});
 		expect(seen).toEqual(["before summarize", "after summarize"]);
+	});
+});
+
+describe("plugins", () => {
+	const counter = definePlugin({
+		id: "counter",
+		name: "Counter",
+		description: "Counts",
+		settings: z.object({ step: z.number().int().min(1).default(1) }),
+		setup(api) {
+			api.registerTool({ name: "count", capability: "ai", effect: "read", description: "c", parameters: z.object({}), run: async (ctx) => `step ${ctx.settings.step}` });
+		},
+	});
+	const ctx = { env: {} as Env, ask: async () => "", spawn: async () => [] };
+
+	it("hand each tool its plugin's settings for this agent, with defaults", async () => {
+		const h = createHarness([counter]);
+		expect(await h.execute(spec({ name: "a", capabilities: ["ai"] }), ctx, "count", {})).toBe("step 1");
+		expect(await h.execute(spec({ name: "a", capabilities: ["ai"], plugins: { counter: { step: 3 } } }), ctx, "count", {})).toBe("step 3");
+	});
+
+	it("reject unknown plugins and settings their schema refuses", () => {
+		const h = createHarness([counter, fake]);
+		expect(h.settingsIssues(spec({ name: "a", plugins: { counter: { step: 2 } } }))).toEqual([]);
+		expect(h.settingsIssues(spec({ name: "a", plugins: { nope: {} } }))).toEqual(['Unknown plugin "nope".']);
+		expect(h.settingsIssues(spec({ name: "a", plugins: { counter: { step: 0 } } }))[0]).toContain('Settings for "counter"');
+		expect(h.settingsIssues(spec({ name: "a", plugins: { "plugin-2": {} } }))).toEqual(['Plugin "plugin-2" has no settings.']);
+		expect(() => createHarness([counter, counter])).toThrow('Plugin "counter" is registered twice');
+	});
+
+	it("let plugins observe events by type; a failing observer never breaks the run", async () => {
+		const seen: string[] = [];
+		const watcher = definePlugin({
+			id: "watcher",
+			name: "Watcher",
+			description: "w",
+			setup(api) {
+				api.onEvent(["run.end"], (e) => void seen.push(`end ${e.runId}`));
+				api.onEvent("*", (e) => void seen.push(e.type));
+				api.onEvent(["run.start"], () => {
+					throw new Error("boom");
+				});
+			},
+		});
+		const h = createHarness([watcher]);
+		const usage = { input: 0, output: 0, cachedInput: 0, reasoning: 0, costUsd: 0 };
+		await h.notify({ type: "run.start", runId: "r", threadId: "t", agent: "a", trigger: "chat", model: "m" }, { agent: "a", env: {} as Env });
+		await h.notify({ type: "run.end", runId: "r", status: "done", usage }, { agent: "a", env: {} as Env });
+		expect(seen).toEqual(["run.start", "end r", "run.end"]);
+	});
+
+	it("describe themselves for the shared manifest", () => {
+		const [m] = createHarness([counter]).manifests();
+		expect(m).toMatchObject({ id: "counter", capabilities: ["ai"], tools: ["count"], hooks: [], events: [] });
+		expect(m?.settings).toMatchObject({ type: "object", properties: { step: { type: "integer", minimum: 1, default: 1 } } });
 	});
 });

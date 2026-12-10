@@ -4,6 +4,7 @@
 pub mod evals;
 pub mod events;
 pub mod permissions;
+pub mod plugins;
 pub mod store;
 pub mod tools;
 pub mod usage;

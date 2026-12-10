@@ -18,4 +18,12 @@ describe("shared tool definitions", () => {
 		};
 		await expect(`${JSON.stringify(file, null, 2)}\n`).toMatchFileSnapshot("../../../../packages/catalog/harness/tools.json");
 	});
+	it("plugins.json matches the installed plugins", async () => {
+		const file = {
+			schema: 1,
+			note: "Built-in plugins: id, capabilities, tools (defined in tools.json), hooks, observed events and per-agent settings schema. Written by `pnpm --filter @airlock/cloud contracts`.",
+			plugins: harness.manifests(),
+		};
+		await expect(`${JSON.stringify(file, null, 2)}\n`).toMatchFileSnapshot("../../../../packages/catalog/harness/plugins.json");
+	});
 });

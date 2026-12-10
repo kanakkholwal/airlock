@@ -119,7 +119,8 @@ export function parseProposal(raw: string, harness: Harness): BuilderResult {
 		return { reply: `${reply} It asked for something I cannot give an agent yet (${unknown.join(", ")}).`.trim() };
 	}
 	const said = [reply || "Here is the agent.", cleaned.note].filter(Boolean).join(" ");
-	return { reply: said, spec: parsed.data };
+	// Plugin settings are the person's to set, never the model's.
+	return { reply: said, spec: { ...parsed.data, plugins: {} } };
 }
 
 /** Ample for a spec; a model stuck repeating itself (seen: Scout on cron strings) stops cheaply. */

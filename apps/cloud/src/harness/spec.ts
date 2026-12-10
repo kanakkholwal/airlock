@@ -26,6 +26,8 @@ export const AgentSpec = z.object({
 	web: WebRules,
 	/** What happens when a run ends (a webhook, an email to the person). Set by the person only. */
 	onFinish: z.array(FinishAction).max(5).default([]),
+	/** Per-plugin settings by plugin id; each plugin's own schema checks them (harness.settingsIssues). */
+	plugins: z.record(z.string(), z.record(z.string(), z.unknown())).default({}),
 	/** A catalog ref pins the model; otherwise the router picks from `tier`. */
 	model: ModelRef.optional(),
 	tier: Tier.default("smart"),

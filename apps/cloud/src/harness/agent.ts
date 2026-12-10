@@ -7,10 +7,10 @@ import { addUsage, type CatalogEntry, priced, type Usage, ZERO_USAGE } from "../
 import type { McpTools, MemoryStore, RunRecord, ThreadStore } from "../ports";
 import { clipText, targetText } from "./activity";
 import { chatPrompt, closeDanglingCalls, fitHistory, wrapToolOutput } from "./context";
-import type { Decision, Harness } from "./harness";
+import type { CallContext, Decision, Harness } from "./harness";
 import { helperSpec, type SubResult, type SubTask } from "./helpers";
 import { type Effect, effectFromHints, judge, type Target } from "./permissions";
-import { Carded, type Tool, type ToolContext } from "./plugin";
+import { Carded, type Tool } from "./plugin";
 import { entryFor, type ModelHub, resolve, type Route, routeModel } from "./router";
 import type { AgentSpec } from "./spec";
 
@@ -157,7 +157,7 @@ async function spawnHelpers(deps: TurnDeps, scope: RunScope, tasks: SubTask[]): 
 	});
 }
 
-function toolContext(deps: TurnDeps, scope: RunScope): ToolContext {
+function toolContext(deps: TurnDeps, scope: RunScope): CallContext {
 	return {
 		env: deps.env,
 		...(deps.ownerId ? { ownerId: deps.ownerId } : {}),

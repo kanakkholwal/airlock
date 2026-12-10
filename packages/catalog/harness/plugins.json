@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "note": "Built-in plugins: id, capabilities, tools (defined in tools.json), hooks, observed events and per-agent settings schema. Written by `pnpm --filter @airlock/cloud contracts`.",
+  "plugins": [
+    {
+      "id": "ai",
+      "name": "Writing helpers",
+      "description": "Summarize text and draft messages with the agent's own model.",
+      "capabilities": [
+        "ai"
+      ],
+      "tools": [
+        "summarize",
+        "draft_message"
+      ],
+      "hooks": [],
+      "events": []
+    },
+    {
+      "id": "browser",
+      "name": "Web",
+      "description": "Search the web, read pages and list a site's pages through the web provider store.",
+      "capabilities": [
+        "browser"
+      ],
+      "tools": [
+        "read_page",
+        "web_search",
+        "list_site_pages"
+      ],
+      "hooks": [],
+      "events": [],
+      "settings": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "searchResults": {
+            "default": 5,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "searchResults"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "agents",
+      "name": "Helper agents",
+      "description": "Lets an agent hand independent sub-tasks to cheaper helper agents that run in parallel.",
+      "capabilities": [
+        "agents"
+      ],
+      "tools": [
+        "delegate"
+      ],
+      "hooks": [],
+      "events": []
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Sends email through Cloudflare Email Service; asks first at most levels.",
+      "capabilities": [
+        "email"
+      ],
+      "tools": [
+        "send_email"
+      ],
+      "hooks": [],
+      "events": []
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "description": "The agent's own notes, kept across runs and recalled when relevant.",
+      "capabilities": [
+        "memory"
+      ],
+      "tools": [
+        "remember",
+        "recall",
+        "forget"
+      ],
+      "hooks": [],
+      "events": []
+    },
+    {
+      "id": "mcp",
+      "name": "MCP servers",
+      "description": "Tools from MCP servers the person connects to an agent.",
+      "capabilities": [
+        "mcp"
+      ],
+      "tools": [],
+      "hooks": [],
+      "events": []
+    }
+  ]
+}
