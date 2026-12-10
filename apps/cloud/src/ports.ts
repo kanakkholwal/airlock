@@ -1,0 +1,46 @@
+import type { RunEvent, RunStatus, Trigger } from "./contracts/events";
+import type { StoredMessage } from "./contracts/message";
+import type { Usage } from "./contracts/model";
+
+export type ApprovalStatus = "pending" | "approved" | "rejected" | "expired" | "running" | "done" | "failed";
+
+/** A tool call the agent may not run until a person decides. Keyed by the AI SDK's approval id. */
+export interface ApprovalRecord {
+	approvalId: string;
+	toolCallId: string;
+	runId: string;
+	threadId: string;
+	tool: string;
+	args: unknown;
+	status: ApprovalStatus;
+	output?: string;
+}
+
+export interface RunRecord {
+	id: string;
+	threadId: string;
+	parentRunId?: string;
+	trigger: Trigger;
+	model: string;
+	status: RunStatus | "running";
+	/** Includes the helpers it started; a helper's own row holds only its share. */
+	usage: Usage;
+	startedAt: string;
+	endedAt?: string;
+	error?: string;
+}
+
+/** Thread state for one agent. Synchronous because the DO's SQLite is. */
+export interface ThreadStore {
+	append(message: StoredMessage): void;
+	/** Newest last, at most `limit`. */
+	history(threadId: string, limit: number): StoredMessage[];
+	saveRun(run: RunRecord): void;
+	/** Returns the event's sequence number, which clients use to resume after a reconnect. */
+	recordEvent(event: RunEvent): number;
+	approval(approvalId: string): ApprovalRecord | undefined;
+	approvalForCall(threadId: string, toolCallId: string): ApprovalRecord | undefined;
+	saveApproval(record: ApprovalRecord): void;
+	pendingApprovals(threadId: string): ApprovalRecord[];
+	approvalStates(threadId: string): Map<string, ApprovalStatus>;
+}

@@ -1,0 +1,275 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "lfm3-1.7b-q4",
+      "name": "LFM3 1.7B",
+      "description": "Small and fast. Good first model.",
+      "model": {
+        "repo": "LiquidAI/LFM3-1.7B-GGUF",
+        "filename": "LFM3-1.7B-Q4_K_M.gguf",
+        "size_bytes": 1099627808,
+        "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4"
+      },
+      "context": 4096,
+      "license": "LFM Open License v1.0",
+      "license_url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LICENSE",
+      "recommended": true,
+      "tags": [],
+      "speed": 5,
+      "intelligence": 2,
+      "max_context": 262144,
+      "kv_kib_per_token": 12,
+      "profile": {
+        "cost": "low",
+        "smartness": "basic",
+        "heaviness": "light",
+        "memory_bytes": 1686830368
+      }
+    },
+    {
+      "id": "gemma4-e4b-q4",
+      "name": "Gemma 4 E4B",
+      "description": "Strong answers for its size. Reads images.",
+      "tags": [
+        "vision"
+      ],
+      "model": {
+        "repo": "unsloth/gemma-4-E4B-it-GGUF",
+        "filename": "gemma-4-E4B-it-Q4_K_M.gguf",
+        "size_bytes": 4977171584,
+        "sha256": "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87"
+      },
+      "projector": {
+        "repo": "unsloth/gemma-4-E4B-it-GGUF",
+        "filename": "mmproj-F16.gguf",
+        "size_bytes": 990372672,
+        "sha256": "ddf46c21d7078e95338cfc22306b19b276a29a5ad089023449dd54d4b6170a51"
+      },
+      "context": 8192,
+      "max_context": 131072,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF",
+      "recommended": true,
+      "speed": 3,
+      "intelligence": 4,
+      "kv_kib_per_token": 28,
+      "kv_fixed_mib": 40,
+      "profile": {
+        "cost": "medium",
+        "smartness": "strong",
+        "heaviness": "medium",
+        "memory_bytes": 6781239232
+      }
+    },
+    {
+      "id": "lfm3-vl-2b-q4",
+      "name": "LFM3 VL 2B",
+      "description": "Small model that also reads images.",
+      "model": {
+        "repo": "LiquidAI/LFM3-VL-2B-GGUF",
+        "filename": "LFM3-VL-2B-Q4_K_M.gguf",
+        "size_bytes": 1099627808,
+        "sha256": "56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb"
+      },
+      "projector": {
+        "repo": "LiquidAI/LFM3-VL-2B-GGUF",
+        "filename": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+        "size_bytes": 203031872,
+        "sha256": "c5c5b58d544a18da919172d2d0368090ea1a4a351b6feb7f8a326a264a5918ab"
+      },
+      "context": 4096,
+      "license": "LFM Open License v1.0",
+      "license_url": "https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/blob/main/LICENSE",
+      "recommended": false,
+      "tags": [
+        "vision"
+      ],
+      "speed": 4,
+      "intelligence": 2,
+      "max_context": 128000,
+      "kv_kib_per_token": 12,
+      "profile": {
+        "cost": "low",
+        "smartness": "basic",
+        "heaviness": "light",
+        "memory_bytes": 1889862240
+      }
+    },
+    {
+      "id": "qwen3.5-4b-abliterated-q4",
+      "name": "Qwen3.5 4B Uncensored",
+      "description": "No safety filter. Reads images. Fits a 4 GB GPU.",
+      "tags": [
+        "uncensored",
+        "vision"
+      ],
+      "model": {
+        "repo": "mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF",
+        "filename": "Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf",
+        "size_bytes": 2707514688,
+        "sha256": "423f10b6ec2d99c3378143d7cd3b80eb4887b3ed92103103ac59173b404f4f7c"
+      },
+      "projector": {
+        "repo": "mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF",
+        "filename": "Huihui-Qwen3.5-4B-abliterated.mmproj-Q8_0.gguf",
+        "size_bytes": 366894720,
+        "sha256": "650e2af8754b8b10e21debdbaf352cab43cd2435ec8ed56b893b9b581ae4a95c"
+      },
+      "context": 8192,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF",
+      "recommended": false,
+      "speed": 3,
+      "intelligence": 3,
+      "max_context": 262144,
+      "kv_kib_per_token": 32,
+      "profile": {
+        "cost": "medium",
+        "smartness": "good",
+        "heaviness": "light",
+        "memory_bytes": 3879715776
+      }
+    },
+    {
+      "id": "qwen3.5-9b-abliterated-q4",
+      "name": "Qwen3.5 9B Uncensored",
+      "description": "No safety filter. Smarter, slower on small GPUs.",
+      "tags": [
+        "uncensored",
+        "vision"
+      ],
+      "model": {
+        "repo": "mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF",
+        "filename": "Huihui-Qwen3.5-9B-abliterated.Q4_K_M.gguf",
+        "size_bytes": 5627045248,
+        "sha256": "ea1858ef4dc4b648b8dbb44612962a0333e945060dd0545ac0f28d7c4416e4b3"
+      },
+      "projector": {
+        "repo": "mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF",
+        "filename": "Huihui-Qwen3.5-9B-abliterated.mmproj-Q8_0.gguf",
+        "size_bytes": 624229760,
+        "sha256": "cf54897b6bbfa89c809fdc2b8236e0977bed70760b39ee8f11d87296e1d0e046"
+      },
+      "context": 4096,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF",
+      "recommended": false,
+      "speed": 2,
+      "intelligence": 4,
+      "max_context": 262144,
+      "kv_kib_per_token": 32,
+      "profile": {
+        "cost": "high",
+        "smartness": "strong",
+        "heaviness": "medium",
+        "memory_bytes": 6922363648
+      }
+    },
+    {
+      "id": "underdog-saluki-27b-iq2",
+      "name": "Underdog Saluki 27B",
+      "description": "Large 2-bit model, good at tools. Non-commercial.",
+      "tags": [
+        "vision"
+      ],
+      "model": {
+        "repo": "ConwayResearch/Underdog-Saluki-27B-1.0",
+        "filename": "Underdog-Saluki-27B-1.0-IQ2-mix.gguf",
+        "size_bytes": 7898369152,
+        "sha256": "4a673518b11b1c4445f9b9a9d3c40356f5ba39f6a6260dcb25f3fbfd475d9efb"
+      },
+      "projector": {
+        "repo": "ConwayResearch/Underdog-Saluki-27B-1.0",
+        "filename": "mmproj-Underdog-Saluki-27B-1.0-Q8_0.gguf",
+        "size_bytes": 629246976,
+        "sha256": "2e0b88b680a45a58eea666b9776a89601b16f4ef575b871a686d82ee65938756"
+      },
+      "context": 8192,
+      "license": "CC-BY-NC-4.0",
+      "license_url": "https://huggingface.co/ConwayResearch/Underdog-Saluki-27B-1.0/blob/main/LICENSE",
+      "recommended": false,
+      "speed": 1,
+      "intelligence": 5,
+      "max_context": 262144,
+      "kv_kib_per_token": 64,
+      "profile": {
+        "cost": "high",
+        "smartness": "strong",
+        "heaviness": "medium",
+        "memory_bytes": 9601357952
+      }
+    },
+    {
+      "id": "gemma4-26b-a4b-q4",
+      "name": "Gemma 4 26B A4B",
+      "description": "Large expert model that runs fast for its size.",
+      "tags": [
+        "vision",
+        "moe"
+      ],
+      "model": {
+        "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "filename": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+        "size_bytes": 16947541728,
+        "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+      },
+      "projector": {
+        "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "filename": "mmproj-F16.gguf",
+        "size_bytes": 1193058784,
+        "sha256": "418a6d8723067cd712235facbbc5cba6c8fbbd413fc1292d2aace5a027d5a42f"
+      },
+      "context": 8192,
+      "max_context": 262144,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF",
+      "recommended": false,
+      "speed": 3,
+      "intelligence": 5,
+      "kv_kib_per_token": 20,
+      "kv_fixed_mib": 200,
+      "profile": {
+        "cost": "medium",
+        "smartness": "strong",
+        "heaviness": "heavy",
+        "memory_bytes": 19054958784
+      }
+    },
+    {
+      "id": "qwen3.6-35b-a3b-q4",
+      "name": "Qwen3.6 35B A3B",
+      "description": "Largest expert model. Strong at tools and long text.",
+      "tags": [
+        "vision",
+        "moe"
+      ],
+      "model": {
+        "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+        "filename": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+        "size_bytes": 22134528992,
+        "sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61"
+      },
+      "projector": {
+        "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+        "filename": "mmproj-F16.gguf",
+        "size_bytes": 899283680,
+        "sha256": "8971ee4f331ff0a4c609374f32984b3d4e6dc086c0aa35f1d637fad1829e887f"
+      },
+      "context": 8192,
+      "max_context": 262144,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF",
+      "recommended": false,
+      "speed": 3,
+      "intelligence": 5,
+      "kv_kib_per_token": 20,
+      "profile": {
+        "cost": "medium",
+        "smartness": "strong",
+        "heaviness": "heavy",
+        "memory_bytes": 23738455744
+      }
+    }
+  ]
+}

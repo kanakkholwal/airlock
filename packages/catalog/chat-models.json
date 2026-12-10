@@ -19,7 +19,13 @@
       "speed": 5,
       "intelligence": 2,
       "max_context": 262144,
-      "kv_kib_per_token": 12
+      "kv_kib_per_token": 12,
+      "profile": {
+        "cost": "low",
+        "smartness": "basic",
+        "heaviness": "light",
+        "memory_bytes": 1686830368
+      }
     },
     {
       "id": "gemma4-e4b-q4",
@@ -48,7 +54,13 @@
       "speed": 3,
       "intelligence": 4,
       "kv_kib_per_token": 28,
-      "kv_fixed_mib": 40
+      "kv_fixed_mib": 40,
+      "profile": {
+        "cost": "medium",
+        "smartness": "strong",
+        "heaviness": "medium",
+        "memory_bytes": 6781239232
+      }
     },
     {
       "id": "lfm3-vl-2b-q4",
@@ -76,7 +88,13 @@
       "speed": 4,
       "intelligence": 2,
       "max_context": 128000,
-      "kv_kib_per_token": 12
+      "kv_kib_per_token": 12,
+      "profile": {
+        "cost": "low",
+        "smartness": "basic",
+        "heaviness": "light",
+        "memory_bytes": 1889862240
+      }
     },
     {
       "id": "qwen3.5-4b-abliterated-q4",
@@ -105,7 +123,13 @@
       "speed": 3,
       "intelligence": 3,
       "max_context": 262144,
-      "kv_kib_per_token": 32
+      "kv_kib_per_token": 32,
+      "profile": {
+        "cost": "medium",
+        "smartness": "good",
+        "heaviness": "light",
+        "memory_bytes": 3879715776
+      }
     },
     {
       "id": "qwen3.5-9b-abliterated-q4",
@@ -134,7 +158,13 @@
       "speed": 2,
       "intelligence": 4,
       "max_context": 262144,
-      "kv_kib_per_token": 32
+      "kv_kib_per_token": 32,
+      "profile": {
+        "cost": "high",
+        "smartness": "strong",
+        "heaviness": "medium",
+        "memory_bytes": 6922363648
+      }
     },
     {
       "id": "underdog-saluki-27b-iq2",
@@ -162,7 +192,13 @@
       "speed": 1,
       "intelligence": 5,
       "max_context": 262144,
-      "kv_kib_per_token": 64
+      "kv_kib_per_token": 64,
+      "profile": {
+        "cost": "high",
+        "smartness": "strong",
+        "heaviness": "medium",
+        "memory_bytes": 9601357952
+      }
     },
     {
       "id": "gemma4-26b-a4b-q4",
@@ -192,7 +228,13 @@
       "speed": 3,
       "intelligence": 5,
       "kv_kib_per_token": 20,
-      "kv_fixed_mib": 200
+      "kv_fixed_mib": 200,
+      "profile": {
+        "cost": "medium",
+        "smartness": "strong",
+        "heaviness": "heavy",
+        "memory_bytes": 19054958784
+      }
     },
     {
       "id": "qwen3.6-35b-a3b-q4",
@@ -221,7 +263,13 @@
       "recommended": false,
       "speed": 3,
       "intelligence": 5,
-      "kv_kib_per_token": 20
+      "kv_kib_per_token": 20,
+      "profile": {
+        "cost": "medium",
+        "smartness": "strong",
+        "heaviness": "heavy",
+        "memory_bytes": 23738455744
+      }
     }
   ]
 }

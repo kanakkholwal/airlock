@@ -1,0 +1,26 @@
+import { z } from "zod";
+import { ownerAddress, sendMail } from "../adapters/email";
+import type { Plugin } from "../harness/plugin";
+
+/** Decision (product): outbound, so every send waits for the person's approval, and helpers can never send. */
+const email: Plugin = (api) => {
+	api.registerTool({
+		name: "send_email",
+		capability: "email",
+		outbound: true,
+		description: "Email the person (leave `to` empty) or someone else. The person approves every email before it is sent.",
+		parameters: z.object({
+			to: z.email().optional().describe("Recipient. Leave it out to email the person you work for; their address is already known."),
+			subject: z.string().min(1).max(200).describe("Short subject line."),
+			text: z.string().min(1).max(20_000).describe("Plain-text body."),
+		}),
+		run: async ({ env, ownerId }, { to, subject, text }) => {
+			const owner = ownerId ? await ownerAddress(env, ownerId) : null;
+			const recipient = to ?? owner?.email;
+			if (!recipient) throw new Error("No recipient: give an address, or sign in so I know yours.");
+			const id = await sendMail(env, { to: recipient, subject, text });
+			return `Sent to ${recipient === owner?.email ? "you" : recipient} (message ${id}).`;
+		},
+	});
+};
+export default email;

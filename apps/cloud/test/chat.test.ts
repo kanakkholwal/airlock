@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { chatPrompt } from "../src/chat";
+import { chatPrompt } from "../src/harness/context";
 import { createHarness } from "../src/harness/harness";
 import type { Plugin } from "../src/harness/plugin";
 import { AgentSpec } from "../src/harness/spec";

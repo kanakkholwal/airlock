@@ -1,0 +1,440 @@
+import { type LanguageModelUsage, type ModelMessage, type StopCondition, type TextStreamPart, type ToolCallRepairFunction, type ToolSet, generateText, isStepCount, streamText, tool } from "ai";
+import type { z } from "zod";
+import type { EventSink, RunStatus, Trigger } from "../contracts/events";
+import { type StoredMessage, textOf } from "../contracts/message";
+import { type CatalogEntry, priced, type Usage, ZERO_USAGE, addUsage } from "../contracts/model";
+import type { RunRecord, ThreadStore } from "../ports";
+import { chatPrompt, closeDanglingCalls, fitHistory, wrapToolOutput } from "./context";
+import type { Harness } from "./harness";
+import { helperSpec, type SubResult, type SubTask } from "./helpers";
+import type { ToolContext } from "./plugin";
+import { entryFor, type ModelHub, resolve, type Route, routeModel } from "./router";
+import type { AgentSpec } from "./spec";
+
+/** Same cap as the desktop agent, so a page dump cannot eat the context window. */
+const MAX_TOOL_OUTPUT = 8_000;
+
+export interface TurnDeps {
+	/** The person the agent belongs to, for tools that act on their behalf (email them). */
+	ownerId?: string;
+	models: ModelHub;
+	gate: Harness;
+	store: ThreadStore;
+	emit: EventSink;
+	env: Env;
+	newId(): string;
+	now(): string;
+}
+
+export interface TurnResult {
+	runId: string;
+	status: RunStatus;
+	/** The model the run started on ("" if none could be chosen). */
+	model: string;
+	/** Messages this run added, oldest first. */
+	added: StoredMessage[];
+	usage: Usage;
+	error?: string;
+}
+
+export interface RunOptions {
+	/** Set by the caller when it must name the run before it starts (helpers, for `agent.spawn`). */
+	runId?: string;
+	parentRunId?: string;
+	signal?: AbortSignal;
+	/** Tools not offered this run, e.g. one the person just rejected; models ask again otherwise. */
+	withhold?: readonly string[];
+}
+
+export class NotPendingError extends Error {
+	name = "NotPendingError";
+}
+
+/** Stored as the agent's own words, so the person sees why it stopped and it survives a reload. */
+const STOP_NOTES: Partial<Record<RunStatus, string>> = {
+	budget: "I stopped because this run reached its cost limit. Ask again to continue.",
+	turns: "I stopped after the most steps one run may take. Ask again to continue.",
+};
+
+function toUsage(entry: CatalogEntry | undefined, u: LanguageModelUsage): Usage {
+	const input = u.inputTokens ?? 0;
+	const output = u.outputTokens ?? 0;
+	return {
+		input,
+		output,
+		cachedInput: u.inputTokenDetails?.cacheReadTokens ?? 0,
+		reasoning: u.outputTokenDetails?.reasoningTokens ?? 0,
+		costUsd: entry ? priced(entry, input, output) : 0,
+	};
+}
+
+const clip = (out: unknown) => {
+	const text = typeof out === "string" ? out : (JSON.stringify(out) ?? "");
+	return text.length > MAX_TOOL_OUTPUT ? `${text.slice(0, MAX_TOOL_OUTPUT)}\n[cut at ${MAX_TOOL_OUTPUT} characters]` : text;
+};
+
+function append(deps: TurnDeps, threadId: string, message: ModelMessage, extra: Partial<StoredMessage> = {}): StoredMessage {
+	const m: StoredMessage = { id: deps.newId(), threadId, message, createdAt: deps.now(), ...extra };
+	deps.store.append(m);
+	return m;
+}
+
+interface RunScope {
+	spec: AgentSpec;
+	runId: string;
+	threadId: string;
+	signal?: AbortSignal;
+	budgetLeft(): number;
+	/** Cost spent outside the agent's own steps: helpers and `ask`. */
+	addCost(u: Usage): void;
+}
+
+function model(deps: TurnDeps, scope: RunScope, route: Route) {
+	const { runId } = scope;
+	return routeModel(deps.models, route, { metadata: { runId, agent: scope.spec.name }, affinity: `${scope.spec.name}:${scope.threadId}` }, {
+		onAttempt: (ref, attempt) => deps.emit({ type: "model.start", runId, model: ref, attempt }),
+		onFallback: (from, to, reason) => deps.emit({ type: "model.fallback", runId, from, to, reason }),
+	});
+}
+
+async function pool<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+	const out: R[] = new Array(items.length);
+	let next = 0;
+	const worker = async () => {
+		while (next < items.length) {
+			const i = next++;
+			out[i] = await fn(items[i] as T);
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+	return out;
+}
+
+/** Decision (architecture): a local server answers one request at a time, so local helpers take turns. */
+function helperParallelism(deps: TurnDeps, spec: AgentSpec): number {
+	try {
+		const { primary } = resolve(deps.models, { ref: spec.helpers.model, tier: spec.helpers.tier });
+		return primary.local ? 1 : spec.helpers.maxParallel;
+	} catch {
+		return spec.helpers.maxParallel;
+	}
+}
+
+/** Each helper gets an equal share of what the parent has left, and an equal share of the tool output cap. */
+async function spawnHelpers(deps: TurnDeps, scope: RunScope, tasks: SubTask[]): Promise<SubResult[]> {
+	const share = scope.budgetLeft() / tasks.length;
+	const room = Math.floor(MAX_TOOL_OUTPUT / tasks.length) - 200;
+	return pool(tasks, helperParallelism(deps, scope.spec), async (task): Promise<SubResult> => {
+		const runId = deps.newId();
+		const threadId = `helper:${runId}`;
+		let spec: AgentSpec;
+		try {
+			spec = helperSpec(scope.spec, deps.gate, task, share);
+		} catch (e) {
+			return { task: task.task, runId, status: "failed", model: "", output: `Could not start a helper: ${(e as Error).message}` };
+		}
+		deps.emit({ type: "agent.spawn", runId: scope.runId, childRunId: runId, task: task.task.slice(0, 200) });
+		append(deps, threadId, { role: "user", content: task.task });
+		const r = await runAgent(deps, spec, threadId, "delegate", { runId, parentRunId: scope.runId, signal: scope.signal });
+		scope.addCost(r.usage);
+		const last = r.added.findLast((m) => m.message.role === "assistant" && textOf(m.message));
+		const text = last ? textOf(last.message) : (r.error ?? "The helper gave no answer.");
+		return { task: task.task, runId, status: r.status, model: r.model, output: text.length > room ? `${text.slice(0, room)} [cut]` : text };
+	});
+}
+
+function toolContext(deps: TurnDeps, scope: RunScope): ToolContext {
+	return {
+		env: deps.env,
+		...(deps.ownerId ? { ownerId: deps.ownerId } : {}),
+		async ask(system, prompt) {
+			const route = resolve(deps.models, { tier: "cheap" });
+			const started = Date.now();
+			const out = await generateText({ model: model(deps, scope, route), system, prompt, abortSignal: scope.signal, maxRetries: 1 });
+			const usage = toUsage(entryFor(deps.models, out.response.modelId), out.usage);
+			const ms = Date.now() - started;
+			deps.emit({ type: "model.end", runId: scope.runId, model: out.response.modelId, usage, ms, finish: out.finishReason });
+			scope.addCost(usage);
+			return out.text;
+		},
+		spawn: (tasks) => spawnHelpers(deps, scope, tasks),
+	};
+}
+
+/**
+ * Decision (architecture): an approved call is marked `running` before it starts. If the DO dies
+ * mid-call, the replayed approval finds `running` and refuses, so an outbound action never runs twice.
+ */
+async function guarded(deps: TurnDeps, scope: RunScope, tool: string, toolCallId: string, run: () => Promise<unknown>): Promise<string> {
+	const approval = deps.store.approvalForCall(scope.threadId, toolCallId);
+	if (approval?.status === "running") throw new Error("This call was interrupted and is not retried, so it cannot run twice.");
+	if (approval?.status === "done") return approval.output ?? "";
+	if (approval) deps.store.saveApproval({ ...approval, status: "running" });
+	deps.emit({ type: "tool.start", runId: scope.runId, callId: toolCallId, tool });
+	const started = Date.now();
+	try {
+		const text = clip(await run());
+		if (approval) deps.store.saveApproval({ ...approval, status: "done", output: text });
+		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: true, ms: Date.now() - started, bytes: text.length });
+		return text;
+	} catch (e) {
+		if (approval) deps.store.saveApproval({ ...approval, status: "failed", output: (e as Error).message });
+		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: false, ms: Date.now() - started, bytes: 0 });
+		throw e;
+	}
+}
+
+/** Models send `""` or `null` for an optional field they mean to leave out; treat both as absent. */
+export function dropEmpty(value: unknown): unknown {
+	if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+	return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== "" && v !== null));
+}
+
+/**
+ * The SDK's repair hook, run only when a call fails validation: a near-miss name (`web_search.call`,
+ * `Web_Search`) and empty optional fields are fixed without spending a round trip on the model.
+ */
+function repairCall(params: ReadonlyMap<string, z.ZodType>): ToolCallRepairFunction<ToolSet> {
+	return async ({ toolCall }) => {
+		const wanted = toolCall.toolName.replace(/^functions\./, "").replace(/\.call$/, "").toLowerCase();
+		const name = [...params.keys()].find((n) => n.toLowerCase() === wanted);
+		const schema = name ? params.get(name) : undefined;
+		if (!name || !schema) return null;
+		let raw: unknown;
+		try {
+			raw = JSON.parse(toolCall.input || "{}");
+		} catch {
+			return name === toolCall.toolName ? null : { ...toolCall, toolName: name };
+		}
+		const parsed = schema.safeParse(dropEmpty(raw));
+		return { ...toolCall, toolName: name, input: JSON.stringify(parsed.success ? parsed.data : raw) };
+	};
+}
+
+const APPROVAL = { allow: "not-applicable", ask: "user-approval", deny: "denied", missing: "denied" } as const;
+
+/** The spec's tools in AI SDK form, plus the approval policy the SDK enforces. Absent tools stay absent. */
+function toolsFor(deps: TurnDeps, scope: RunScope) {
+	const ctx = toolContext(deps, scope);
+	const tools: ToolSet = {};
+	const approval: Record<string, (typeof APPROVAL)[keyof typeof APPROVAL]> = {};
+	for (const t of deps.gate.toolsFor(scope.spec)) {
+		tools[t.name] = tool({
+			description: t.description,
+			inputSchema: t.parameters,
+			execute: (input: unknown, { toolCallId }: { toolCallId: string }) =>
+				guarded(deps, scope, t.name, toolCallId, () => deps.gate.execute(scope.spec, ctx, t.name, input)),
+			toModelOutput: ({ output }: { output: unknown }) => ({ type: "text" as const, value: wrapToolOutput(t.name, String(output)) }),
+		});
+		approval[t.name] = APPROVAL[deps.gate.decide(scope.spec, t.name).kind];
+	}
+	return { tools, approval };
+}
+
+/** Steps priced by the catalog ref each response carries (set by the fallback chain). */
+function stepsCost(models: ModelHub, steps: readonly { usage: LanguageModelUsage; response: { modelId: string } }[]): number {
+	return steps.reduce((n, s) => n + toUsage(entryFor(models, s.response.modelId), s.usage).costUsd, 0);
+}
+
+interface StreamOutcome {
+	stoppedBy?: string;
+	aborted: boolean;
+	error?: string;
+	lastModel: string;
+}
+
+function statusOf(outcome: StreamOutcome, overBudget: boolean): RunStatus {
+	if (outcome.stoppedBy === "approval") return "waiting";
+	if (outcome.stoppedBy === "stop-condition") return overBudget ? "budget" : "turns";
+	return outcome.aborted ? "cancelled" : "done";
+}
+
+/** Turns the SDK's stream into our events and approval records; the run's bookkeeping stays in `runAgent`. */
+async function followStream(
+	deps: TurnDeps,
+	runId: string,
+	threadId: string,
+	firstModel: string,
+	parts: AsyncIterable<TextStreamPart<ToolSet>>,
+	onStepUsage: (usage: Usage) => void,
+): Promise<StreamOutcome> {
+	const out: StreamOutcome = { aborted: false, lastModel: firstModel };
+	let stepStarted = Date.now();
+	for await (const part of parts) {
+		switch (part.type) {
+			case "start-step":
+				stepStarted = Date.now();
+				break;
+			case "text-delta":
+			case "reasoning-delta":
+				deps.emit({ type: "model.delta", runId, kind: part.type === "text-delta" ? "text" : "reasoning", text: part.text });
+				break;
+			case "tool-approval-request":
+				if (part.isAutomatic) break;
+				deps.store.saveApproval({
+					approvalId: part.approvalId,
+					toolCallId: part.toolCall.toolCallId,
+					runId,
+					threadId,
+					tool: part.toolCall.toolName,
+					args: part.toolCall.input,
+					status: "pending",
+				});
+				deps.emit({ type: "approval.requested", runId, approvalId: part.approvalId, tool: part.toolCall.toolName, args: part.toolCall.input });
+				break;
+			case "tool-output-denied":
+				deps.emit({ type: "tool.end", runId, callId: part.toolCallId, tool: part.toolName, ok: false, ms: 0, bytes: 0 });
+				break;
+			case "finish-step": {
+				out.lastModel = part.response.modelId || out.lastModel;
+				const usage = toUsage(entryFor(deps.models, out.lastModel), part.usage);
+				onStepUsage(usage);
+				deps.emit({ type: "model.end", runId, model: out.lastModel, usage, ms: Date.now() - stepStarted, finish: part.finishReason });
+				break;
+			}
+			case "finish":
+				out.stoppedBy = part.stoppedBy;
+				break;
+			case "abort":
+				out.aborted = true;
+				break;
+			case "error":
+				out.error = part.error instanceof Error ? part.error.message : String(part.error);
+				break;
+		}
+	}
+	return out;
+}
+
+/** The AI SDK runs the loop; we give it tools, policy and stop rules, and turn its stream into our events. */
+export async function runAgent(deps: TurnDeps, spec: AgentSpec, threadId: string, trigger: Trigger, opts: RunOptions = {}): Promise<TurnResult> {
+	const runId = opts.runId ?? deps.newId();
+	const added: StoredMessage[] = [];
+	let extra: Usage = ZERO_USAGE;
+	let stepsUsage: Usage = ZERO_USAGE;
+	const total = () => addUsage(stepsUsage, extra);
+	const run: RunRecord = {
+		id: runId,
+		threadId,
+		trigger,
+		model: "",
+		status: "running",
+		usage: ZERO_USAGE,
+		startedAt: deps.now(),
+		...(opts.parentRunId ? { parentRunId: opts.parentRunId } : {}),
+	};
+	const scope: RunScope = {
+		spec,
+		runId,
+		threadId,
+		signal: opts.signal,
+		budgetLeft: () => Math.max(spec.budgetUsd - total().costUsd, 0),
+		addCost: (u) => {
+			extra = addUsage(extra, u);
+		},
+	};
+	const finish = (status: RunStatus, error?: string): TurnResult => {
+		const note = STOP_NOTES[status];
+		if (note) added.push(append(deps, threadId, { role: "assistant", content: note }, { runId }));
+		const usage = total();
+		deps.store.saveRun({ ...run, status, usage, endedAt: deps.now(), ...(error ? { error } : {}) });
+		deps.emit({ type: "run.end", runId, status, usage, ...(error ? { error } : {}) });
+		return { runId, status, model: run.model, added, usage, ...(error ? { error } : {}) };
+	};
+
+	const { tools, approval } = toolsFor(deps, scope);
+	const params = new Map(deps.gate.toolsFor(spec).map((t) => [t.name, t.parameters] as const));
+	let route: Route;
+	try {
+		route = resolve(deps.models, { ref: spec.model, tier: spec.tier, needs: Object.keys(tools).length ? ["tools"] : [] });
+	} catch (e) {
+		return finish("failed", (e as Error).message);
+	}
+	run.model = route.primary.ref;
+	deps.store.saveRun(run);
+	deps.emit({ type: "run.start", runId, threadId, agent: spec.name, trigger, model: run.model, ...(opts.parentRunId ? { parentRunId: opts.parentRunId } : {}) });
+
+	const system = chatPrompt(spec, deps.gate);
+	const toolsSize = JSON.stringify(deps.gate.toolDefs(spec)).length;
+	const overBudget: StopCondition<ToolSet> = ({ steps }) => stepsCost(deps.models, steps) + extra.costUsd >= spec.budgetUsd;
+
+	const result = streamText({
+		model: model(deps, scope, route),
+		system,
+		messages: closeDanglingCalls(deps.store.history(threadId, 100).map((m) => m.message)),
+		tools,
+		toolApproval: approval,
+		repairToolCall: repairCall(params),
+		...(opts.withhold?.length ? { activeTools: Object.keys(tools).filter((t) => !opts.withhold?.includes(t)) } : {}),
+		stopWhen: [isStepCount(spec.maxTurns), overBudget],
+		abortSignal: opts.signal,
+		maxRetries: 1,
+		prepareStep: ({ messages }) => {
+			const fitted = fitHistory(system, toolsSize, messages, route.primary);
+			deps.emit({ type: "context.built", runId, tokens: fitted.tokens, messages: fitted.messages.length, trimmed: fitted.trimmed });
+			return { messages: fitted.messages };
+		},
+	});
+
+	const outcome = await followStream(deps, runId, threadId, run.model, result.fullStream, (usage) => {
+		stepsUsage = addUsage(stepsUsage, usage);
+	});
+	const status = statusOf(outcome, total().costUsd >= spec.budgetUsd);
+	const { error, lastModel } = outcome;
+
+	try {
+		for (const message of await result.responseMessages) {
+			added.push(append(deps, threadId, message, { runId, ...(message.role === "assistant" ? { model: lastModel } : {}) }));
+		}
+	} catch {
+		// No response to keep (aborted or failed before any step finished).
+	}
+	if (opts.signal?.aborted) return finish("cancelled");
+	if (error && !added.length) return finish("failed", error);
+	return finish(status, error);
+}
+
+/** A person decided on a pending call. Once nothing else is pending, the agent continues and the SDK runs or denies it. */
+export async function resolveApproval(
+	deps: TurnDeps,
+	spec: AgentSpec,
+	threadId: string,
+	approvalId: string,
+	approve: boolean,
+	signal?: AbortSignal,
+): Promise<TurnResult | null> {
+	const record = deps.store.approval(approvalId);
+	if (!record || record.threadId !== threadId || record.status !== "pending") {
+		throw new NotPendingError("That request is no longer waiting for a decision.");
+	}
+	const decision = approve ? "approved" : "rejected";
+	deps.store.saveApproval({ ...record, status: decision });
+	deps.emit({ type: "approval.resolved", runId: record.runId, approvalId, tool: record.tool, decision });
+	append(
+		deps,
+		threadId,
+		{ role: "tool", content: [{ type: "tool-approval-response", approvalId, approved: approve, ...(approve ? {} : { reason: "The person rejected this." }) }] },
+		{ runId: record.runId },
+	);
+	if (deps.store.pendingApprovals(threadId).length) return null;
+	return runAgent(deps, spec, threadId, "approval", { signal, ...(approve ? {} : { withhold: [record.tool] }) });
+}
+
+/** A new message while calls wait: they are denied, so the history stays valid for every provider. */
+export function expirePending(deps: TurnDeps, threadId: string): void {
+	const pending = deps.store.pendingApprovals(threadId);
+	if (!pending.length) return;
+	for (const p of pending) {
+		deps.store.saveApproval({ ...p, status: "expired" });
+		deps.emit({ type: "approval.resolved", runId: p.runId, approvalId: p.approvalId, tool: p.tool, decision: "expired" });
+	}
+	// The SDK reads approval responses only when they end the history, so the denial is written out too.
+	const reason = "The person moved on without approving.";
+	append(deps, threadId, {
+		role: "tool",
+		content: pending.flatMap((p) => [
+			{ type: "tool-approval-response" as const, approvalId: p.approvalId, approved: false, reason },
+			{ type: "tool-result" as const, toolCallId: p.toolCallId, toolName: p.tool, output: { type: "execution-denied" as const, reason } },
+		]),
+	});
+}

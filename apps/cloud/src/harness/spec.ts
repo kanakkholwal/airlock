@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ModelRef, Tier } from "../contracts/model";
+import { cronIssue } from "./schedule";
 
 /** Decision (architecture): an agent is data. Chat can create one, but never code. */
 export const AgentSpec = z.object({
@@ -8,6 +10,27 @@ export const AgentSpec = z.object({
 	instructions: z.string().min(1).max(4000),
 	capabilities: z.array(z.string()).max(16),
 	approval: z.record(z.string(), z.enum(["allow", "ask", "deny"])).default({}),
-	schedule: z.string().optional(),
+	/** Cron in UTC. Checked here so the builder and the API refuse the same schedules. */
+	schedule: z
+		.string()
+		.optional()
+		.superRefine((cron, ctx) => {
+			const issue = cron ? cronIssue(cron) : null;
+			if (issue) ctx.addIssue({ code: "custom", message: issue });
+		}),
+	/** A catalog ref pins the model; otherwise the router picks from `tier`. */
+	model: ModelRef.optional(),
+	tier: Tier.default("smart"),
+	maxTurns: z.number().int().min(1).max(20).default(6),
+	/** Hard stop per run, enforced by the loop, not the prompt. */
+	budgetUsd: z.number().positive().max(5).default(0.05),
+	/** Helper agents this agent may start with the `agents` capability. */
+	helpers: z
+		.object({
+			tier: Tier.default("cheap"),
+			model: ModelRef.optional(),
+			maxParallel: z.number().int().min(1).max(8).default(4),
+		})
+		.default({ tier: "cheap", maxParallel: 4 }),
 });
 export type AgentSpec = z.infer<typeof AgentSpec>;

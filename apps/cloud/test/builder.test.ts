@@ -54,4 +54,14 @@ describe("builder", () => {
 		expect(out.spec).toBeUndefined();
 		expect(out.reply.length).toBeGreaterThan(0);
 	});
+	it("drops junk optional fields instead of rejecting the agent", () => {
+		const out = parseProposal(JSON.stringify({ reply: "Ok", spec: { ...spec, schedule: ":null", description: null } }), harness);
+		expect(out.spec?.schedule).toBeUndefined();
+		expect(out.spec?.name).toBe("news");
+	});
+	it("drops an invalid schedule and says so", () => {
+		const out = parseProposal(JSON.stringify({ reply: "Ok", spec: { ...spec, schedule: "every minute" } }), harness);
+		expect(out.spec?.schedule).toBeUndefined();
+		expect(out.reply).toContain("left the schedule out");
+	});
 });

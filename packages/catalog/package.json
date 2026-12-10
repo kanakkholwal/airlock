@@ -10,5 +10,9 @@
     "./speech-models": "./speech-models.json",
     "./voices": "./voices.json",
     "./engines": "./engines.json"
+  },
+  "scripts": {
+    "profile": "node scripts/profile.mjs",
+    "check": "node scripts/profile.mjs --check"
   }
 }
