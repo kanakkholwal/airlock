@@ -72,6 +72,11 @@ symphonia-adapter-libopus = "0.2.9"
 rubato = "5"
 handy-recorder = "0.1.1"
 reqwest = { version = "0.13", features = ["json", "stream", "gzip", "brotli", "deflate", "query", "form"] }
+# Shared harness rules (permissions, events, MCP naming, JSON Schema checks) with apps/cloud.
+airlock-harness = { path = "../../../crates/harness" }
+# MCP client: local servers over stdio and remote ones over streamable HTTP (same reqwest 0.13).
+rmcp = { version = "3.13", default-features = false, features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest", "which-command"] }
+url = "2"
 futures-util = "0.3"
 rustfft = "6.4.0"
 strsim = "0.11.0"

@@ -107,10 +107,22 @@ pub fn decide(
     tool: &ToolDef,
     args: &Value,
 ) -> Decision {
+    decide_named(mode, rules, grants, tool.name, tool.risk, args)
+}
+
+/// `decide` for a tool known only by name and risk, such as one from an MCP server.
+pub fn decide_named(
+    mode: Mode,
+    rules: &[Rule],
+    grants: &[Rule],
+    name: &str,
+    risk: Risk,
+    args: &Value,
+) -> Decision {
     let subject = subject(args);
     let hit = |action: Action, list: &[Rule]| {
         list.iter()
-            .any(|r| r.action == action && matches(r, tool.name, &subject))
+            .any(|r| r.action == action && matches(r, name, &subject))
     };
 
     if hit(Action::Deny, rules) {
@@ -122,7 +134,7 @@ pub fn decide(
     if hit(Action::Allow, rules) || hit(Action::Allow, grants) {
         return Decision::Allow;
     }
-    match (tool.risk, mode) {
+    match (risk, mode) {
         (Risk::Read, _) => Decision::Allow,
         (Risk::Write, Mode::AcceptWrites) => Decision::Allow,
         (_, Mode::DontAsk) => {

@@ -11,6 +11,7 @@ mod commands;
 mod connect;
 mod data;
 mod dictation;
+mod mcp;
 use dictation::{actions, overlay, secure_input, shortcut, transcription_coordinator};
 pub mod engine_supervisor;
 mod helpers;
@@ -230,6 +231,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     data::init(app_handle);
     connect::manage(app_handle);
     agent::manage(app_handle);
+    mcp::manage(app_handle);
     lanes::manage(app_handle);
     library::manage(app_handle);
     automation::manage(app_handle);
@@ -895,6 +897,11 @@ pub fn run(cli_args: CliArgs) {
             agent::config::agent_set_config,
             agent::tools::agent_tools,
             agent::files::agent_search_files,
+            mcp::mcp_servers,
+            mcp::mcp_add_server,
+            mcp::mcp_remove_server,
+            mcp::mcp_set_enabled,
+            mcp::mcp_server_tools,
             tts::tts_status,
             tts::tts_install,
             tts::tts_install_cancel,
