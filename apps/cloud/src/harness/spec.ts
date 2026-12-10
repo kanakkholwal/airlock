@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ModelRef, Tier } from "../contracts/model";
+import { Level, WebRules } from "./permissions";
 import { cronIssue } from "./schedule";
 
 /** Decision (architecture): an agent is data. Chat can create one, but never code. */
@@ -18,6 +19,10 @@ export const AgentSpec = z.object({
 			const issue = cron ? cronIssue(cron) : null;
 			if (issue) ctx.addIssue({ code: "custom", message: issue });
 		}),
+	/** What the agent may do without asking; see harness/permissions.ts. */
+	permission: Level.default("basic"),
+	/** Sites the agent's web tools may visit or must avoid. */
+	web: WebRules,
 	/** A catalog ref pins the model; otherwise the router picks from `tier`. */
 	model: ModelRef.optional(),
 	tier: Tier.default("smart"),

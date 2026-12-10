@@ -7,6 +7,8 @@ const browser: Plugin = (api) => {
 	api.registerTool({
 		name: "read_page",
 		capability: "browser",
+		effect: "web",
+		target: ({ url }) => ({ url }),
 		description: "Read a public web page as markdown.",
 		parameters: z.object({ url: z.url() }),
 		run: async ({ env }, { url }) => {
@@ -17,6 +19,7 @@ const browser: Plugin = (api) => {
 	api.registerTool({
 		name: "web_search",
 		capability: "browser",
+		effect: "web",
 		description: "Search the web. Returns titles, links and short snippets; use read_page for a full page.",
 		// Coerced: Workers AI models send numbers as strings ("limit": "5").
 		parameters: z.object({ query: z.string().min(1).max(400), limit: z.coerce.number().int().min(1).max(10).optional() }),
@@ -29,6 +32,8 @@ const browser: Plugin = (api) => {
 	api.registerTool({
 		name: "list_site_pages",
 		capability: "browser",
+		effect: "web",
+		target: ({ url }) => ({ url }),
 		description: "List pages on a website, newest first when the site says. Use it to find new posts before reading them.",
 		parameters: z.object({
 			url: z.url(),

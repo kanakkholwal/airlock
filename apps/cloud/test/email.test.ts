@@ -5,7 +5,7 @@ import { AgentSpec } from "../src/harness/spec";
 import email from "../src/plugins/email";
 
 const gate = createHarness([email]);
-const spec = gate.enforceApprovals(AgentSpec.parse({ name: "mailer", instructions: "x", capabilities: ["email"] }));
+const spec = AgentSpec.parse({ name: "mailer", instructions: "x", capabilities: ["email"] });
 
 function env(send: (m: unknown) => Promise<{ messageId: string }>, from = "agents@example.com") {
 	const sent: unknown[] = [];
@@ -22,9 +22,9 @@ const ctx = (e: Env, ownerId = "u1") => ({ env: e, ownerId, ask: async () => "",
 
 describe("send_email", () => {
 	it("always waits for the person's approval, and helpers can never send", () => {
-		expect(gate.decide(spec, "send_email")).toEqual({ kind: "ask" });
+		expect(gate.decide(spec, "send_email")).toMatchObject({ kind: "ask" });
 		const helper = helperSpec({ ...spec, capabilities: ["email"] }, gate, { task: "x" }, 0.01);
-		expect(gate.decide(helper, "send_email")).toEqual({ kind: "deny" });
+		expect(gate.decide(helper, "send_email")).toMatchObject({ kind: "deny" });
 	});
 	it("sends to the person when no address is given", async () => {
 		const { env: e, sent } = env(async () => ({ messageId: "m1" }));

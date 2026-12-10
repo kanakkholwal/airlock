@@ -6,6 +6,7 @@ const agents: Plugin = (api) => {
 	api.registerTool({
 		name: "delegate",
 		capability: DELEGATE_CAPABILITY,
+		effect: "spend",
 		description:
 			"Hand independent sub-tasks to helper agents that run in parallel on a cheaper model and return their results. Use when work splits cleanly; helpers cannot send anything.",
 		// Decision (product): the spec picks the helper model, not the model mid-run (live, Scout chose the weakest).

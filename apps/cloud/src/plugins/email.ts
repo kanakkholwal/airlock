@@ -2,12 +2,13 @@ import { z } from "zod";
 import { ownerAddress, sendMail } from "../adapters/email";
 import type { Plugin } from "../harness/plugin";
 
-/** Decision (product): outbound, so every send waits for the person's approval, and helpers can never send. */
+/** Decision (product): outbound, so it asks below the `full` level, and helpers can never send. */
 const email: Plugin = (api) => {
 	api.registerTool({
 		name: "send_email",
 		capability: "email",
-		outbound: true,
+		effect: "outbound",
+		target: ({ to }) => ({ recipient: to ?? "you" }),
 		description: "Email the person (leave `to` empty) or someone else. The person approves every email before it is sent.",
 		parameters: z.object({
 			to: z.email().optional().describe("Recipient. Leave it out to email the person you work for; their address is already known."),

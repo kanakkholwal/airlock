@@ -9,7 +9,7 @@ export interface ChatTurn {
 	createdAt: string;
 	runId?: string;
 	/** "schedule": the system started this run; render it as an event, not as the person speaking. */
-	origin?: "schedule";
+	origin?: "schedule" | "email";
 	approvals?: { approvalId: string; tool: string; args: unknown; state: ApprovalStatus }[];
 }
 

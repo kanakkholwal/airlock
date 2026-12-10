@@ -13,7 +13,7 @@ export interface StoredMessage {
 	model?: string;
 	usage?: Usage;
 	/** Set when the system wrote a user-role message, so the UI does not show it as the person's words. */
-	origin?: "schedule";
+	origin?: "schedule" | "email";
 	createdAt: string;
 }
 

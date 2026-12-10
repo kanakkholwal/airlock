@@ -17,6 +17,7 @@ export type RunEvent =
 	| { type: "tool.start"; runId: string; callId: string; tool: string }
 	| { type: "tool.end"; runId: string; callId: string; tool: string; ok: boolean; ms: number; bytes: number }
 	| { type: "agent.spawn"; runId: string; childRunId: string; task: string }
+	| { type: "permission.decided"; runId: string; tool: string; decision: "allow" | "ask" | "deny"; rule: string; reason: string; target?: string }
 	| { type: "approval.requested"; runId: string; approvalId: string; tool: string; args: unknown }
 	| { type: "approval.resolved"; runId: string; approvalId: string; tool: string; decision: "approved" | "rejected" | "expired" }
 	| { type: "run.end"; runId: string; status: RunStatus; usage: Usage; error?: string };

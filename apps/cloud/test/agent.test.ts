@@ -21,19 +21,19 @@ import { call, entry, failing, hub, memoryStore, mockModel, type Script, say } f
 
 const ran: string[] = [];
 const tools: Plugin = (api) => {
-	api.registerTool({ name: "lookup", capability: "ai", description: "Look up", parameters: z.object({}), run: async () => (ran.push("lookup"), "found it") });
-	api.registerTool({ name: "send", capability: "ai", description: "Send", outbound: true, parameters: z.object({}), run: async () => (ran.push("send"), "sent") });
-	api.registerTool({ name: "big", capability: "ai", description: "Big", parameters: z.object({}), run: async () => "x".repeat(20_000) });
+	api.registerTool({ name: "lookup", effect: "read", capability: "ai", description: "Look up", parameters: z.object({}), run: async () => (ran.push("lookup"), "found it") });
+	api.registerTool({ name: "send", capability: "ai", description: "Send", effect: "outbound", parameters: z.object({}), run: async () => (ran.push("send"), "sent") });
+	api.registerTool({ name: "big", effect: "read", capability: "ai", description: "Big", parameters: z.object({}), run: async () => "x".repeat(20_000) });
 	api.registerTool({
 		name: "notify",
-		capability: "ai",
+		effect: "read", capability: "ai",
 		description: "Notify",
 		parameters: z.object({ to: z.email().optional() }),
 		run: async ({ ownerId }, { to }) => (ran.push(`notify:${to ?? ownerId ?? "owner"}`), "ok"),
 	});
 };
 const gate = createHarness([tools, agents]);
-const spec = (o: Record<string, unknown> = {}) => gate.enforceApprovals(AgentSpec.parse({ name: "a", instructions: "help", capabilities: ["ai"], ...o }));
+const spec = (o: Record<string, unknown> = {}) => AgentSpec.parse({ name: "a", instructions: "help", capabilities: ["ai"], ...o });
 
 function setup(script: Script[], price = 1) {
 	ran.length = 0;
@@ -263,7 +263,7 @@ describe("runAgent", () => {
 
 describe("helpers", () => {
 	const root = (o: Record<string, unknown> = {}) =>
-		gate.enforceApprovals(AgentSpec.parse({ name: "root", instructions: "lead", capabilities: ["ai", "agents"], ...o }));
+		AgentSpec.parse({ name: "root", instructions: "lead", capabilities: ["ai", "agents"], ...o });
 
 	it("a helper never gets more than its parent, never delegates, never sends or asks", () => {
 		const child = helperSpec(root({ approval: { lookup: "ask" } }), gate, { task: "x", capabilities: ["ai", "agents", "browser"] }, 0.01);
@@ -345,7 +345,7 @@ describe("local helpers", () => {
 			now: () => "",
 		};
 		store.append({ id: "u", threadId: "t", message: { role: "user", content: "go" }, createdAt: "" });
-		const root = gate.enforceApprovals(AgentSpec.parse({ name: "root", instructions: "lead", capabilities: ["ai", "agents"] }));
+		const root = AgentSpec.parse({ name: "root", instructions: "lead", capabilities: ["ai", "agents"] });
 		const r = await runAgent(deps, root, "t", "chat");
 		expect(r.status).toBe("done");
 		expect([...store.runs.values()].filter((x) => x.parentRunId === r.runId)).toHaveLength(3);

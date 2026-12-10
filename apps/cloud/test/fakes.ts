@@ -5,7 +5,7 @@ import type { RunEvent } from "../src/contracts/events";
 import type { StoredMessage } from "../src/contracts/message";
 import type { CatalogEntry } from "../src/contracts/model";
 import type { ModelHub } from "../src/harness/router";
-import type { ApprovalRecord, RunRecord, ThreadStore } from "../src/ports";
+import type { ApprovalRecord, MemoryNote, MemoryStore, RunRecord, ThreadStore } from "../src/ports";
 
 export const entry = (ref: string, o: Partial<CatalogEntry> = {}): CatalogEntry => ({
 	ref,
@@ -89,5 +89,33 @@ export function memoryStore(): ThreadStore & { messages: StoredMessage[]; runs: 
 		saveApproval: (a) => void approvals.set(a.approvalId, { ...a }),
 		pendingApprovals: (t) => [...approvals.values()].filter((a) => a.threadId === t && a.status === "pending"),
 		approvalStates: (t) => new Map([...approvals.values()].filter((a) => a.threadId === t).map((a) => [a.approvalId, a.status])),
+	};
+}
+
+/** Notes matched by any shared word, like the FTS5 store but in memory. */
+export function memoryNotes(): MemoryStore & { notes: MemoryNote[]; summaries: Map<string, { summary: string; throughId: string }> } {
+	const notes: MemoryNote[] = [];
+	const summaries = new Map<string, { summary: string; throughId: string }>();
+	const words = (t: string) => new Set(t.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []);
+	return {
+		notes,
+		summaries,
+		remember: (text) => {
+			const id = `n${notes.length + 1}`;
+			notes.push({ id, text, createdAt: "" });
+			return id;
+		},
+		recall: (query, limit) => {
+			const q = words(query);
+			return notes.filter((n) => [...words(n.text)].some((w) => q.has(w))).slice(0, limit);
+		},
+		list: (limit) => notes.slice(-limit).reverse(),
+		forget: (id) => {
+			const i = notes.findIndex((n) => n.id === id);
+			if (i >= 0) notes.splice(i, 1);
+			return i >= 0;
+		},
+		summary: (t) => summaries.get(t) ?? null,
+		saveSummary: (t, summary, throughId) => void summaries.set(t, { summary, throughId }),
 	};
 }

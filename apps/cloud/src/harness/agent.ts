@@ -1,9 +1,9 @@
-import { type LanguageModelUsage, type ModelMessage, type StopCondition, type TextStreamPart, type ToolCallRepairFunction, type ToolSet, generateText, isStepCount, streamText, tool } from "ai";
+import { type LanguageModelUsage, type ModelMessage, type StopCondition, type TextStreamPart, type ToolApprovalStatus, type ToolCallRepairFunction, type ToolSet, generateText, isStepCount, streamText, tool } from "ai";
 import type { z } from "zod";
 import type { EventSink, RunStatus, Trigger } from "../contracts/events";
 import { type StoredMessage, textOf } from "../contracts/message";
 import { type CatalogEntry, priced, type Usage, ZERO_USAGE, addUsage } from "../contracts/model";
-import type { RunRecord, ThreadStore } from "../ports";
+import type { MemoryStore, RunRecord, ThreadStore } from "../ports";
 import { chatPrompt, closeDanglingCalls, fitHistory, wrapToolOutput } from "./context";
 import type { Harness } from "./harness";
 import { helperSpec, type SubResult, type SubTask } from "./helpers";
@@ -17,6 +17,8 @@ const MAX_TOOL_OUTPUT = 8_000;
 export interface TurnDeps {
 	/** The person the agent belongs to, for tools that act on their behalf (email them). */
 	ownerId?: string;
+	/** Notes and chat summaries; absent where nothing persists (some tests). */
+	memory?: MemoryStore;
 	models: ModelHub;
 	gate: Harness;
 	store: ThreadStore;
@@ -87,6 +89,8 @@ interface RunScope {
 	budgetLeft(): number;
 	/** Cost spent outside the agent's own steps: helpers and `ask`. */
 	addCost(u: Usage): void;
+	/** A helper: nobody can answer an approval request during this run. */
+	unattended: boolean;
 }
 
 function model(deps: TurnDeps, scope: RunScope, route: Route) {
@@ -147,6 +151,7 @@ function toolContext(deps: TurnDeps, scope: RunScope): ToolContext {
 	return {
 		env: deps.env,
 		...(deps.ownerId ? { ownerId: deps.ownerId } : {}),
+		...(deps.memory ? { memory: deps.memory } : {}),
 		async ask(system, prompt) {
 			const route = resolve(deps.models, { tier: "cheap" });
 			const started = Date.now();
@@ -211,13 +216,36 @@ function repairCall(params: ReadonlyMap<string, z.ZodType>): ToolCallRepairFunct
 	};
 }
 
-const APPROVAL = { allow: "not-applicable", ask: "user-approval", deny: "denied", missing: "denied" } as const;
+const STATUS = { allow: "approved", ask: "user-approval", deny: "denied", missing: "denied" } as const;
+
+/**
+ * Judges a call with its real arguments just before it runs, through the SDK's per-tool approval
+ * hook, and logs the verdict. Helpers have no one to ask, so their "ask" becomes "deny".
+ */
+function approvalFor(deps: TurnDeps, scope: RunScope, tool: string) {
+	return (input: unknown): ToolApprovalStatus => {
+		const verdict = deps.gate.decide(scope.spec, tool, input);
+		const unattended = scope.unattended && verdict.kind === "ask";
+		const kind = unattended ? "deny" : verdict.kind;
+		const reason = unattended ? `${verdict.reason} Helpers cannot ask, so it was not run.` : verdict.reason;
+		deps.emit({
+			type: "permission.decided",
+			runId: scope.runId,
+			tool,
+			decision: kind === "missing" ? "deny" : kind,
+			rule: verdict.rule,
+			reason,
+			...("target" in verdict && verdict.target ? { target: verdict.target } : {}),
+		});
+		return kind === "allow" ? "not-applicable" : { type: STATUS[kind], reason };
+	};
+}
 
 /** The spec's tools in AI SDK form, plus the approval policy the SDK enforces. Absent tools stay absent. */
 function toolsFor(deps: TurnDeps, scope: RunScope) {
 	const ctx = toolContext(deps, scope);
 	const tools: ToolSet = {};
-	const approval: Record<string, (typeof APPROVAL)[keyof typeof APPROVAL]> = {};
+	const approval: Record<string, ReturnType<typeof approvalFor>> = {};
 	for (const t of deps.gate.toolsFor(scope.spec)) {
 		tools[t.name] = tool({
 			description: t.description,
@@ -226,7 +254,7 @@ function toolsFor(deps: TurnDeps, scope: RunScope) {
 				guarded(deps, scope, t.name, toolCallId, () => deps.gate.execute(scope.spec, ctx, t.name, input)),
 			toModelOutput: ({ output }: { output: unknown }) => ({ type: "text" as const, value: wrapToolOutput(t.name, String(output)) }),
 		});
-		approval[t.name] = APPROVAL[deps.gate.decide(scope.spec, t.name).kind];
+		approval[t.name] = approvalFor(deps, scope, t.name);
 	}
 	return { tools, approval };
 }
@@ -306,6 +334,63 @@ async function followStream(
 	return out;
 }
 
+/** Notes recalled per run; a few, so they inform without crowding the window. */
+const RECALLED = 3;
+/** Older chat kept in a summary, cut so one summary call stays cheap. */
+const SUMMARY_SOURCE_CHARS = 12_000;
+
+/**
+ * Decision (architecture): chat that no longer fits is summarised once by the cheap tier and the
+ * summary rides in the system prompt, instead of old turns silently vanishing. Saved notes matching
+ * the latest message are recalled the same way, for agents with the memory capability.
+ */
+async function prepareContext(deps: TurnDeps, scope: RunScope, route: Route, toolsSize: number) {
+	const { spec, threadId } = scope;
+	let stored = deps.store.history(threadId, 100);
+	const saved = deps.memory?.summary(threadId);
+	const after = saved ? stored.findIndex((m) => m.id === saved.throughId) : -1;
+	if (after >= 0) stored = stored.slice(after + 1);
+	let summary = saved?.summary;
+
+	const base = chatPrompt(spec, deps.gate);
+	const fitted = fitHistory(base, toolsSize, stored.map((m) => m.message), route.primary);
+	const dropped = stored.slice(0, fitted.keptFrom);
+	const lastDropped = dropped.at(-1);
+	if (deps.memory && lastDropped) {
+		const text = dropped
+			.map((m) => `${m.message.role}: ${textOf(m.message)}`)
+			.filter((line) => !line.endsWith(": "))
+			.join("\n")
+			.slice(-SUMMARY_SOURCE_CHARS);
+		try {
+			const out = await generateText({
+				model: model(deps, scope, resolve(deps.models, { tier: "cheap" })),
+				system: "Summarise this earlier part of a chat in at most 8 short bullets: facts, decisions, open questions. No preamble.",
+				prompt: [summary ? `Summary so far:\n${summary}` : "", `More of the chat:\n${text}`].filter(Boolean).join("\n\n"),
+				maxRetries: 1,
+				abortSignal: scope.signal,
+			});
+			summary = out.text.trim();
+			scope.addCost(toUsage(entryFor(deps.models, out.response.modelId), out.usage));
+			deps.memory.saveSummary(threadId, summary, lastDropped.id);
+			stored = stored.slice(fitted.keptFrom);
+		} catch {
+			// Keep going without a new summary; fitHistory still trims to fit.
+		}
+	}
+
+	const lastUser = [...stored].reverse().find((m) => m.message.role === "user");
+	const notes = deps.memory && spec.capabilities.includes("memory") && lastUser ? deps.memory.recall(textOf(lastUser.message), RECALLED) : [];
+	const system = [
+		base,
+		summary ? `Summary of the earlier conversation:\n${summary}` : "",
+		notes.length ? `Notes you saved earlier (they may be out of date):\n${notes.map((n) => `- ${n.text}`).join("\n")}` : "",
+	]
+		.filter(Boolean)
+		.join("\n\n");
+	return { system, history: stored.map((m) => m.message) };
+}
+
 /** The AI SDK runs the loop; we give it tools, policy and stop rules, and turn its stream into our events. */
 export async function runAgent(deps: TurnDeps, spec: AgentSpec, threadId: string, trigger: Trigger, opts: RunOptions = {}): Promise<TurnResult> {
 	const runId = opts.runId ?? deps.newId();
@@ -327,6 +412,7 @@ export async function runAgent(deps: TurnDeps, spec: AgentSpec, threadId: string
 		spec,
 		runId,
 		threadId,
+		unattended: Boolean(opts.parentRunId),
 		signal: opts.signal,
 		budgetLeft: () => Math.max(spec.budgetUsd - total().costUsd, 0),
 		addCost: (u) => {
@@ -354,14 +440,14 @@ export async function runAgent(deps: TurnDeps, spec: AgentSpec, threadId: string
 	deps.store.saveRun(run);
 	deps.emit({ type: "run.start", runId, threadId, agent: spec.name, trigger, model: run.model, ...(opts.parentRunId ? { parentRunId: opts.parentRunId } : {}) });
 
-	const system = chatPrompt(spec, deps.gate);
 	const toolsSize = JSON.stringify(deps.gate.toolDefs(spec)).length;
+	const { system, history } = await prepareContext(deps, scope, route, toolsSize);
 	const overBudget: StopCondition<ToolSet> = ({ steps }) => stepsCost(deps.models, steps) + extra.costUsd >= spec.budgetUsd;
 
 	const result = streamText({
 		model: model(deps, scope, route),
 		system,
-		messages: closeDanglingCalls(deps.store.history(threadId, 100).map((m) => m.message)),
+		messages: closeDanglingCalls(history),
 		tools,
 		toolApproval: approval,
 		repairToolCall: repairCall(params),

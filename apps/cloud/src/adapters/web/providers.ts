@@ -185,6 +185,10 @@ function oneLanguage(pages: SitePage[]): SitePage[] {
 	return [...byKey.values()];
 }
 
+/** A paid map API's pages, trimmed to `limit` with empty fields left out. */
+const sitePages = (pages: SitePage[] | undefined, limit: number): SitePage[] =>
+	(pages ?? []).slice(0, limit).map(({ url, title, description }) => ({ url, ...(title ? { title } : {}), ...(description ? { description } : {}) }));
+
 const about = (text: string, search?: string) => !search || search.toLowerCase().split(/\s+/).some((w) => w && text.toLowerCase().includes(w));
 
 /** Sitemaps fetched at most, so a site with hundreds of sitemap files cannot stall a run. */
@@ -281,7 +285,7 @@ const contextDev: WebProvider = {
 		const q = new URLSearchParams({ domain: new URL(url).hostname, maxLinks: String(limit), ...(search ? { search } : {}) });
 		type R = { urls?: SitePage[] };
 		const body = await call<R>(ctx, "context-dev", `https://api.context.dev/v1/web/urls?${q}`, { headers: bearer(ctx.env.CONTEXT_DEV_API_KEY) });
-		return (body.urls ?? []).slice(0, limit).map(({ url: u, title, description }) => ({ url: u, ...(title ? { title } : {}), ...(description ? { description } : {}) }));
+		return sitePages(body.urls, limit);
 	},
 };
 
@@ -354,7 +358,7 @@ const firecrawl: WebProvider = {
 	async map(ctx, url, { limit, search }) {
 		type R = { links?: SitePage[] };
 		const body = await call<R>(ctx, "firecrawl", "https://api.firecrawl.dev/v2/map", post({ url, limit, ...(search ? { search } : {}) }, bearer(ctx.env.FIRECRAWL_API_KEY)));
-		return (body.links ?? []).slice(0, limit).map(({ url: u, title, description }) => ({ url: u, ...(title ? { title } : {}), ...(description ? { description } : {}) }));
+		return sitePages(body.links, limit);
 	},
 };
 

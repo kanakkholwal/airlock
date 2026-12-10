@@ -88,6 +88,8 @@ export interface FittedHistory {
 	messages: ModelMessage[];
 	tokens: number;
 	trimmed: number;
+	/** Index in the input where the kept messages start; everything before it was trimmed. */
+	keptFrom: number;
 }
 
 /** Newest history that fits the model's window, whole blocks only. The newest block is always kept. */
@@ -104,5 +106,6 @@ export function fitHistory(system: string, toolsSize: number, history: readonly 
 		kept.unshift(block);
 		used += size;
 	}
-	return { messages: kept.flat(), tokens: fixed + used, trimmed: all.length - kept.length };
+	const keptCount = kept.reduce((n, b) => n + b.length, 0);
+	return { messages: kept.flat(), tokens: fixed + used, trimmed: all.length - kept.length, keptFrom: history.length - keptCount };
 }

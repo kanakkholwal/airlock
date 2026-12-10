@@ -1,4 +1,4 @@
-import { getAgentByName } from "agents";
+import { getAgentByName, routeAgentEmail } from "agents";
 import { Hono } from "hono";
 import { z } from "zod";
 import { createAuth } from "./auth";
@@ -8,6 +8,7 @@ import { agentIndex, agentKey } from "./adapters/store/agent-index";
 import { webFor } from "./adapters/web";
 import { AgentSpec } from "./harness/spec";
 import { harness } from "./plugins";
+import { routeInbound } from "./inbound-email";
 import { TEMPLATES } from "./templates";
 
 export { AgentRuntime } from "./runtime";
@@ -65,6 +66,11 @@ app.post("/api/agents", async (c) => {
 	return c.json(parsed.data, 201);
 });
 
+app.get("/api/agents/:name", (c) => forward(c, c.req.param("name"), "/"));
+
+/** Change an agent's permission level, site rules, tool settings, schedule or limits. */
+app.patch("/api/agents/:name", (c) => forward(c, c.req.param("name"), "/"));
+
 app.delete("/api/agents/:name", async (c) => {
 	const name = c.req.param("name");
 	await agentIndex(c.env.DB).remove(c.get("userId"), name);
@@ -76,12 +82,18 @@ app.delete("/api/agents/:name", async (c) => {
 /** The agent's DO owns its thread and runs; these routes check ownership and forward. */
 async function forward(c: Ctx & { req: { text(): Promise<string>; method: string } }, name: string, path: string): Promise<Response> {
 	if (!(await agentIndex(c.env.DB).owns(c.get("userId"), name))) return Response.json({ error: "No such agent." }, { status: 404 });
-	const body = c.req.method === "POST" ? await c.req.text() : undefined;
+	const body = c.req.method === "GET" || c.req.method === "HEAD" ? undefined : await c.req.text();
 	return (await agentStub(c, name)).fetch(`https://agent${path}`, { method: c.req.method, body });
 }
 
 app.get("/api/agents/:name/messages", (c) => forward(c, c.req.param("name"), "/messages"));
 app.get("/api/agents/:name/runs", (c) => forward(c, c.req.param("name"), "/runs"));
+app.get("/api/agents/:name/memory", (c) => forward(c, c.req.param("name"), "/memory"));
+app.delete("/api/agents/:name/memory/:id", (c) => forward(c, c.req.param("name"), `/memory/${encodeURIComponent(c.req.param("id"))}`));
+app.get("/api/agents/:name/audit", (c) => forward(c, c.req.param("name"), `/audit?limit=${Number(c.req.query("limit") ?? 200) || 200}`));
+app.get("/api/agents/:name/runs/:runId/transcript", (c) =>
+	forward(c, c.req.param("name"), `/runs/${encodeURIComponent(c.req.param("runId"))}/transcript`),
+);
 app.get("/api/agents/:name/runs/:runId", (c) => forward(c, c.req.param("name"), `/runs/${encodeURIComponent(c.req.param("runId"))}`));
 app.get("/api/agents/:name/events", (c) => forward(c, c.req.param("name"), `/events?after=${Number(c.req.query("after") ?? 0) || 0}`));
 app.post("/api/agents/:name/chat", (c) => forward(c, c.req.param("name"), "/chat"));
@@ -97,4 +109,12 @@ app.post("/api/agents/:name/approvals/:approvalId", (c) =>
 	forward(c, c.req.param("name"), `/approvals/${encodeURIComponent(c.req.param("approvalId"))}`),
 );
 
-export default app;
+export default {
+	fetch: app.fetch,
+	/** Mail to agents+<agent-name>@your-domain, routed here by Email Routing. Strangers are refused at the edge. */
+	async email(message, env) {
+		const route = await routeInbound(env, message.from, message.to);
+		if (!route.ok) return message.setReject(route.reason);
+		await routeAgentEmail(message, env, { resolver: async () => ({ agentName: "AgentRuntime", agentId: route.agentId }) });
+	},
+} satisfies ExportedHandler<Env>;

@@ -49,7 +49,7 @@ const toMessage = (r: MessageRow): StoredMessage => ({
 	...(r.model ? { model: r.model } : {}),
 	...(r.usage ? { usage: JSON.parse(r.usage) } : {}),
 	...(r.runId ? { runId: r.runId } : {}),
-	...(r.origin === "schedule" ? { origin: "schedule" as const } : {}),
+	...(r.origin === "schedule" || r.origin === "email" ? { origin: r.origin } : {}),
 	createdAt: r.createdAt,
 });
 
@@ -190,6 +190,17 @@ export function sqlRunLog(sql: Sql) {
 		timeline(runId: string): StoredEvent[] {
 			return sql<EventRow>`SELECT seq, runId, type, data, at FROM run_events
 				WHERE runId = ${runId} OR runId IN (SELECT id FROM runs WHERE parentRunId = ${runId}) ORDER BY seq`.map(toEvent);
+		},
+		/** The raw messages a run added (tool calls and results included), for evals and debugging. */
+		transcript(runId: string): StoredMessage[] {
+			return sql<MessageRow>`SELECT id, threadId, body, model, usage, runId, origin, createdAt FROM messages
+				WHERE runId = ${runId} ORDER BY rowid`.map(toMessage);
+		},
+		/** Decisions and what they let happen, newest first: verdicts, approvals, and tool outcomes. */
+		audit(limit = 200): StoredEvent[] {
+			return sql<EventRow>`SELECT seq, runId, type, data, at FROM run_events
+				WHERE type IN ('permission.decided', 'approval.requested', 'approval.resolved', 'tool.end')
+				ORDER BY seq DESC LIMIT ${limit}`.map(toEvent);
 		},
 		/** After a restart nothing is running; say so instead of showing a run that never ends. */
 		failInterrupted(at: string): void {

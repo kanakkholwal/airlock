@@ -7,8 +7,9 @@
     "dev": "pnpm db:migrate && wrangler dev",
     "deploy": "wrangler deploy",
     "catalog:sync": "node scripts/sync-catalog.mjs",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p evals",
     "test": "vitest run",
+    "eval": "node evals/run.ts",
     "types": "wrangler types",
     "db:migrate": "wrangler d1 migrations apply airlock-cloud --local"
   },
@@ -21,10 +22,12 @@
     "hono": "^4.13.23",
     "kysely": "^0.29.9",
     "kysely-d1": "^0.4.0",
+    "postal-mime": "^4.2.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/node": "^22.20.7",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1",
     "wrangler": "^4.171.0"

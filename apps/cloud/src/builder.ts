@@ -115,7 +115,7 @@ export function parseProposal(raw: string, harness: Harness): BuilderResult {
 		return { reply: `${reply} It asked for something I cannot give an agent yet (${unknown.join(", ")}).`.trim() };
 	}
 	const said = [reply || "Here is the agent.", cleaned.note].filter(Boolean).join(" ");
-	return { reply: said, spec: harness.enforceApprovals(parsed.data) };
+	return { reply: said, spec: parsed.data };
 }
 
 /** Ample for a spec; a model stuck repeating itself (seen: Scout on cron strings) stops cheaply. */

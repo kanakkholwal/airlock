@@ -28,6 +28,9 @@ export function agentIndex(db: D1Database) {
 				.bind(crypto.randomUUID(), userId, spec.name, JSON.stringify(spec), new Date().toISOString())
 				.run();
 		},
+		async update(userId: string, spec: AgentSpec): Promise<void> {
+			await db.prepare("UPDATE agents SET spec = ? WHERE userId = ? AND name = ?").bind(JSON.stringify(spec), userId, spec.name).run();
+		},
 		async remove(userId: string, name: string): Promise<void> {
 			await db.prepare("DELETE FROM agents WHERE userId = ? AND name = ?").bind(userId, name).run();
 		},

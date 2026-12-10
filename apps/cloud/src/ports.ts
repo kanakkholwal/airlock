@@ -30,6 +30,22 @@ export interface RunRecord {
 	error?: string;
 }
 
+export interface MemoryNote {
+	id: string;
+	text: string;
+	createdAt: string;
+}
+
+/** The agent's own notes and the running summary of chat that no longer fits the model. */
+export interface MemoryStore {
+	remember(text: string, source?: string): string;
+	recall(query: string, limit: number): MemoryNote[];
+	list(limit: number): MemoryNote[];
+	forget(id: string): boolean;
+	summary(threadId: string): { summary: string; throughId: string } | null;
+	saveSummary(threadId: string, summary: string, throughId: string): void;
+}
+
 /** Thread state for one agent. Synchronous because the DO's SQLite is. */
 export interface ThreadStore {
 	append(message: StoredMessage): void;

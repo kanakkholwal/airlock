@@ -23,8 +23,8 @@ export const DELEGATE_CAPABILITY = "agents";
 
 /**
  * Decision (architecture): a helper gets at most its parent's capabilities, never `agents`, and
- * every tool that leaves the system or needs a person is denied. Helpers run unattended in
- * parallel, so only the parent may ask for approval.
+ * never more than `auto`. Anything the parent would have to ask about is denied: helpers run
+ * unattended in parallel, so only the parent may ask for approval.
  */
 export function helperSpec(parent: AgentSpec, gate: Harness, task: SubTask, budgetUsd: number): AgentSpec {
 	// Models pass tool names here ("web_search"); map them, and inherit the parent's rights if nothing valid is left.
@@ -34,8 +34,7 @@ export function helperSpec(parent: AgentSpec, gate: Harness, task: SubTask, budg
 	const draft = { ...parent, capabilities };
 	const approval: Record<string, "allow" | "ask" | "deny"> = {};
 	for (const tool of gate.toolsFor(draft)) {
-		const own = parent.approval[tool.name] ?? "allow";
-		approval[tool.name] = tool.outbound || own !== "allow" ? "deny" : "allow";
+		approval[tool.name] = tool.effect === "outbound" || gate.decide(parent, tool.name).kind !== "allow" ? "deny" : "allow";
 	}
 	return AgentSpec.parse({
 		name: `${parent.name.slice(0, 52)}.helper`,
@@ -45,6 +44,8 @@ export function helperSpec(parent: AgentSpec, gate: Harness, task: SubTask, budg
 		].join("\n"),
 		capabilities,
 		approval,
+		permission: parent.permission === "read-only" ? "read-only" : "auto",
+		web: parent.web,
 		model: parent.helpers.model,
 		tier: task.tier ?? parent.helpers.tier,
 		maxTurns: 4,

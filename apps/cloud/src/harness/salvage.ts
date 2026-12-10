@@ -139,6 +139,9 @@ function callStart(text: string, tools: ReadonlySet<string>): number {
 	return text.search(start);
 }
 
+/** For checks outside the stream (evals): does this finished text still hold a printed call? */
+export const containsPrintedCall = (text: string, tools: ReadonlySet<string>) => callStart(text, tools) >= 0;
+
 /** Prose before the first printed call, and the calls, when the rest of the text is only calls. */
 function splitTextCalls(text: string, tools: ReadonlySet<string>): { prose: string; calls: TextCall[] } | null {
 	const at = callStart(text, tools);
