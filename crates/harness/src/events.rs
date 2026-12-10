@@ -39,6 +39,46 @@ pub enum FinishAction {
     Email,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Found {
+    pub title: String,
+    pub url: String,
+}
+
+/// A tool result in a shape the inspector can draw (`cards` in events.json). The model sees only text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
+pub enum Card {
+    Search {
+        query: String,
+        results: Vec<Found>,
+    },
+    Page {
+        url: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        title: Option<String>,
+        chars: u64,
+    },
+    Pages {
+        site: String,
+        urls: Vec<String>,
+    },
+    Message {
+        to: String,
+        subject: String,
+    },
+    Note {
+        text: String,
+    },
+    /// Unified diff with 3 lines of context, kept so history shows the exact edit.
+    Diff {
+        path: String,
+        patch: String,
+        added: u64,
+        removed: u64,
+    },
+}
+
 /// One stream feeds the live UI, the stored timeline, the audit trail and the inspector.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all_fields = "camelCase", deny_unknown_fields)]
@@ -65,6 +105,8 @@ pub enum RunEvent {
         run_id: String,
         model: String,
         attempt: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        step: Option<u32>,
     },
     #[serde(rename = "model.delta")]
     ModelDelta {
@@ -79,6 +121,10 @@ pub enum RunEvent {
         usage: Usage,
         ms: u64,
         finish: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        step: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ttft_ms: Option<u64>,
     },
     #[serde(rename = "model.fallback")]
     ModelFallback {
@@ -97,6 +143,8 @@ pub enum RunEvent {
         target: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         args: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        step: Option<u32>,
     },
     #[serde(rename = "tool.end")]
     ToolEnd {
@@ -108,6 +156,8 @@ pub enum RunEvent {
         bytes: u64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         preview: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        card: Option<Card>,
     },
     #[serde(rename = "agent.spawn")]
     AgentSpawn {
@@ -140,6 +190,7 @@ pub enum RunEvent {
     ApprovalRequested {
         run_id: String,
         approval_id: String,
+        call_id: String,
         tool: String,
         args: Value,
     },
@@ -147,6 +198,7 @@ pub enum RunEvent {
     ApprovalResolved {
         run_id: String,
         approval_id: String,
+        call_id: String,
         tool: String,
         decision: Resolution,
     },
@@ -245,6 +297,22 @@ mod tests {
             let back = serde_json::to_value(&event).unwrap();
             assert_eq!(back["type"], name.as_str());
             assert_eq!(back, info["example"], "{name} round-trips unchanged");
+        }
+    }
+
+    #[test]
+    fn every_shared_card_example_is_a_known_card() {
+        let file: Value = serde_json::from_str(SHARED).unwrap();
+        let kinds = file["cards"]["kinds"].as_object().unwrap();
+        assert_eq!(kinds.len(), 6, "events.json and Card list the same kinds");
+        for (name, info) in kinds {
+            let card: Card = serde_json::from_value(info["example"].clone())
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert_eq!(
+                serde_json::to_value(&card).unwrap(),
+                info["example"],
+                "{name}"
+            );
         }
     }
 

@@ -30,7 +30,7 @@ describe("send_email", () => {
 	it("sends to the person when no address is given", async () => {
 		const { env: e, sent } = env(async () => ({ messageId: "m1" }));
 		const out = await gate.execute(spec, ctx(e), "send_email", { subject: "Briefing", text: "Hello" });
-		expect(out).toBe("Sent to you (message m1).");
+		expect(out).toMatchObject({ text: "Sent to you (message m1).", card: { kind: "message", to: "you" } });
 		expect(sent[0]).toEqual({ from: "agents@example.com", to: "me@example.com", subject: "Briefing", text: "Hello" });
 	});
 	it("explains the paid-plan rule when another recipient is refused", async () => {

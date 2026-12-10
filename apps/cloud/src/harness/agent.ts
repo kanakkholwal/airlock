@@ -10,7 +10,7 @@ import { chatPrompt, closeDanglingCalls, fitHistory, wrapToolOutput } from "./co
 import type { Decision, Harness } from "./harness";
 import { helperSpec, type SubResult, type SubTask } from "./helpers";
 import { type Effect, effectFromHints, judge, type Target } from "./permissions";
-import type { Tool, ToolContext } from "./plugin";
+import { Carded, type Tool, type ToolContext } from "./plugin";
 import { entryFor, type ModelHub, resolve, type Route, routeModel } from "./router";
 import type { AgentSpec } from "./spec";
 
@@ -99,12 +99,14 @@ interface RunScope {
 	addCost(u: Usage): void;
 	/** A helper: nobody can answer an approval request during this run. */
 	unattended: boolean;
+	/** The model call in progress: its number from 0, when it began, when its first token came. */
+	step: { n?: number; startedAt: number; firstToken?: number };
 }
 
 function model(deps: TurnDeps, scope: RunScope, route: Route) {
 	const { runId } = scope;
 	return routeModel(deps.models, route, { metadata: { runId, agent: scope.spec.name }, affinity: `${scope.spec.name}:${scope.threadId}` }, {
-		onAttempt: (ref, attempt) => deps.emit({ type: "model.start", runId, model: ref, attempt }),
+		onAttempt: (ref, attempt) => deps.emit({ type: "model.start", runId, model: ref, attempt, ...(scope.step.n === undefined ? {} : { step: scope.step.n }) }),
 		onFallback: (from, to, reason) => deps.emit({ type: "model.fallback", runId, from, to, reason }),
 	});
 }
@@ -193,12 +195,16 @@ async function guarded(deps: TurnDeps, scope: RunScope, call: Call, toolCallId: 
 	if (approval?.status === "done") return approval.output ?? "";
 	if (approval) deps.store.saveApproval({ ...approval, status: "running" });
 	const args = call.args === undefined ? undefined : clipText(JSON.stringify(call.args), 500);
-	deps.emit({ type: "tool.start", runId: scope.runId, callId: toolCallId, tool, effect: call.effect, ...(call.target ? { target: call.target } : {}), ...(args ? { args } : {}) });
+	const step = scope.step.n === undefined ? {} : { step: scope.step.n };
+	deps.emit({ type: "tool.start", runId: scope.runId, callId: toolCallId, tool, effect: call.effect, ...(call.target ? { target: call.target } : {}), ...(args ? { args } : {}), ...step });
 	const started = Date.now();
 	try {
-		const text = clip(await run());
+		const raw = await run();
+		const card = raw instanceof Carded ? raw.card : undefined;
+		const text = clip(raw instanceof Carded ? raw.text : raw);
 		if (approval) deps.store.saveApproval({ ...approval, status: "done", output: text });
-		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: true, ms: Date.now() - started, bytes: text.length, preview: clipText(text) });
+		const ms = Date.now() - started;
+		deps.emit({ type: "tool.end", runId: scope.runId, callId: toolCallId, tool, ok: true, ms, bytes: text.length, preview: clipText(text), ...(card ? { card } : {}) });
 		return text;
 	} catch (e) {
 		const message = (e as Error).message;
@@ -344,22 +350,22 @@ function statusOf(outcome: StreamOutcome, overBudget: boolean): RunStatus {
 /** Turns the SDK's stream into our events and approval records; the run's bookkeeping stays in `runAgent`. */
 async function followStream(
 	deps: TurnDeps,
-	runId: string,
-	threadId: string,
+	scope: RunScope,
 	firstModel: string,
 	parts: AsyncIterable<TextStreamPart<ToolSet>>,
 	onStepUsage: (usage: Usage) => void,
 ): Promise<StreamOutcome> {
+	const { runId, threadId } = scope;
 	const out: StreamOutcome = { aborted: false, lastModel: firstModel };
-	let stepStarted = Date.now();
 	for await (const part of parts) {
 		switch (part.type) {
-			case "start-step":
-				stepStarted = Date.now();
-				break;
 			case "text-delta":
 			case "reasoning-delta":
+				scope.step.firstToken ??= Date.now();
 				deps.emit({ type: "model.delta", runId, kind: part.type === "text-delta" ? "text" : "reasoning", text: part.text });
+				break;
+			case "tool-input-start":
+				scope.step.firstToken ??= Date.now();
 				break;
 			case "tool-approval-request":
 				if (part.isAutomatic) break;
@@ -372,7 +378,14 @@ async function followStream(
 					args: part.toolCall.input,
 					status: "pending",
 				});
-				deps.emit({ type: "approval.requested", runId, approvalId: part.approvalId, tool: part.toolCall.toolName, args: part.toolCall.input });
+				deps.emit({
+					type: "approval.requested",
+					runId,
+					approvalId: part.approvalId,
+					callId: part.toolCall.toolCallId,
+					tool: part.toolCall.toolName,
+					args: part.toolCall.input,
+				});
 				break;
 			case "tool-output-denied":
 				deps.emit({ type: "tool.end", runId, callId: part.toolCallId, tool: part.toolName, ok: false, ms: 0, bytes: 0 });
@@ -381,7 +394,17 @@ async function followStream(
 				out.lastModel = part.response.modelId || out.lastModel;
 				const usage = toUsage(entryFor(deps.models, out.lastModel), part.usage);
 				onStepUsage(usage);
-				deps.emit({ type: "model.end", runId, model: out.lastModel, usage, ms: Date.now() - stepStarted, finish: part.finishReason });
+				const { n, startedAt, firstToken } = scope.step;
+				deps.emit({
+					type: "model.end",
+					runId,
+					model: out.lastModel,
+					usage,
+					ms: Date.now() - startedAt,
+					finish: part.finishReason,
+					...(n === undefined ? {} : { step: n }),
+					...(firstToken ? { ttftMs: firstToken - startedAt } : {}),
+				});
 				break;
 			}
 			case "finish":
@@ -483,6 +506,7 @@ export async function runAgent(deps: TurnDeps, spec: AgentSpec, threadId: string
 		addCost: (u) => {
 			extra = addUsage(extra, u);
 		},
+		step: { startedAt: Date.now() },
 	};
 	const finish = (status: RunStatus, error?: string): TurnResult => {
 		const note = STOP_NOTES[status];
@@ -520,14 +544,15 @@ export async function runAgent(deps: TurnDeps, spec: AgentSpec, threadId: string
 		stopWhen: [isStepCount(spec.maxTurns), overBudget],
 		abortSignal: opts.signal,
 		maxRetries: 1,
-		prepareStep: ({ messages }) => {
+		prepareStep: ({ messages, stepNumber }) => {
+			scope.step = { n: stepNumber, startedAt: Date.now() };
 			const fitted = fitHistory(system, toolsSize, messages, route.primary);
 			deps.emit({ type: "context.built", runId, tokens: fitted.tokens, messages: fitted.messages.length, trimmed: fitted.trimmed });
 			return { messages: fitted.messages };
 		},
 	});
 
-	const outcome = await followStream(deps, runId, threadId, run.model, result.fullStream, (usage) => {
+	const outcome = await followStream(deps, scope, run.model, result.fullStream, (usage) => {
 		stepsUsage = addUsage(stepsUsage, usage);
 	});
 	const status = statusOf(outcome, total().costUsd >= spec.budgetUsd);
@@ -560,7 +585,7 @@ export async function resolveApproval(
 	}
 	const decision = approve ? "approved" : "rejected";
 	deps.store.saveApproval({ ...record, status: decision });
-	deps.emit({ type: "approval.resolved", runId: record.runId, approvalId, tool: record.tool, decision });
+	deps.emit({ type: "approval.resolved", runId: record.runId, approvalId, callId: record.toolCallId, tool: record.tool, decision });
 	append(
 		deps,
 		threadId,
@@ -577,7 +602,7 @@ export function expirePending(deps: TurnDeps, threadId: string): void {
 	if (!pending.length) return;
 	for (const p of pending) {
 		deps.store.saveApproval({ ...p, status: "expired" });
-		deps.emit({ type: "approval.resolved", runId: p.runId, approvalId: p.approvalId, tool: p.tool, decision: "expired" });
+		deps.emit({ type: "approval.resolved", runId: p.runId, approvalId: p.approvalId, callId: p.toolCallId, tool: p.tool, decision: "expired" });
 	}
 	// The SDK reads approval responses only when they end the history, so the denial is written out too.
 	const reason = "The person moved on without approving.";

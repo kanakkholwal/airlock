@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Plugin } from "../harness/plugin";
+import { carded, type Plugin } from "../harness/plugin";
 
 /**
  * Decision (product): notes are the agent's own, so saving one is a `read`-level effect: nothing
@@ -15,7 +15,7 @@ const memory: Plugin = (api) => {
 		run: async ({ memory: notes }, { note }) => {
 			if (!notes) throw new Error("Memory is not available in this run.");
 			notes.remember(note, "agent");
-			return "Saved.";
+			return carded("Saved.", { kind: "note", text: note });
 		},
 	});
 	api.registerTool({

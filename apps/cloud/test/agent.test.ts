@@ -395,6 +395,8 @@ describe("run inspection", () => {
 		const end = store.events.find((e) => e.type === "tool.end");
 		expect(start).toMatchObject({ tool: "notify", effect: "read", target: "a@b.co", args: '{"to":"a@b.co"}' });
 		expect(end).toMatchObject({ ok: true, preview: "ok" });
+		expect(start).toMatchObject({ step: 0 });
+		expect(store.events.find((e) => e.type === "model.end")).toMatchObject({ step: 0 });
 	});
 
 	it("shows a run as a tree of agents with their tasks and steps", async () => {
@@ -416,11 +418,17 @@ describe("run inspection", () => {
 		expect(stepKind("write", undefined)).toBe("changed");
 		expect(stepKind("outbound", "you")).toBe("sent");
 		expect(stepKind("read", undefined)).toBe("used");
+		const usage = { input: 100, output: 20, cachedInput: 0, reasoning: 0, costUsd: 0 };
 		const tree = buildActivity("r1", [
 			{ seq: 1, at: "a", event: { type: "run.start", runId: "r1", threadId: "t", agent: "a", trigger: "chat", model: "m" } },
-			{ seq: 2, at: "b", event: { type: "permission.decided", runId: "r1", tool: "send_email", decision: "ask", rule: "level:basic", reason: "needs approval", target: "you" } },
+			{ seq: 2, at: "b", event: { type: "model.end", runId: "r1", model: "m", usage, ms: 900, finish: "tool-calls", step: 0, ttftMs: 250 } },
+			{ seq: 3, at: "c", event: { type: "permission.decided", runId: "r1", tool: "send_email", decision: "ask", rule: "level:basic", reason: "needs approval" } },
+			{ seq: 4, at: "d", event: { type: "approval.requested", runId: "r1", approvalId: "a1", callId: "c1", tool: "send_email", args: { to: "you" } } },
+			{ seq: 5, at: "e", event: { type: "run.end", runId: "r1", status: "waiting", usage } },
+			{ seq: 6, at: "f", event: { type: "approval.resolved", runId: "r1", approvalId: "a1", callId: "c1", tool: "send_email", decision: "approved" } },
 		]);
-		expect(tree?.steps).toEqual([{ seq: 2, at: "b", kind: "asked", tool: "send_email", preview: "needs approval", target: "you" }]);
+		expect(tree?.steps).toEqual([{ seq: 4, at: "d", kind: "asked", callId: "c1", tool: "send_email", args: '{"to":"you"}', resolution: "approved" }]);
+		expect(tree?.stats).toEqual({ modelCalls: 1, modelMs: 900, toolMs: 0, firstTokenMs: 250, tokens: 120 });
 	});
 
 	it("the shared event list matches the code: examples, live and audit flags", () => {

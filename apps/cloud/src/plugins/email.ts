@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ownerAddress, sendMail } from "../adapters/email";
-import type { Plugin } from "../harness/plugin";
+import { carded, type Plugin } from "../harness/plugin";
 
 /** Decision (product): outbound, so it asks below the `full` level, and helpers can never send. */
 const email: Plugin = (api) => {
@@ -20,7 +20,8 @@ const email: Plugin = (api) => {
 			const recipient = to ?? owner?.email;
 			if (!recipient) throw new Error("No recipient: give an address, or sign in so I know yours.");
 			const id = await sendMail(env, { to: recipient, subject, text });
-			return `Sent to ${recipient === owner?.email ? "you" : recipient} (message ${id}).`;
+			const shown = recipient === owner?.email ? "you" : recipient;
+			return carded(`Sent to ${shown} (message ${id}).`, { kind: "message", to: shown, subject });
 		},
 	});
 };

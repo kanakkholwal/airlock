@@ -1,4 +1,4 @@
-import type { RunEvent, RunStatus, Trigger } from "../contracts/events";
+import type { Card, RunEvent, RunStatus, Trigger } from "../contracts/events";
 import type { Usage } from "../contracts/model";
 import shared from "../generated/events.json";
 import type { Effect, Target } from "./permissions";
@@ -43,6 +43,9 @@ export interface Step {
 	seq: number;
 	at: string;
 	kind: StepKind;
+	/** The model call that made it, from 0. */
+	step?: number;
+	callId?: string;
 	tool: string;
 	/** Absent on `asked` and `blocked` steps, which never started. */
 	effect?: Effect;
@@ -52,6 +55,19 @@ export interface Step {
 	ok?: boolean;
 	ms?: number;
 	preview?: string;
+	card?: Card;
+	/** For `asked` steps, once the person decided. */
+	resolution?: "approved" | "rejected" | "expired";
+}
+
+/** Where an agent's time and tokens went, for the inspector and usage views. */
+export interface AgentStats {
+	modelCalls: number;
+	modelMs: number;
+	toolMs: number;
+	/** Wait for the first token of the agent's first model call. */
+	firstTokenMs?: number;
+	tokens: number;
 }
 
 export interface AgentActivity {
@@ -66,6 +82,7 @@ export interface AgentActivity {
 	usage?: Usage;
 	startedAt?: string;
 	endedAt?: string;
+	stats: AgentStats;
 	steps: Step[];
 	helpers: AgentActivity[];
 }
@@ -80,6 +97,7 @@ export function buildActivity(rootRunId: string, events: readonly Stored[]): Age
 	const agents = new Map<string, AgentActivity>();
 	const tasks = new Map<string, string>();
 	const steps = new Map<string, Step>();
+	const asked = new Map<string, Step>();
 	for (const { seq, at, event: e } of events) {
 		if (e.type === "agent.spawn") tasks.set(e.childRunId, e.task);
 		if (e.type === "run.start") {
@@ -90,6 +108,7 @@ export function buildActivity(rootRunId: string, events: readonly Stored[]): Age
 				model: e.model,
 				status: "running",
 				startedAt: at,
+				stats: { modelCalls: 0, modelMs: 0, toolMs: 0, tokens: 0 },
 				steps: [],
 				helpers: [],
 				...(e.parentRunId ? { parentRunId: e.parentRunId } : {}),
@@ -98,15 +117,46 @@ export function buildActivity(rootRunId: string, events: readonly Stored[]): Age
 		}
 		const agent = agents.get(e.runId);
 		if (!agent) continue;
-		if (e.type === "run.end") Object.assign(agent, { status: e.status, usage: e.usage, endedAt: at });
+		if (e.type === "run.end") {
+			Object.assign(agent, { status: e.status, usage: e.usage, endedAt: at });
+			agent.stats.tokens = e.usage.input + e.usage.output;
+		}
+		if (e.type === "model.end") {
+			agent.stats.modelMs += e.ms;
+			if (e.step !== undefined) agent.stats.modelCalls += 1;
+			if (e.ttftMs !== undefined) agent.stats.firstTokenMs ??= e.ttftMs;
+		}
 		if (e.type === "tool.start") {
-			const step: Step = { seq, at, kind: stepKind(e.effect, e.target), tool: e.tool, effect: e.effect, ...(e.target ? { target: e.target } : {}), ...(e.args ? { args: e.args } : {}) };
+			const step: Step = {
+				seq,
+				at,
+				kind: stepKind(e.effect, e.target),
+				callId: e.callId,
+				tool: e.tool,
+				effect: e.effect,
+				...(e.step === undefined ? {} : { step: e.step }),
+				...(e.target ? { target: e.target } : {}),
+				...(e.args ? { args: e.args } : {}),
+			};
 			steps.set(e.callId, step);
 			agent.steps.push(step);
 		}
-		if (e.type === "tool.end") Object.assign(steps.get(e.callId) ?? {}, { ok: e.ok, ms: e.ms, ...(e.preview ? { preview: e.preview } : {}) });
-		if (e.type === "permission.decided" && e.decision !== "allow") {
-			agent.steps.push({ seq, at, kind: e.decision === "ask" ? "asked" : "blocked", tool: e.tool, preview: e.reason, ...(e.target ? { target: e.target } : {}) });
+		if (e.type === "tool.end") {
+			agent.stats.toolMs += e.ms;
+			Object.assign(steps.get(e.callId) ?? {}, { ok: e.ok, ms: e.ms, ...(e.preview ? { preview: e.preview } : {}), ...(e.card ? { card: e.card } : {}) });
+		}
+		// "ask" verdicts show up as approval requests, which carry the call id; only refusals are shown here.
+		if (e.type === "permission.decided" && e.decision === "deny") {
+			agent.steps.push({ seq, at, kind: "blocked", tool: e.tool, preview: e.reason, ...(e.target ? { target: e.target } : {}) });
+		}
+		if (e.type === "approval.requested") {
+			const step: Step = { seq, at, kind: "asked", callId: e.callId, tool: e.tool, args: clipText(JSON.stringify(e.args ?? null), 500) };
+			asked.set(e.callId, step);
+			agent.steps.push(step);
+		}
+		if (e.type === "approval.resolved") {
+			const step = asked.get(e.callId);
+			if (step) step.resolution = e.decision;
 		}
 	}
 	for (const agent of agents.values()) {

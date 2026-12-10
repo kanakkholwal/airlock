@@ -41,13 +41,15 @@
       "fields": {
         "runId": "string",
         "model": "string",
-        "attempt": "number"
+        "attempt": "number",
+        "step?": "number"
       },
       "example": {
         "type": "model.start",
         "runId": "r1",
         "model": "workers-ai:@cf/x",
-        "attempt": 1
+        "attempt": 1,
+        "step": 0
       }
     },
     "model.delta": {
@@ -71,7 +73,9 @@
         "model": "string",
         "usage": "usage",
         "ms": "number",
-        "finish": "string"
+        "finish": "string",
+        "step?": "number",
+        "ttftMs?": "number"
       },
       "example": {
         "type": "model.end",
@@ -85,8 +89,11 @@
           "costUsd": 0.0001
         },
         "ms": 800,
-        "finish": "stop"
-      }
+        "finish": "stop",
+        "step": 0,
+        "ttftMs": 310
+      },
+      "note": "step counts the agent's model calls from 0; ttftMs is the wait for the first token. Calls made by tools (ask) have no step."
     },
     "model.fallback": {
       "fields": {
@@ -110,7 +117,8 @@
         "tool": "string",
         "effect": "effect",
         "target?": "string",
-        "args?": "string"
+        "args?": "string",
+        "step?": "number"
       },
       "note": "target is what the call touched (query, url, path, recipient); args is the call's JSON, clipped.",
       "example": {
@@ -120,7 +128,8 @@
         "tool": "web_search",
         "effect": "web",
         "target": "cloudflare d1 replicas",
-        "args": "{\"query\":\"cloudflare d1 replicas\"}"
+        "args": "{\"query\":\"cloudflare d1 replicas\"}",
+        "step": 0
       }
     },
     "tool.end": {
@@ -131,10 +140,11 @@
         "ok": "boolean",
         "ms": "number",
         "bytes": "number",
-        "preview?": "string"
+        "preview?": "string",
+        "card?": "card"
       },
       "audit": true,
-      "note": "preview is the start of the result (or the error), for the inspector.",
+      "note": "preview is the start of the result (or the error); card is the result in a shape the inspector can draw.",
       "example": {
         "type": "tool.end",
         "runId": "r1",
@@ -143,7 +153,17 @@
         "ok": true,
         "ms": 420,
         "bytes": 1800,
-        "preview": "Results from cloudflare: 1. D1 read replication"
+        "preview": "Results from cloudflare: 1. D1 read replication",
+        "card": {
+          "kind": "search",
+          "query": "cloudflare d1 replicas",
+          "results": [
+            {
+              "title": "D1 read replication",
+              "url": "https://blog.cloudflare.com/d1-read-replication"
+            }
+          ]
+        }
       }
     },
     "agent.spawn": {
@@ -202,6 +222,7 @@
       "fields": {
         "runId": "string",
         "approvalId": "string",
+        "callId": "string",
         "tool": "string",
         "args": "json"
       },
@@ -210,16 +231,19 @@
         "type": "approval.requested",
         "runId": "r1",
         "approvalId": "a1",
+        "callId": "c2",
         "tool": "send_email",
         "args": {
           "subject": "Hi"
         }
-      }
+      },
+      "note": "callId links the request to the tool call (and its step in the inspector)."
     },
     "approval.resolved": {
       "fields": {
         "runId": "string",
         "approvalId": "string",
+        "callId": "string",
         "tool": "string",
         "decision": "approved | rejected | expired"
       },
@@ -228,6 +252,7 @@
         "type": "approval.resolved",
         "runId": "r1",
         "approvalId": "a1",
+        "callId": "c2",
         "tool": "send_email",
         "decision": "approved"
       }
@@ -298,5 +323,88 @@
         "kind": "used"
       }
     ]
+  },
+  "cards": {
+    "note": "Structured tool results for the inspector. The model sees only the text; a card is how a UI draws the step.",
+    "kinds": {
+      "search": {
+        "fields": {
+          "query": "string",
+          "results": "{title, url}[]"
+        },
+        "example": {
+          "kind": "search",
+          "query": "d1 replicas",
+          "results": [
+            {
+              "title": "D1 read replication",
+              "url": "https://blog.cloudflare.com/d1-read-replication"
+            }
+          ]
+        }
+      },
+      "page": {
+        "fields": {
+          "url": "string",
+          "title?": "string",
+          "chars": "number"
+        },
+        "example": {
+          "kind": "page",
+          "url": "https://blog.cloudflare.com/",
+          "title": "The Cloudflare Blog",
+          "chars": 5400
+        }
+      },
+      "pages": {
+        "fields": {
+          "site": "string",
+          "urls": "string[]"
+        },
+        "example": {
+          "kind": "pages",
+          "site": "https://blog.cloudflare.com",
+          "urls": [
+            "https://blog.cloudflare.com/a"
+          ]
+        }
+      },
+      "message": {
+        "fields": {
+          "to": "string",
+          "subject": "string"
+        },
+        "example": {
+          "kind": "message",
+          "to": "you",
+          "subject": "Morning briefing"
+        }
+      },
+      "note": {
+        "fields": {
+          "text": "string"
+        },
+        "example": {
+          "kind": "note",
+          "text": "Prefers short answers."
+        }
+      },
+      "diff": {
+        "fields": {
+          "path": "string",
+          "patch": "string",
+          "added": "number",
+          "removed": "number"
+        },
+        "example": {
+          "kind": "diff",
+          "path": "notes/today.md",
+          "patch": "@@ -1 +1,2 @@\n Title\n+New line",
+          "added": 1,
+          "removed": 0
+        },
+        "note": "Unified diff with 3 lines of context, kept in the event so history shows the exact edit."
+      }
+    }
   }
 }

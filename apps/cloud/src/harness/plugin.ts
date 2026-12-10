@@ -1,7 +1,8 @@
-import type { SubResult, SubTask } from "./helpers";
-import type { MemoryStore } from "../ports";
-import type { Effect, Target } from "./permissions";
 import type { z } from "zod";
+import type { Card } from "../contracts/events";
+import type { MemoryStore } from "../ports";
+import type { SubResult, SubTask } from "./helpers";
+import type { Effect, Target } from "./permissions";
 
 /** Plugins name their own capabilities, so the set is open: `ai`, `browser`, `memory`, anything. */
 export type Capability = string;
@@ -17,6 +18,16 @@ export interface ToolContext {
 	/** Runs helper agents in parallel on the parent's behalf; their cost counts toward the parent's budget. */
 	spawn(tasks: SubTask[]): Promise<SubResult[]>;
 }
+
+/** A tool result with a card for the inspector; the model is shown only `text`. */
+export class Carded {
+	constructor(
+		readonly text: string,
+		readonly card: Card,
+	) {}
+}
+
+export const carded = (text: string, card: Card) => new Carded(text, card);
 
 export interface Tool<S extends z.ZodType = z.ZodType, Out = unknown> {
 	name: string;

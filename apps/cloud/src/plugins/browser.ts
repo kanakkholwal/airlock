@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { webFor } from "../adapters/web";
-import type { Plugin } from "../harness/plugin";
+import { carded, type Plugin } from "../harness/plugin";
 
 /** Decision (product): one capability for the open web, since searching and reading leak the same kind of data. */
 const browser: Plugin = (api) => {
@@ -13,7 +13,8 @@ const browser: Plugin = (api) => {
 		parameters: z.object({ url: z.url() }),
 		run: async ({ env }, { url }) => {
 			const { provider, page } = await webFor(env).read(url);
-			return [`# ${page.title ?? page.url}`, `Source: ${page.url} (read with ${provider})`, "", page.markdown].join("\n");
+			const text = [`# ${page.title ?? page.url}`, `Source: ${page.url} (read with ${provider})`, "", page.markdown].join("\n");
+			return carded(text, { kind: "page", url: page.url, ...(page.title ? { title: page.title } : {}), chars: page.markdown.length });
 		},
 	});
 	api.registerTool({
@@ -27,7 +28,8 @@ const browser: Plugin = (api) => {
 		run: async ({ env }, { query, limit }) => {
 			const { provider, results } = await webFor(env).search(query, limit ?? 5);
 			const lines = results.map((r, i) => `${i + 1}. ${r.title}\n   ${r.url}${r.published ? ` (${r.published})` : ""}\n   ${r.snippet}`);
-			return [`Results from ${provider}:`, ...lines].join("\n");
+			const found = results.map((r) => ({ title: r.title, url: r.url }));
+			return carded([`Results from ${provider}:`, ...lines].join("\n"), { kind: "search", query, results: found });
 		},
 	});
 	api.registerTool({
@@ -44,7 +46,7 @@ const browser: Plugin = (api) => {
 		run: async ({ env }, { url, search, limit }) => {
 			const { provider, pages } = await webFor(env).map(url, { limit: limit ?? 30, search });
 			const lines = pages.map((p) => `- ${p.url}${p.updated ? ` (updated ${p.updated})` : ""}${p.title ? ` ${p.title}` : ""}`);
-			return [`Pages from ${provider}:`, ...lines].join("\n");
+			return carded([`Pages from ${provider}:`, ...lines].join("\n"), { kind: "pages", site: url, urls: pages.map((p) => p.url) });
 		},
 	});
 };
