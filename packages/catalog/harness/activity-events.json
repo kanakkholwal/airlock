@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "note": "One run with a helper, a refusal and an approval. Both activity builders must turn it into activity-expected.json (written from apps/cloud's buildActivity).",
+  "root": "r1",
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-10T08:00:00Z",
+      "event": {
+        "type": "run.start",
+        "runId": "r1",
+        "threadId": "main",
+        "agent": "briefing",
+        "trigger": "schedule",
+        "model": "workers-ai:@cf/m"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-10T08:00:01Z",
+      "event": {
+        "type": "model.start",
+        "runId": "r1",
+        "model": "workers-ai:@cf/m",
+        "attempt": 1,
+        "step": 0
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-10T08:00:02Z",
+      "event": {
+        "type": "model.end",
+        "runId": "r1",
+        "model": "workers-ai:@cf/m",
+        "usage": {
+          "input": 900,
+          "output": 40,
+          "cachedInput": 0,
+          "reasoning": 0,
+          "costUsd": 0.0005
+        },
+        "ms": 1200,
+        "finish": "tool-calls",
+        "step": 0,
+        "ttftMs": 300
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-10T08:00:03Z",
+      "event": {
+        "type": "tool.start",
+        "runId": "r1",
+        "callId": "c1",
+        "tool": "web_search",
+        "effect": "web",
+        "target": "d1 replicas",
+        "args": "{\"query\":\"d1 replicas\"}",
+        "step": 0
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-10T08:00:04Z",
+      "event": {
+        "type": "tool.end",
+        "runId": "r1",
+        "callId": "c1",
+        "tool": "web_search",
+        "ok": true,
+        "ms": 420,
+        "bytes": 1800,
+        "preview": "Results from cloudflare: 1. D1 read replication",
+        "card": {
+          "kind": "search",
+          "query": "d1 replicas",
+          "results": [
+            {
+              "title": "D1 read replication",
+              "url": "https://blog.cloudflare.com/d1-read-replication"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-10T08:00:05Z",
+      "event": {
+        "type": "tool.start",
+        "runId": "r1",
+        "callId": "c2",
+        "tool": "delegate",
+        "effect": "spend",
+        "args": "{\"tasks\":[{\"task\":\"read the post\"}]}",
+        "step": 0
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-10T08:00:06Z",
+      "event": {
+        "type": "agent.spawn",
+        "runId": "r1",
+        "childRunId": "r2",
+        "task": "read the post"
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-10T08:00:07Z",
+      "event": {
+        "type": "run.start",
+        "runId": "r2",
+        "threadId": "helper:r2",
+        "agent": "briefing",
+        "trigger": "delegate",
+        "model": "workers-ai:@cf/m",
+        "parentRunId": "r1"
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-10T08:00:08Z",
+      "event": {
+        "type": "tool.start",
+        "runId": "r2",
+        "callId": "h1",
+        "tool": "read_page",
+        "effect": "web",
+        "target": "https://blog.cloudflare.com/d1-read-replication"
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-10T08:00:09Z",
+      "event": {
+        "type": "tool.end",
+        "runId": "r2",
+        "callId": "h1",
+        "tool": "read_page",
+        "ok": false,
+        "ms": 90,
+        "bytes": 0,
+        "preview": "HTTP 503"
+      }
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-10T08:00:10Z",
+      "event": {
+        "type": "run.end",
+        "runId": "r2",
+        "status": "done",
+        "usage": {
+          "input": 300,
+          "output": 20,
+          "cachedInput": 0,
+          "reasoning": 0,
+          "costUsd": 0.0
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-10T08:00:11Z",
+      "event": {
+        "type": "tool.end",
+        "runId": "r1",
+        "callId": "c2",
+        "tool": "delegate",
+        "ok": true,
+        "ms": 2500,
+        "bytes": 120,
+        "preview": "1 helper finished"
+      }
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-10T08:00:12Z",
+      "event": {
+        "type": "permission.decided",
+        "runId": "r1",
+        "tool": "forget",
+        "decision": "deny",
+        "rule": "level:read-only",
+        "reason": "At \"read-only\", write tools are not allowed."
+      }
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-10T08:00:13Z",
+      "event": {
+        "type": "permission.decided",
+        "runId": "r1",
+        "tool": "send_email",
+        "decision": "ask",
+        "rule": "level:basic",
+        "reason": "needs approval",
+        "target": "you"
+      }
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-10T08:00:14Z",
+      "event": {
+        "type": "approval.requested",
+        "runId": "r1",
+        "approvalId": "a1",
+        "callId": "c3",
+        "tool": "send_email",
+        "args": {
+          "subject": "Briefing",
+          "text": "Two items"
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-10T08:00:15Z",
+      "event": {
+        "type": "run.end",
+        "runId": "r1",
+        "status": "waiting",
+        "usage": {
+          "input": 1200,
+          "output": 60,
+          "cachedInput": 0,
+          "reasoning": 0,
+          "costUsd": 0.0007
+        }
+      }
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-10T08:00:16Z",
+      "event": {
+        "type": "approval.resolved",
+        "runId": "r1",
+        "approvalId": "a1",
+        "callId": "c3",
+        "tool": "send_email",
+        "decision": "approved"
+      }
+    }
+  ]
+}

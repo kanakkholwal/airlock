@@ -259,6 +259,139 @@ impl ThreadStore for SqliteThreadStore {
     }
 }
 
+/// A run and the helpers it started, as cloud's `GET /runs` lists them.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct RunWithHelpers {
+    #[serde(flatten)]
+    pub run: RunRecord,
+    pub helpers: Vec<RunRecord>,
+}
+
+const RUN_COLUMNS: &str =
+    "id, threadId, parentRunId, trigger, model, status, usage, startedAt, endedAt, error";
+
+type RunRow = (
+    String,
+    String,
+    Opt,
+    String,
+    String,
+    String,
+    String,
+    String,
+    Opt,
+    Opt,
+);
+
+fn run_row(row: &Row) -> rusqlite::Result<RunRow> {
+    Ok((
+        row.get(0)?,
+        row.get(1)?,
+        row.get(2)?,
+        row.get(3)?,
+        row.get(4)?,
+        row.get(5)?,
+        row.get(6)?,
+        row.get(7)?,
+        row.get(8)?,
+        row.get(9)?,
+    ))
+}
+
+fn to_run(r: RunRow) -> Result<RunRecord> {
+    let (id, thread_id, parent_run_id, trigger, model, status, usage, started_at, ended_at, error) =
+        r;
+    Ok(RunRecord {
+        id,
+        thread_id,
+        parent_run_id,
+        trigger: parse(&trigger)?,
+        model,
+        status: parse(&status)?,
+        usage: serde_json::from_str(&usage)?,
+        started_at,
+        ended_at,
+        error,
+    })
+}
+
+/// The read side of the run log (cloud's `sqlRunLog`): lists, timelines and restart clean-up.
+impl SqliteThreadStore {
+    fn select_runs(&self, filter: &str, arg: &dyn rusqlite::ToSql) -> Result<Vec<RunRecord>> {
+        let rows = self.with(|c| {
+            let mut stmt = c.prepare(&format!("SELECT {RUN_COLUMNS} FROM runs WHERE {filter}"))?;
+            let rows = stmt
+                .query_map([arg], run_row)?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })?;
+        rows.into_iter().map(to_run).collect()
+    }
+
+    /// The newest runs that are not helpers, each with the helpers it started.
+    pub fn runs(&self, limit: usize) -> Result<Vec<RunWithHelpers>> {
+        let roots = self.select_runs(
+            "parentRunId IS NULL ORDER BY rowid DESC LIMIT ?1",
+            &(limit as i64),
+        )?;
+        roots
+            .into_iter()
+            .map(|run| {
+                let helpers = self.children(&run.id)?;
+                Ok(RunWithHelpers { run, helpers })
+            })
+            .collect()
+    }
+
+    pub fn children(&self, run_id: &str) -> Result<Vec<RunRecord>> {
+        self.select_runs("parentRunId = ?1 ORDER BY rowid", &run_id)
+    }
+
+    /// One run's events and its helpers', in order, for `activity::build_activity`.
+    pub fn timeline(&self, run_id: &str) -> Result<Vec<crate::activity::StoredEvent>> {
+        let rows = self.with(|c| {
+            let mut stmt = c.prepare(
+                "SELECT seq, runId, type, data, at FROM run_events
+                 WHERE runId = ?1 OR runId IN (SELECT id FROM runs WHERE parentRunId = ?1) ORDER BY seq",
+            )?;
+            let rows = stmt
+                .query_map(params![run_id], |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, String>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, String>(4)?,
+                    ))
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(rows)
+        })?;
+        rows.into_iter()
+            .map(|(seq, run_id, kind, data, at)| {
+                let mut event: serde_json::Map<String, Value> = serde_json::from_str(&data)?;
+                event.insert("type".into(), Value::String(kind));
+                event.insert("runId".into(), Value::String(run_id));
+                Ok(crate::activity::StoredEvent {
+                    seq: seq as u64,
+                    at,
+                    event: Value::Object(event),
+                })
+            })
+            .collect()
+    }
+
+    /// After a restart nothing is running; say so instead of showing a run that never ends.
+    pub fn fail_interrupted(&self, at: &str) -> Result<usize> {
+        self.with(|c| {
+            Ok(c.execute(
+                "UPDATE runs SET status = 'failed', error = 'Interrupted by a restart.', endedAt = ?1 WHERE status = 'running'",
+                params![at],
+            )?)
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -272,6 +405,52 @@ mod tests {
 
     fn clock() -> Clock {
         Box::new(|| "2026-12-10T00:00:00Z".to_owned())
+    }
+
+    #[test]
+    fn lists_runs_with_helpers_and_rebuilds_their_activity() {
+        use crate::store::{RunStatus, Trigger, Usage};
+        let store =
+            SqliteThreadStore::open(Connection::open_in_memory().unwrap(), clock()).unwrap();
+        let run = |id: &str, parent: Option<&str>, status| RunRecord {
+            id: id.into(),
+            thread_id: "t".into(),
+            parent_run_id: parent.map(str::to_owned),
+            trigger: if parent.is_some() {
+                Trigger::Delegate
+            } else {
+                Trigger::Chat
+            },
+            model: "m".into(),
+            status,
+            usage: Usage::default(),
+            started_at: "s".into(),
+            ended_at: None,
+            error: None,
+        };
+        store
+            .save_run(&run("r1", None, RunStatus::Running))
+            .unwrap();
+        store
+            .save_run(&run("r2", Some("r1"), RunStatus::Done))
+            .unwrap();
+        let start = |id: &str, parent: Option<&str>| {
+            let mut e = serde_json::json!({ "type": "run.start", "runId": id, "threadId": "t", "agent": "a", "trigger": "chat", "model": "m" });
+            if let Some(p) = parent {
+                e["parentRunId"] = p.into();
+                e["trigger"] = "delegate".into();
+            }
+            e
+        };
+        store.record_event(&start("r1", None)).unwrap();
+        store.record_event(&start("r2", Some("r1"))).unwrap();
+        let listed = store.runs(10).unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].helpers[0].id, "r2");
+        let tree = crate::activity::build_activity("r1", &store.timeline("r1").unwrap()).unwrap();
+        assert_eq!(tree.helpers[0].run_id, "r2");
+        assert_eq!(store.fail_interrupted("later").unwrap(), 1);
+        assert_eq!(store.runs(10).unwrap()[0].run.status, RunStatus::Failed);
     }
 
     #[test]

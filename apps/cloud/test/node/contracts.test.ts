@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import activityEvents from "../../../../packages/catalog/harness/activity-events.json";
+import type { RunEvent } from "../../src/contracts/events";
+import { buildActivity } from "../../src/harness/activity";
 import { AgentSpec } from "../../src/harness/spec";
 import { harness } from "../../src/plugins";
 
@@ -17,6 +20,11 @@ describe("shared tool definitions", () => {
 			tools,
 		};
 		await expect(`${JSON.stringify(file, null, 2)}\n`).toMatchFileSnapshot("../../../../packages/catalog/harness/tools.json");
+	});
+	it("activity-expected.json is what buildActivity makes of activity-events.json", async () => {
+		const events = activityEvents.events as { seq: number; at: string; event: RunEvent }[];
+		const tree = buildActivity(activityEvents.root, events);
+		await expect(`${JSON.stringify(tree, null, 2)}\n`).toMatchFileSnapshot("../../../../packages/catalog/harness/activity-expected.json");
 	});
 	it("plugins.json matches the installed plugins", async () => {
 		const file = {

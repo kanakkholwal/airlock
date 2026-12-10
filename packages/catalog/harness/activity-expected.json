@@ -1,0 +1,124 @@
+{
+  "runId": "r1",
+  "agent": "briefing",
+  "trigger": "schedule",
+  "model": "workers-ai:@cf/m",
+  "status": "waiting",
+  "startedAt": "2026-12-10T08:00:00Z",
+  "stats": {
+    "modelCalls": 1,
+    "modelMs": 1200,
+    "toolMs": 2920,
+    "tokens": 1260,
+    "firstTokenMs": 300
+  },
+  "steps": [
+    {
+      "seq": 4,
+      "at": "2026-12-10T08:00:03Z",
+      "kind": "searched",
+      "callId": "c1",
+      "tool": "web_search",
+      "effect": "web",
+      "step": 0,
+      "target": "d1 replicas",
+      "args": "{\"query\":\"d1 replicas\"}",
+      "ok": true,
+      "ms": 420,
+      "preview": "Results from cloudflare: 1. D1 read replication",
+      "card": {
+        "kind": "search",
+        "query": "d1 replicas",
+        "results": [
+          {
+            "title": "D1 read replication",
+            "url": "https://blog.cloudflare.com/d1-read-replication"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-10T08:00:05Z",
+      "kind": "delegated",
+      "callId": "c2",
+      "tool": "delegate",
+      "effect": "spend",
+      "step": 0,
+      "args": "{\"tasks\":[{\"task\":\"read the post\"}]}",
+      "ok": true,
+      "ms": 2500,
+      "preview": "1 helper finished"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-10T08:00:12Z",
+      "kind": "blocked",
+      "tool": "forget",
+      "preview": "At \"read-only\", write tools are not allowed."
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-10T08:00:14Z",
+      "kind": "asked",
+      "callId": "c3",
+      "approvalId": "a1",
+      "tool": "send_email",
+      "args": "{\"subject\":\"Briefing\",\"text\":\"Two items\"}",
+      "request": {
+        "subject": "Briefing",
+        "text": "Two items"
+      },
+      "resolution": "approved"
+    }
+  ],
+  "helpers": [
+    {
+      "runId": "r2",
+      "agent": "briefing",
+      "trigger": "delegate",
+      "model": "workers-ai:@cf/m",
+      "status": "done",
+      "startedAt": "2026-12-10T08:00:07Z",
+      "stats": {
+        "modelCalls": 0,
+        "modelMs": 0,
+        "toolMs": 90,
+        "tokens": 320
+      },
+      "steps": [
+        {
+          "seq": 9,
+          "at": "2026-12-10T08:00:08Z",
+          "kind": "read",
+          "callId": "h1",
+          "tool": "read_page",
+          "effect": "web",
+          "target": "https://blog.cloudflare.com/d1-read-replication",
+          "ok": false,
+          "ms": 90,
+          "preview": "HTTP 503"
+        }
+      ],
+      "helpers": [],
+      "parentRunId": "r1",
+      "usage": {
+        "input": 300,
+        "output": 20,
+        "cachedInput": 0,
+        "reasoning": 0,
+        "costUsd": 0
+      },
+      "endedAt": "2026-12-10T08:00:10Z",
+      "task": "read the post"
+    }
+  ],
+  "usage": {
+    "input": 1200,
+    "output": 60,
+    "cachedInput": 0,
+    "reasoning": 0,
+    "costUsd": 0.0007
+  },
+  "endedAt": "2026-12-10T08:00:15Z"
+}
