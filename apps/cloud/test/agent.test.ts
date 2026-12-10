@@ -61,10 +61,11 @@ describe("catalog", () => {
 		expect(copy).toEqual(source);
 		expect(localCopy).toEqual(localSource);
 	});
-	it("every tier resolves to a different strength of the shipped catalog", () => {
+	it("tiers follow the eval-backed ratings of the shipped catalog", () => {
 		const h = createHub({}, () => mockModel([]));
-		expect(resolve(h, { tier: "smart" }).primary.ref).toContain("llama-4-scout");
+		expect(resolve(h, { tier: "smart" }).primary.ref).toContain("mistral-small");
 		expect(resolve(h, { tier: "cheap" }).primary.ref).toContain("mistral-small");
+		expect(resolve(h, { tier: "smart", needs: ["vision"] }).primary.ref).toContain("llama-4-scout");
 		expect(resolve(h, { tier: "smart", needs: ["json"] }).primary.ref).toContain("llama-3.3");
 		expect(CATALOG.every((e) => !e.local)).toBe(true);
 	});
@@ -89,7 +90,8 @@ describe("router", () => {
 	it("a local model from the shared catalog brings its ratings and memory, and is free", () => {
 		const m = createHub({ LOCAL_LLM_URL: "https://llm.example.com/v1/", LOCAL_LLM_MODEL: "qwen3.5-9b-abliterated-q4" }, () => mockModel([]));
 		const local = m.catalog.find((e) => e.ref.startsWith("local:"));
-		expect(local).toMatchObject({ intelligence: 4, speed: 2, caps: ["tools", "vision"], price: { in_per_mtok: 0, out_per_mtok: 0 } });
+		expect(local).toMatchObject({ intelligence: 4, speed: 2, caps: ["tools", "vision", "reasoning"], max_context: 262144, price: { in_per_mtok: 0, out_per_mtok: 0 } });
+		expect(local?.profile).toMatchObject({ heaviness: "medium" });
 		expect(local?.local?.memoryBytes).toBeGreaterThan(6 * 1024 ** 3);
 		expect(resolve(m, { tier: "cheap", needs: ["tools"] }).primary.ref).toBe("local:qwen3.5-9b-abliterated-q4");
 		expect(resolve(m, { tier: "fast" }).primary.ref).not.toContain("local:");

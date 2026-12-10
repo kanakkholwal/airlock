@@ -1,15 +1,21 @@
-import { type LanguageModelUsage, type ModelMessage, type StopCondition, type TextStreamPart, type ToolApprovalStatus, type ToolCallRepairFunction, type ToolSet, generateText, isStepCount, streamText, tool } from "ai";
+import { type LanguageModelUsage, type ModelMessage, type StopCondition, type TextStreamPart, type ToolApprovalStatus, type ToolCallRepairFunction, type ToolSet, generateText, isStepCount, jsonSchema, streamText, tool } from "ai";
+import type { JSONSchema7 } from "@ai-sdk/provider";
 import type { z } from "zod";
 import type { EventSink, RunStatus, Trigger } from "../contracts/events";
 import { type StoredMessage, textOf } from "../contracts/message";
 import { type CatalogEntry, priced, type Usage, ZERO_USAGE, addUsage } from "../contracts/model";
-import type { MemoryStore, RunRecord, ThreadStore } from "../ports";
+import type { McpTools, MemoryStore, RunRecord, ThreadStore } from "../ports";
+import { effectFromHints, judge } from "./permissions";
+import type { Decision } from "./harness";
 import { chatPrompt, closeDanglingCalls, fitHistory, wrapToolOutput } from "./context";
 import type { Harness } from "./harness";
 import { helperSpec, type SubResult, type SubTask } from "./helpers";
 import type { ToolContext } from "./plugin";
 import { entryFor, type ModelHub, resolve, type Route, routeModel } from "./router";
 import type { AgentSpec } from "./spec";
+
+/** Opt-in capability for tools from connected MCP servers. */
+export const MCP_CAPABILITY = "mcp";
 
 /** Same cap as the desktop agent, so a page dump cannot eat the context window. */
 const MAX_TOOL_OUTPUT = 8_000;
@@ -19,6 +25,8 @@ export interface TurnDeps {
 	ownerId?: string;
 	/** Notes and chat summaries; absent where nothing persists (some tests). */
 	memory?: MemoryStore;
+	/** Tools from MCP servers connected to this agent. */
+	mcp?: McpTools;
 	models: ModelHub;
 	gate: Harness;
 	store: ThreadStore;
@@ -222,9 +230,9 @@ const STATUS = { allow: "approved", ask: "user-approval", deny: "denied", missin
  * Judges a call with its real arguments just before it runs, through the SDK's per-tool approval
  * hook, and logs the verdict. Helpers have no one to ask, so their "ask" becomes "deny".
  */
-function approvalFor(deps: TurnDeps, scope: RunScope, tool: string) {
+function approvalFor(deps: TurnDeps, scope: RunScope, tool: string, decide: (input: unknown) => Decision = (input) => deps.gate.decide(scope.spec, tool, input)) {
 	return (input: unknown): ToolApprovalStatus => {
-		const verdict = deps.gate.decide(scope.spec, tool, input);
+		const verdict = decide(input);
 		const unattended = scope.unattended && verdict.kind === "ask";
 		const kind = unattended ? "deny" : verdict.kind;
 		const reason = unattended ? `${verdict.reason} Helpers cannot ask, so it was not run.` : verdict.reason;
@@ -256,7 +264,39 @@ function toolsFor(deps: TurnDeps, scope: RunScope) {
 		});
 		approval[t.name] = approvalFor(deps, scope, t.name);
 	}
+	if (deps.mcp && scope.spec.capabilities.includes(MCP_CAPABILITY)) addMcpTools(deps, deps.mcp, scope, tools, approval);
 	return { tools, approval };
+}
+
+/** A server's JSON Schema without meta keys (`$schema`, `$id`), which some Workers AI models choke on. */
+function modelSchema(schema: Record<string, unknown>): JSONSchema7 {
+	const { $schema: _schema, $id: _id, ...rest } = schema;
+	return rest as JSONSchema7;
+}
+
+/** `mcp_<server>_<tool>`, within the 64 characters and the character set providers accept for tool names. */
+export const mcpToolName = (serverId: string, name: string) => `mcp_${serverId}_${name}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 64);
+
+/**
+ * Decision (architecture): MCP tools pass the same gate as built-in ones: the agent's level judges
+ * the effect the server's hints imply, the call is logged, guarded and its output marked as outside data.
+ */
+function addMcpTools(deps: TurnDeps, mcp: McpTools, scope: RunScope, tools: ToolSet, approval: Record<string, ReturnType<typeof approvalFor>>) {
+	for (const t of mcp.tools) {
+		const name = mcpToolName(t.serverId, t.name);
+		if (tools[name]) continue;
+		const effect = effectFromHints(t.annotations);
+		tools[name] = tool({
+			description: (t.description ?? t.name).slice(0, 1000),
+			inputSchema: jsonSchema(modelSchema(t.inputSchema)),
+			execute: (input: unknown, { toolCallId, abortSignal }: { toolCallId: string; abortSignal?: AbortSignal }) =>
+				guarded(deps, scope, name, toolCallId, () => mcp.call(t.serverId, t.name, input, abortSignal)),
+			toModelOutput: ({ output }: { output: unknown }) => ({ type: "text" as const, value: wrapToolOutput(name, String(output)) }),
+		});
+		approval[name] = approvalFor(deps, scope, name, () =>
+			judge({ level: scope.spec.permission, effect, setting: scope.spec.approval[name], web: scope.spec.web }),
+		);
+	}
 }
 
 /** Steps priced by the catalog ref each response carries (set by the fallback chain). */
@@ -352,7 +392,8 @@ async function prepareContext(deps: TurnDeps, scope: RunScope, route: Route, too
 	if (after >= 0) stored = stored.slice(after + 1);
 	let summary = saved?.summary;
 
-	const base = chatPrompt(spec, deps.gate);
+	const mcpTools = deps.mcp && spec.capabilities.includes(MCP_CAPABILITY) ? deps.mcp.tools.map((t) => ({ name: mcpToolName(t.serverId, t.name), description: t.description })) : [];
+	const base = chatPrompt(spec, deps.gate, mcpTools);
 	const fitted = fitHistory(base, toolsSize, stored.map((m) => m.message), route.primary);
 	const dropped = stored.slice(0, fitted.keptFrom);
 	const lastDropped = dropped.at(-1);

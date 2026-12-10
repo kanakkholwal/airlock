@@ -8,17 +8,28 @@ import { modelsFor } from "./adapters/models";
 import { agentIndex, splitAgentKey } from "./adapters/store/agent-index";
 import { migrateMemory, sqlMemoryStore } from "./adapters/store/memory-store";
 import { migrate, type Sql, sqlRunLog, sqlThreadStore } from "./adapters/store/thread-store";
-import { isEphemeral, type RunEvent } from "./contracts/events";
+import { isEphemeral, type RunEvent, type RunStatus, type Trigger } from "./contracts/events";
+import { runFinishActions } from "./adapters/finish";
+import { actionsFor, type FinishReport } from "./harness/finish";
 import type { StoredMessage } from "./contracts/message";
 import { expirePending, NotPendingError, resolveApproval, runAgent, type TurnDeps, type TurnResult } from "./harness/agent";
 import { AgentSpec } from "./harness/spec";
+import { MCP_CAPABILITY } from "./harness/agent";
+import { effectFromHints } from "./harness/permissions";
 import { harness } from "./plugins";
-import type { ThreadStore } from "./ports";
+import type { McpTools, ThreadStore } from "./ports";
 import { type ChatTurn, toTurn, turns } from "./views";
 
 const ChatRequest = z.object({ content: z.string().trim().min(1).max(4000) });
 const ApprovalRequest = z.object({ approve: z.boolean() });
-const SettingsPatch = AgentSpec.pick({ permission: true, web: true, approval: true, schedule: true, budgetUsd: true, maxTurns: true }).partial();
+const RunRequest = z.object({ inSeconds: z.number().int().min(0).max(86_400).optional() });
+const McpServerRequest = z.object({
+	name: z.string().min(1).max(40),
+	url: z.url(),
+	/** For servers that take a token instead of OAuth. Stored by the SDK in this agent only. */
+	headers: z.record(z.string(), z.string()).optional(),
+});
+const SettingsPatch = AgentSpec.pick({ permission: true, web: true, approval: true, schedule: true, budgetUsd: true, maxTurns: true, onFinish: true }).partial();
 
 /** What a client may send over the socket. Chat and approvals also exist as HTTP routes. */
 const ClientMessage = z.discriminatedUnion("type", [
@@ -86,8 +97,33 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		this.broadcast(JSON.stringify(msg));
 	}
 
-	private deps(): TurnDeps {
+	/** This agent's MCP tools, after its servers reconnect from storage (they do not survive hibernation). */
+	private async mcpTools(spec: AgentSpec | undefined): Promise<McpTools | undefined> {
+		if (!spec?.capabilities.includes(MCP_CAPABILITY)) return undefined;
+		await this.mcp.waitForConnections({ timeout: 5000 }).catch(() => {});
+		return {
+			tools: this.mcp.listTools().map((t) => ({
+				serverId: t.serverId,
+				name: t.name,
+				...(t.description ? { description: t.description } : {}),
+				inputSchema: t.inputSchema as Record<string, unknown>,
+				...(t.annotations ? { annotations: t.annotations } : {}),
+			})),
+			call: async (serverId, name, args, signal) => {
+				const out = (await this.mcp.callTool({ serverId, name, arguments: (args ?? {}) as Record<string, unknown> }, { signal })) as {
+					content?: { type: string; text?: string }[];
+					isError?: boolean;
+				};
+				const text = (out.content ?? []).map((p) => (p.type === "text" ? (p.text ?? "") : JSON.stringify(p))).join("\n");
+				if (out.isError) throw new Error(text || "The MCP tool reported an error.");
+				return text;
+			},
+		};
+	}
+
+	private async deps(): Promise<TurnDeps> {
 		const store = sqlThreadStore(this.db);
+		const mcp = await this.mcpTools(this.spec);
 		const live: ThreadStore = {
 			...store,
 			append: (m) => {
@@ -102,6 +138,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			gate: harness,
 			store: live,
 			memory: this.memory(),
+			...(mcp ? { mcp } : {}),
 			emit: (event) => {
 				if (isEphemeral(event)) return this.send({ type: "delta", event });
 				const seq = store.recordEvent(event);
@@ -115,6 +152,42 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 
 	private memory() {
 		return sqlMemoryStore(this.db, this.fts, () => crypto.randomUUID(), () => new Date().toISOString());
+	}
+
+	/**
+	 * Runs the person's finish actions for a run that just ended, in the background so the reply is not
+	 * held up. Each outcome becomes an `action.finished` event, so it shows in the timeline and audit.
+	 */
+	private afterRun(deps: TurnDeps, spec: AgentSpec, result: TurnResult | null, trigger: Trigger): void {
+		if (!result) return;
+		const actions = actionsFor(spec.onFinish, trigger, result.status);
+		if (!actions.length) return;
+		const answer = turns(result.added, deps.store.approvalStates(THREAD)).at(-1)?.content ?? "";
+		const report: FinishReport = {
+			event: "run.finished",
+			agent: spec.name,
+			runId: result.runId,
+			trigger,
+			status: result.status,
+			costUsd: result.usage.costUsd,
+			answer: answer.slice(0, 4000),
+			at: deps.now(),
+			...(result.error ? { error: result.error } : {}),
+		};
+		const done = runFinishActions(this.env, splitAgentKey(this.name).userId, actions, report).then((outcomes) => {
+			for (const o of outcomes) {
+				deps.emit({
+					type: "action.finished",
+					runId: result.runId,
+					action: o.type,
+					target: o.target,
+					ok: o.ok,
+					...(o.status ? { status: o.status } : {}),
+					...(o.error ? { error: o.error } : {}),
+				});
+			}
+		});
+		this.ctx.waitUntil(done);
 	}
 
 	/** Keeps the list page's last message current; the DO stays the owner of the thread. */
@@ -131,7 +204,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		const controller = new AbortController();
 		this.active = controller;
 		try {
-			return await work(this.deps(), controller.signal);
+			return await work(await this.deps(), controller.signal);
 		} finally {
 			this.active = null;
 			await this.project().catch(() => {});
@@ -149,7 +222,10 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 				...(origin ? { origin } : {}),
 			};
 			deps.store.append(user);
-			return { asked: toTurn(user), result: await runAgent(deps, spec, THREAD, "chat", { signal }) };
+			const trigger = origin === "email" ? "email" : "chat";
+			const result = await runAgent(deps, spec, THREAD, trigger, { signal });
+			this.afterRun(deps, spec, result, trigger);
+			return { asked: toTurn(user), result };
 		});
 	}
 
@@ -163,13 +239,14 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 	}
 
 	/** A run that never started, recorded so the log says why the agent was quiet. */
-	private skip(reason: string): void {
-		const deps = this.deps();
+	private async skip(reason: string): Promise<"skipped"> {
+		const deps = await this.deps();
 		const runId = deps.newId();
 		const at = deps.now();
 		const usage = { input: 0, output: 0, cachedInput: 0, reasoning: 0, costUsd: 0 };
 		deps.store.saveRun({ id: runId, threadId: THREAD, trigger: "schedule", model: "", status: "skipped", usage, startedAt: at, endedAt: at, error: reason });
 		deps.emit({ type: "run.end", runId, status: "skipped", usage, error: reason });
+		return "skipped";
 	}
 
 	/**
@@ -177,21 +254,24 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 	 * persist here, so a run that waits just ends and resumes when the person decides.
 	 * It never overrides the person: pending approvals skip the run, a busy agent retries once.
 	 */
-	async onScheduledRun(payload?: { again?: boolean }): Promise<void> {
+	async onScheduledRun(payload?: { again?: boolean; manual?: boolean }): Promise<RunStatus | "not-scheduled"> {
 		const spec = this.spec;
-		if (!spec?.schedule) return;
+		if (!spec || (!spec.schedule && !payload?.manual)) return "not-scheduled";
 		const pending = sqlThreadStore(this.db).pendingApprovals(THREAD);
 		if (pending.length) return this.skip(`Waiting for your decision on ${pending.map((p) => p.tool).join(", ")}.`);
 		if (this.active) {
 			if (payload?.again) return this.skip("Still busy with another run.");
-			await this.schedule(300, "onScheduledRun", { again: true }, { retry: { maxAttempts: 1 } });
-			return;
+			await this.schedule(300, "onScheduledRun", { ...payload, again: true }, { retry: { maxAttempts: 1 } });
+			return "skipped";
 		}
-		await this.exclusive(async (deps, signal) => {
+		const result = await this.exclusive(async (deps, signal) => {
 			const content = `Scheduled run at ${deps.now()} (UTC). Do your scheduled job now.`;
 			deps.store.append({ id: deps.newId(), threadId: THREAD, message: { role: "user", content }, origin: "schedule", createdAt: deps.now() });
-			return runAgent(deps, spec, THREAD, "schedule", { signal });
+			const finished = await runAgent(deps, spec, THREAD, "schedule", { signal });
+			this.afterRun(deps, spec, finished, "schedule");
+			return finished;
 		});
+		return result.status;
 	}
 
 	/**
@@ -218,7 +298,11 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 	}
 
 	private approve(spec: AgentSpec, approvalId: string, approve: boolean): Promise<TurnResult | null> {
-		return this.exclusive((deps, signal) => resolveApproval(deps, spec, THREAD, approvalId, approve, signal));
+		return this.exclusive(async (deps, signal) => {
+			const result = await resolveApproval(deps, spec, THREAD, approvalId, approve, signal);
+			this.afterRun(deps, spec, result, "approval");
+			return result;
+		});
 	}
 
 	private static failure(e: unknown): { error: string; status: 409 | 500 } {
@@ -317,6 +401,50 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			return c.json({ messages: turns(store.history(THREAD, 200), store.approvalStates(THREAD)) });
 		});
 		app.get("/runs", (c) => c.json({ runs: sqlRunLog(this.db).runs(), running: this.active !== null }));
+		// Run the scheduled job now, or once after `inSeconds` through the same alarm a cron uses.
+		app.post("/run", async (c) => {
+			const parsed = await body(c.req.raw, RunRequest);
+			if (!parsed.success) return invalid(parsed.error);
+			if (parsed.data.inSeconds) {
+				await this.schedule(parsed.data.inSeconds, "onScheduledRun", { manual: true }, { retry: { maxAttempts: 1 } });
+				return c.json({ scheduledIn: parsed.data.inSeconds }, 202);
+			}
+			return c.json({ status: await this.onScheduledRun({ manual: true }) });
+		});
+		app.get("/mcp", async (c) => {
+			await this.mcp.waitForConnections({ timeout: 5000 }).catch(() => {});
+			const state = this.getMcpServers();
+			const servers = Object.entries(state.servers).map(([id, s]) => ({ id, name: s.name, url: s.server_url, state: s.state, authUrl: s.auth_url, error: s.error }));
+			const tools = state.tools.map((t) => ({
+				serverId: t.serverId,
+				name: t.name,
+				description: t.description,
+				effect: effectFromHints(t.annotations),
+				inputSchema: t.inputSchema,
+			}));
+			return c.json({ servers, tools });
+		});
+		app.post("/mcp", async (c) => {
+			const parsed = await body(c.req.raw, McpServerRequest);
+			if (!parsed.success) return invalid(parsed.error);
+			const { name } = splitAgentKey(this.name);
+			try {
+				const added = await this.addMcpServer(parsed.data.name, parsed.data.url, {
+					// A readable id, so tool names read `mcp_github_create_issue`, not a random id.
+					id: parsed.data.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24),
+					callbackHost: this.env.BETTER_AUTH_URL,
+					callbackPath: `api/agents/${encodeURIComponent(name)}/mcp/callback`,
+					...(parsed.data.headers ? { transport: { headers: parsed.data.headers } } : {}),
+				});
+				return c.json(added, added.state === "authenticating" ? 202 : 201);
+			} catch (e) {
+				return c.json({ error: `Could not connect to that MCP server: ${(e as Error).message}` }, 502);
+			}
+		});
+		app.delete("/mcp/:id", async (c) => {
+			await this.removeMcpServer(c.req.param("id"));
+			return c.body(null, 204);
+		});
 		app.get("/memory", (c) => c.json({ notes: this.memory().list(200), summary: this.memory().summary(THREAD)?.summary ?? null }));
 		app.delete("/memory/:id", (c) => (this.memory().forget(c.req.param("id")) ? c.body(null, 204) : c.json({ error: "No such note." }, 404)));
 		// Decision (product): the audit trail is the event log filtered, so it cannot disagree with it.
@@ -325,7 +453,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			const effects = new Map(harness.toolsFor(spec()).map((t) => [t.name, t.effect]));
 			const trail = sqlRunLog(this.db)
 				.audit(Math.min(Number(c.req.query("limit") ?? 200) || 200, 1000))
-				.filter(({ event }) => event.type !== "tool.end" || (effects.get(event.tool) ?? "read") !== "read");
+				// Tools not in the plugin list (MCP) are kept: their effect comes from server hints at run time.
+				.filter(({ event }) => event.type !== "tool.end" || (effects.get(event.tool) ?? "unknown") !== "read");
 			return c.json({ audit: trail, permission: spec().permission, web: spec().web });
 		});
 		app.get("/runs/:id/transcript", (c) => c.json({ messages: sqlRunLog(this.db).transcript(c.req.param("id")) }));
@@ -356,7 +485,14 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		return app;
 	}
 
-	onRequest(request: Request): Promise<Response> {
-		return Promise.resolve(this.api.fetch(request));
+	async onRequest(request: Request): Promise<Response> {
+		// The OAuth provider sends the person's browser back here after they sign in to an MCP server.
+		if (this.mcp.isCallbackRequest(request)) {
+			const result = await this.mcp.handleCallbackRequest(request);
+			const { name } = splitAgentKey(this.name);
+			const ok = (result as { authSuccess?: boolean }).authSuccess !== false;
+			return Response.redirect(`${this.env.BETTER_AUTH_URL}/app/chats/${encodeURIComponent(name)}?mcp=${ok ? "connected" : "failed"}`, 302);
+		}
+		return this.api.fetch(request);
 	}
 }

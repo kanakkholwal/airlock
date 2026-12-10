@@ -19,6 +19,9 @@
       "speed": 5,
       "intelligence": 2,
       "max_context": 262144,
+      "caps": [
+        "tools"
+      ],
       "kv_kib_per_token": 12,
       "profile": {
         "cost": "low",
@@ -48,6 +51,10 @@
       },
       "context": 8192,
       "max_context": 131072,
+      "caps": [
+        "tools",
+        "vision"
+      ],
       "license": "Apache-2.0",
       "license_url": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF",
       "recommended": true,
@@ -88,6 +95,9 @@
       "speed": 4,
       "intelligence": 2,
       "max_context": 128000,
+      "caps": [
+        "vision"
+      ],
       "kv_kib_per_token": 12,
       "profile": {
         "cost": "low",
@@ -123,6 +133,11 @@
       "speed": 3,
       "intelligence": 3,
       "max_context": 262144,
+      "caps": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
       "kv_kib_per_token": 32,
       "profile": {
         "cost": "medium",
@@ -158,6 +173,11 @@
       "speed": 2,
       "intelligence": 4,
       "max_context": 262144,
+      "caps": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
       "kv_kib_per_token": 32,
       "profile": {
         "cost": "high",
@@ -192,6 +212,9 @@
       "speed": 1,
       "intelligence": 5,
       "max_context": 262144,
+      "caps": [
+        "vision"
+      ],
       "kv_kib_per_token": 64,
       "profile": {
         "cost": "high",
@@ -222,6 +245,10 @@
       },
       "context": 8192,
       "max_context": 262144,
+      "caps": [
+        "tools",
+        "vision"
+      ],
       "license": "Apache-2.0",
       "license_url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF",
       "recommended": false,
@@ -258,6 +285,11 @@
       },
       "context": 8192,
       "max_context": 262144,
+      "caps": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
       "license": "Apache-2.0",
       "license_url": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF",
       "recommended": false,

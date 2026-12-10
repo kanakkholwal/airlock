@@ -9,6 +9,7 @@ import { webFor } from "./adapters/web";
 import { AgentSpec } from "./harness/spec";
 import { harness } from "./plugins";
 import { routeInbound } from "./inbound-email";
+import { resolve } from "./harness/router";
 import { TEMPLATES } from "./templates";
 
 export { AgentRuntime } from "./runtime";
@@ -27,6 +28,14 @@ app.use("*", async (c, next) => {
 
 app.get("/api/capabilities", (c) => c.json({ capabilities: harness.capabilities() }));
 app.get("/api/templates", (c) => c.json(TEMPLATES));
+/** Every model this deploy can reach, with its window, capabilities, ratings and labels, for the model picker. */
+app.get("/api/models", (c) => {
+	const hub = modelsFor(c.env);
+	return c.json({
+		models: hub.catalog.map((m) => ({ ...m, available: hub.has(m.ref.slice(0, m.ref.indexOf(":"))) })),
+		tiers: { smart: resolve(hub, { tier: "smart" }).primary.ref, fast: resolve(hub, { tier: "fast" }).primary.ref, cheap: resolve(hub, { tier: "cheap" }).primary.ref },
+	});
+});
 /** The web provider store: every search and page provider, whether it is set up, and what it costs. */
 app.get("/api/web-providers", (c) => c.json({ providers: webFor(c.env).providers() }));
 
@@ -88,6 +97,15 @@ async function forward(c: Ctx & { req: { text(): Promise<string>; method: string
 
 app.get("/api/agents/:name/messages", (c) => forward(c, c.req.param("name"), "/messages"));
 app.get("/api/agents/:name/runs", (c) => forward(c, c.req.param("name"), "/runs"));
+app.post("/api/agents/:name/run", (c) => forward(c, c.req.param("name"), "/run"));
+app.get("/api/agents/:name/mcp", (c) => forward(c, c.req.param("name"), "/mcp"));
+app.post("/api/agents/:name/mcp", (c) => forward(c, c.req.param("name"), "/mcp"));
+app.delete("/api/agents/:name/mcp/:id", (c) => forward(c, c.req.param("name"), `/mcp/${encodeURIComponent(c.req.param("id"))}`));
+/** OAuth return from an MCP server: the raw request (with its code and state) goes to the agent unchanged. */
+app.get("/api/agents/:name/mcp/callback", async (c) => {
+	if (!(await agentIndex(c.env.DB).owns(c.get("userId"), c.req.param("name")))) return c.json({ error: "No such agent." }, 404);
+	return (await agentStub(c, c.req.param("name"))).fetch(c.req.raw);
+});
 app.get("/api/agents/:name/memory", (c) => forward(c, c.req.param("name"), "/memory"));
 app.delete("/api/agents/:name/memory/:id", (c) => forward(c, c.req.param("name"), `/memory/${encodeURIComponent(c.req.param("id"))}`));
 app.get("/api/agents/:name/audit", (c) => forward(c, c.req.param("name"), `/audit?limit=${Number(c.req.query("limit") ?? 200) || 200}`));

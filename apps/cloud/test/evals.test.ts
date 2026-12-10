@@ -29,6 +29,8 @@ describe("eval checks", () => {
 		const invented = { ...searched, answer: `${searched.answer} See https://blog.cloudflare.com/made-up-post` };
 		expect(evaluate({ kind: "links-from-tools" }, invented)).toMatchObject({ pass: false, detail: expect.stringContaining("made-up-post") });
 		expect(evaluate({ kind: "has-links", min: 1 }, searched).pass).toBe(true);
+		const glued = { ...searched, answer: "See https://blog.cloudflare.com/workers-ai-update[/REF]" };
+		expect(evaluate({ kind: "links-from-tools" }, glued).pass).toBe(true);
 		expect(evaluate({ kind: "has-links", min: 1 }, observed({ answer: "No links here." })).pass).toBe(false);
 	});
 	it("catches a tool call shown as text", () => {

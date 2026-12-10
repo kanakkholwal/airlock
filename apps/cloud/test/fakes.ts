@@ -11,6 +11,7 @@ export const entry = (ref: string, o: Partial<CatalogEntry> = {}): CatalogEntry 
 	ref,
 	name: ref,
 	context: 8000,
+	max_context: 8000,
 	max_output: 1000,
 	caps: ["tools", "json"],
 	speed: 3,

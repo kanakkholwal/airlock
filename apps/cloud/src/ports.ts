@@ -46,6 +46,22 @@ export interface MemoryStore {
 	saveSummary(threadId: string, summary: string, throughId: string): void;
 }
 
+/** One tool from an MCP server connected to the agent. */
+export interface McpToolInfo {
+	serverId: string;
+	name: string;
+	description?: string;
+	inputSchema: Record<string, unknown>;
+	annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean; openWorldHint?: boolean };
+}
+
+/** The agent's connected MCP servers, as the run loop needs them. */
+export interface McpTools {
+	tools: McpToolInfo[];
+	/** The tool's result as text (text parts joined; anything else as JSON). Throws when the server reports an error. */
+	call(serverId: string, name: string, args: unknown, signal?: AbortSignal): Promise<string>;
+}
+
 /** Thread state for one agent. Synchronous because the DO's SQLite is. */
 export interface ThreadStore {
 	append(message: StoredMessage): void;

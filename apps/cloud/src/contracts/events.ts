@@ -1,7 +1,7 @@
 import type { Usage } from "./model";
 
 export type RunStatus = "done" | "waiting" | "failed" | "budget" | "turns" | "cancelled" | "skipped";
-export type Trigger = "chat" | "approval" | "schedule" | "delegate";
+export type Trigger = "chat" | "email" | "approval" | "schedule" | "delegate";
 
 /**
  * One stream feeds the live UI, the stored run timeline and later the audit log. Helper runs carry
@@ -17,6 +17,7 @@ export type RunEvent =
 	| { type: "tool.start"; runId: string; callId: string; tool: string }
 	| { type: "tool.end"; runId: string; callId: string; tool: string; ok: boolean; ms: number; bytes: number }
 	| { type: "agent.spawn"; runId: string; childRunId: string; task: string }
+	| { type: "action.finished"; runId: string; action: "webhook" | "email"; target: string; ok: boolean; status?: number; error?: string }
 	| { type: "permission.decided"; runId: string; tool: string; decision: "allow" | "ask" | "deny"; rule: string; reason: string; target?: string }
 	| { type: "approval.requested"; runId: string; approvalId: string; tool: string; args: unknown }
 	| { type: "approval.resolved"; runId: string; approvalId: string; tool: string; decision: "approved" | "rejected" | "expired" }

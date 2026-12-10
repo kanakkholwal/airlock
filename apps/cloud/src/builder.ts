@@ -41,7 +41,11 @@ export function systemPrompt(harness: Harness): string {
 	const names = harness.capabilities();
 	const catalog = harness
 		.catalog()
-		.map((c) => `- "${c.capability}" gives these tools: ${c.tools.map((t) => `${t.name} (${t.description})`).join("; ")}`)
+		.map((c) =>
+			c.tools.length
+				? `- "${c.capability}" gives these tools: ${c.tools.map((t) => `${t.name} (${t.description})`).join("; ")}`
+				: `- "${c.capability}": ${c.description ?? "tools connected later"}`,
+		)
 		.join("\n");
 	return [
 		"You help a person design a small AI agent by chat. An agent is a name, instructions, a list of capabilities and an optional cron schedule (five fields, UTC, at most every 15 minutes).",

@@ -37,11 +37,29 @@ const RULES = {
 	},
 };
 
+const CAPS = new Set(["tools", "json", "vision", "reasoning"]);
+
+/** Fields every model needs for routing, the same in both catalogs. Returns what is wrong, if anything. */
+function problems(m) {
+	const name = m.id ?? m.ref;
+	const out = [];
+	if (!Number.isInteger(m.context) || !Number.isInteger(m.max_context) || m.context > m.max_context) out.push(`${name}: context must be <= max_context`);
+	if (!Array.isArray(m.caps) || m.caps.some((c) => !CAPS.has(c))) out.push(`${name}: caps must be some of ${[...CAPS].join(", ")}`);
+	if (m.model && Boolean(m.projector) !== m.caps?.includes("vision")) out.push(`${name}: "vision" in caps must match having a projector`);
+	return out;
+}
+
 const check = process.argv.includes("--check");
 let failed = false;
 for (const [file, rule] of Object.entries(RULES)) {
 	const url = new URL(`../${file}`, import.meta.url);
 	const catalog = JSON.parse(readFileSync(url, "utf8"));
+	const invalid = catalog.items.flatMap(problems);
+	if (invalid.length) {
+		console.error(`${file}:\n  ${invalid.join("\n  ")}`);
+		failed = true;
+		continue;
+	}
 	const stale = [];
 	for (const m of catalog.items) {
 		const want = rule(m);

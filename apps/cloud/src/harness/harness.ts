@@ -26,7 +26,7 @@ export interface Harness {
 	/** Only the tools this spec may see. Others are absent, not hidden. */
 	toolsFor(spec: AgentSpec): Tool[];
 	/** What each capability gives, for the builder prompt. */
-	catalog(): { capability: string; tools: { name: string; description: string; effect: Effect }[] }[];
+	catalog(): { capability: string; description?: string; tools: { name: string; description: string; effect: Effect }[] }[];
 	/** Unknown capability names in a spec, so the builder can reject them before saving. */
 	unknownCapabilities(spec: AgentSpec): string[];
 	/** The spec's tools as a model sees them: name, description, JSON Schema. */
@@ -42,6 +42,7 @@ export interface Harness {
 /** Decision (architecture): the gate is code on the call path, not a prompt instruction. */
 export function createHarness(plugins: readonly Plugin[]): Harness {
 	const tools = new Map<string, Tool>();
+	const declared = new Map<string, string>();
 	const hooks: Record<Hook, HookHandler[]> = { beforeTool: [], afterTool: [] };
 
 	for (const plugin of plugins) {
@@ -49,6 +50,9 @@ export function createHarness(plugins: readonly Plugin[]): Harness {
 			registerTool(tool) {
 				if (tools.has(tool.name)) throw new Error(`Tool "${tool.name}" is registered twice.`);
 				tools.set(tool.name, tool as Tool);
+			},
+			declareCapability(name, description) {
+				declared.set(name, description);
 			},
 			on(hook, handler) {
 				hooks[hook].push(handler);
@@ -59,18 +63,19 @@ export function createHarness(plugins: readonly Plugin[]): Harness {
 	const toolsFor = (spec: AgentSpec) => [...tools.values()].filter((t) => spec.capabilities.includes(t.capability));
 
 	return {
-		capabilities: () => [...new Set([...tools.values()].map((t) => t.capability))].sort(),
+		capabilities: () => [...new Set([...[...tools.values()].map((t) => t.capability), ...declared.keys()])].sort(),
 		toolsFor,
 		catalog() {
 			return this.capabilities().map((capability) => ({
 				capability,
+				...(declared.has(capability) ? { description: declared.get(capability) } : {}),
 				tools: [...tools.values()]
 					.filter((t) => t.capability === capability)
 					.map((t) => ({ name: t.name, description: t.description, effect: t.effect })),
 			}));
 		},
 		unknownCapabilities(spec) {
-			const known = new Set([...tools.values()].map((t) => t.capability));
+			const known = new Set(this.capabilities());
 			return spec.capabilities.filter((c) => !known.has(c));
 		},
 		toolDefs(spec) {

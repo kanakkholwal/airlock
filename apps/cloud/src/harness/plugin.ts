@@ -36,6 +36,8 @@ export type HookHandler = (event: { agent: string; tool: string; args: unknown }
 /** What a plugin sees. Modelled on Pi's extension API: a default function that registers things. */
 export interface PluginApi {
 	registerTool<S extends z.ZodType, Out>(tool: Tool<S, Out>): void;
+	/** A capability whose tools arrive at run time (MCP servers), so specs may name it. */
+	declareCapability(name: Capability, description: string): void;
 	on(hook: Hook, handler: HookHandler): void;
 }
 

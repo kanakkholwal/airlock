@@ -10,8 +10,8 @@ import type { AgentSpec } from "./spec";
 const estimateTokens = (text: string) => Math.ceil(text.length / 4);
 
 /** Decision (product): chatting with an agent is grounded in its own spec, so it never claims more than it was granted. */
-export function chatPrompt(spec: AgentSpec, harness: Harness): string {
-	const tools = harness.toolsFor(spec).map((t) => `${t.name} (${t.description})`);
+export function chatPrompt(spec: AgentSpec, harness: Harness, extra: readonly { name: string; description?: string }[] = []): string {
+	const tools = [...harness.toolsFor(spec), ...extra].map((t) => `${t.name} (${(t.description ?? t.name).slice(0, 200)})`);
 	return [
 		`You are "${spec.name}", an agent. Your job: ${spec.instructions}`,
 		tools.length

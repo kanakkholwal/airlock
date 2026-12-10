@@ -17,14 +17,17 @@ function localEntry(env: Partial<Env>): CatalogEntry | null {
 		ref: `local:${env.LOCAL_LLM_MODEL}`,
 		name: `${known?.name ?? env.LOCAL_LLM_MODEL} (your computer)`,
 		context: Number(env.LOCAL_LLM_CONTEXT) || known?.context || 8192,
+		max_context: known?.max_context ?? (Number(env.LOCAL_LLM_CONTEXT) || 8192),
 		max_output: 2048,
-		caps: known?.tags.includes("vision") ? ["tools", "vision"] : ["tools"],
+		// Unknown models are assumed to call tools; the router falls back to cloud when they cannot.
+		caps: known?.caps ?? ["tools"],
 		speed: known?.speed ?? 3,
 		intelligence: known?.intelligence ?? 3,
 		price: { in_per_mtok: 0, out_per_mtok: 0 },
 		paid_plan: false,
 		trains_on_data: false,
 		local: { memoryBytes: known?.profile.memory_bytes ?? 0 },
+		...(known ? { profile: { cost: known.profile.cost, smartness: known.profile.smartness, heaviness: known.profile.heaviness } } : {}),
 	};
 }
 

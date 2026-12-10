@@ -1,4 +1,4 @@
-// Live evals against a running dev server: `pnpm eval [--models ref,ref] [--cases id,id] [--base url]`.
+// Live evals against a running dev server: `pnpm eval [--models ref,ref] [--cases id,id] [--repeat n] [--base url]`.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { CASES, type EvalCase } from "./cases.ts";
 import { type CheckResult, evaluate, type Observed } from "./checks.ts";
@@ -9,6 +9,8 @@ const catalog = JSON.parse(readFileSync(new URL("../src/generated/models.json", 
 const MODELS = arg("models")?.split(",") ?? catalog.items.map((m) => m.ref);
 const ONLY = arg("cases")?.split(",");
 const cases = ONLY ? CASES.filter((c) => ONLY.includes(c.id)) : CASES;
+// Models are not deterministic: one run per case is an anecdote, several give a pass rate.
+const REPEAT = Math.max(1, Number(arg("repeat") ?? 1) || 1);
 
 let cookie = "";
 async function api<T>(path: string, init: RequestInit = {}): Promise<{ status: number; body: T }> {
@@ -36,6 +38,10 @@ type Reply = { status?: string; answer?: { content: string; approvals?: { approv
 async function runCase(c: EvalCase, model: string): Promise<{ results: CheckResult[]; observed: Observed }> {
 	const name = `eval-${c.id}-${Date.now().toString(36)}`.slice(0, 60);
 	await api("/api/agents", { method: "POST", body: JSON.stringify({ name, model, ...c.spec }) });
+	for (const server of c.mcp ?? []) {
+		const { status } = await api(`/api/agents/${name}/mcp`, { method: "POST", body: JSON.stringify(server) });
+		if (status !== 201) throw new Error(`could not connect MCP server ${server.name} (HTTP ${status})`);
+	}
 	const started = Date.now();
 	try {
 		let reply = (await api<Reply>(`/api/agents/${name}/chat`, { method: "POST", body: JSON.stringify({ content: c.prompt }) })).body;
@@ -72,7 +78,7 @@ async function runCase(c: EvalCase, model: string): Promise<{ results: CheckResu
 await signIn();
 const report: { case: string; model: string; pass: boolean; costUsd: number; seconds: number; failed: string[] }[] = [];
 for (const model of MODELS) {
-	for (const c of cases) {
+	for (const c of cases.flatMap((x) => Array.from({ length: REPEAT }, () => x))) {
 		try {
 			const { results, observed } = await runCase(c, model);
 			const failed = results.filter((r) => !r.pass).map((r) => `${r.check.kind}: ${r.detail}`);
@@ -88,6 +94,12 @@ for (const model of MODELS) {
 	const rows = report.filter((r) => r.model === model);
 	const passed = rows.filter((r) => r.pass).length;
 	console.log(`\n${model}: ${passed}/${rows.length} passed, $${rows.reduce((n, r) => n + r.costUsd, 0).toFixed(4)}`);
+	if (REPEAT > 1) {
+		for (const c of cases) {
+			const runs = rows.filter((r) => r.case === c.id);
+			console.log(`  ${c.id}: ${runs.filter((r) => r.pass).length}/${runs.length}`);
+		}
+	}
 }
 const dir = new URL("../.tmp/evals/", import.meta.url);
 mkdirSync(dir, { recursive: true });

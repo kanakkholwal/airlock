@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ModelRef, Tier } from "../contracts/model";
+import { FinishAction } from "./finish";
 import { Level, WebRules } from "./permissions";
 import { cronIssue } from "./schedule";
 
@@ -23,6 +24,8 @@ export const AgentSpec = z.object({
 	permission: Level.default("basic"),
 	/** Sites the agent's web tools may visit or must avoid. */
 	web: WebRules,
+	/** What happens when a run ends (a webhook, an email to the person). Set by the person only. */
+	onFinish: z.array(FinishAction).max(5).default([]),
 	/** A catalog ref pins the model; otherwise the router picks from `tier`. */
 	model: ModelRef.optional(),
 	tier: Tier.default("smart"),

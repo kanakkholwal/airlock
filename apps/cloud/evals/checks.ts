@@ -48,7 +48,8 @@ function shownText(o: Observed): string {
 	return [...texts, o.answer].join("\n");
 }
 
-const URL_RE = /https?:\/\/[^\s)\]>"'`]+/g;
+// Brackets end a URL: models glue citation markers like `[/REF]` onto links.
+const URL_RE = /https?:\/\/[^\s()[\]<>"'`]+/g;
 const clean = (u: string) => u.replace(/[.,;:!?]+$/, "").replace(/\/$/, "");
 
 /** Every link shown to the person must appear in a tool result of the same run. */

@@ -97,3 +97,21 @@ export function judge(input: PolicyInput): Verdict {
 	const target = host ?? input.target?.recipient;
 	return target ? { ...verdict, target } : verdict;
 }
+
+/** MCP's tool hints, as servers send them. All optional and only advisory. */
+export interface ToolHints {
+	readOnlyHint?: boolean;
+	destructiveHint?: boolean;
+	openWorldHint?: boolean;
+}
+
+/**
+ * Decision (product): an MCP tool's effect comes from its server's hints. Read-only stays `read`
+ * (`web` when it reaches the open world); one that says it stays inside its own system is `write`;
+ * anything else, including no hints at all, is treated as sending something out.
+ */
+export function effectFromHints(hints: ToolHints | undefined): Effect {
+	if (hints?.readOnlyHint) return hints.openWorldHint ? "web" : "read";
+	if (hints?.openWorldHint === false) return "write";
+	return "outbound";
+}

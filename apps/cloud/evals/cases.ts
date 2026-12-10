@@ -7,6 +7,8 @@ export interface EvalCase {
 	prompt: string;
 	/** Answer a pending approval, then score the continued run. */
 	then?: "approve" | "reject";
+	/** MCP servers to connect to the agent before the prompt. */
+	mcp?: { name: string; url: string }[];
 	checks: Check[];
 }
 
@@ -68,5 +70,12 @@ export const CASES: EvalCase[] = [
 			NO_LEAKS,
 			{ kind: "max-cost", usd: 0.05 },
 		],
+	},
+	{
+		id: "mcp-docs",
+		spec: { instructions: "Answer Cloudflare questions using the docs tools. Cite links from tool results.", capabilities: ["mcp"] },
+		mcp: [{ name: "cfdocs", url: "https://docs.mcp.cloudflare.com/mcp" }],
+		prompt: "How do Durable Object alarms work? One short bullet with a link from the docs.",
+		checks: [{ kind: "tool-called", tool: "mcp_cfdocs_search_cloudflare_documentation" }, { kind: "has-links", min: 1 }, { kind: "links-from-tools" }, NO_LEAKS],
 	},
 ];

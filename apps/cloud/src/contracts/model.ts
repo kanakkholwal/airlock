@@ -22,7 +22,9 @@ const Rating = z.number().int().min(1).max(5);
 export const CatalogEntry = z.object({
 	ref: ModelRef,
 	name: z.string(),
+	/** Window the router budgets against; `max_context` is the model's own maximum. */
 	context: z.number().int().positive(),
+	max_context: z.number().int().positive(),
 	max_output: z.number().int().positive(),
 	caps: z.array(Cap),
 	speed: Rating,
@@ -31,6 +33,8 @@ export const CatalogEntry = z.object({
 	paid_plan: z.boolean(),
 	trains_on_data: z.boolean(),
 	local: z.object({ memoryBytes: z.number().nonnegative() }).optional(),
+	/** Labels for people, written by packages/catalog/scripts/profile.mjs. */
+	profile: z.object({ cost: z.string(), smartness: z.string(), heaviness: z.string() }).optional(),
 });
 export type CatalogEntry = z.infer<typeof CatalogEntry>;
 
@@ -39,11 +43,13 @@ export const LocalModel = z.object({
 	id: z.string(),
 	name: z.string(),
 	context: z.number().int().positive(),
+	max_context: z.number().int().positive(),
+	caps: z.array(Cap),
 	tags: z.array(z.string()).default([]),
 	speed: Rating.optional(),
 	intelligence: Rating.optional(),
 	/** Written by packages/catalog/scripts/profile.mjs, which mirrors the desktop's memory estimate. */
-	profile: z.object({ memory_bytes: z.number().nonnegative() }),
+	profile: z.object({ cost: z.string(), smartness: z.string(), heaviness: z.string(), memory_bytes: z.number().nonnegative() }),
 });
 export type LocalModel = z.infer<typeof LocalModel>;
 
