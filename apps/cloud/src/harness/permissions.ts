@@ -1,25 +1,23 @@
 import { z } from "zod";
+import shared from "../generated/permissions.json";
 
 /** How much an agent may do without asking. Chosen per agent by the person. */
 export const Level = z.enum(["read-only", "basic", "auto", "full"]);
 export type Level = z.infer<typeof Level>;
 
 /** What a tool does to the world. Every tool declares one; the level decides what each means. */
-export type Effect = "read" | "web" | "spend" | "write" | "outbound";
+export const Effect = z.enum(["read", "web", "spend", "write", "outbound"]);
+export type Effect = z.infer<typeof Effect>;
 
-export type Kind = "allow" | "ask" | "deny";
+export const Kind = z.enum(["allow", "ask", "deny"]);
+export type Kind = z.infer<typeof Kind>;
 
 /**
  * Decision (product, user 2026-12-10): levels like a coding agent's permission modes. read-only never
- * spends, changes or sends; basic asks before writing or sending (spending is capped by the run budget);
- * auto asks only before sending; full asks for nothing. Argument checks below can still tighten.
+ * spends, changes or sends; basic asks before writing or sending; auto asks only before sending; full
+ * asks for nothing. The matrix lives in packages/catalog/harness/permissions.json, shared with Rust.
  */
-const MATRIX: Record<Level, Record<Effect, Kind>> = {
-	"read-only": { read: "allow", web: "allow", spend: "deny", write: "deny", outbound: "deny" },
-	basic: { read: "allow", web: "allow", spend: "allow", write: "ask", outbound: "ask" },
-	auto: { read: "allow", web: "allow", spend: "allow", write: "allow", outbound: "ask" },
-	full: { read: "allow", web: "allow", spend: "allow", write: "allow", outbound: "allow" },
-};
+const MATRIX = z.record(Level, z.record(Effect, Kind)).parse(shared.matrix) as Record<Level, Record<Effect, Kind>>;
 
 export const WebRules = z
 	.object({

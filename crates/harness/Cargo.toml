@@ -1,0 +1,21 @@
+[package]
+name = "airlock-harness"
+version = "0.1.0"
+edition = "2021"
+description = "Airlock's agent harness core: permission levels, thread storage contracts and adapters."
+license = "MIT"
+publish = false
+
+# Decision (architecture, 2026-12-10): no async runtime in the core, so this builds for wasm32
+# (a later Rust Worker) as well as the desktop. Platform I/O comes in through traits; SQLite is an
+# optional adapter because rusqlite does not target wasm.
+[features]
+default = []
+sqlite = ["dep:rusqlite"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = "2"
+rusqlite = { version = "0.37", features = ["bundled"], optional = true }

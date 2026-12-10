@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "levels": ["read-only", "basic", "auto", "full"],
+  "effects": {
+    "read": "Reads the agent's own data or the model's knowledge.",
+    "web": "Fetches public pages or searches the web.",
+    "spend": "Costs money beyond the run itself, such as starting helper agents.",
+    "write": "Changes something the person owns.",
+    "outbound": "Sends something to someone else."
+  },
+  "matrix": {
+    "read-only": { "read": "allow", "web": "allow", "spend": "deny", "write": "deny", "outbound": "deny" },
+    "basic": { "read": "allow", "web": "allow", "spend": "allow", "write": "ask", "outbound": "ask" },
+    "auto": { "read": "allow", "web": "allow", "spend": "allow", "write": "allow", "outbound": "ask" },
+    "full": { "read": "allow", "web": "allow", "spend": "allow", "write": "allow", "outbound": "allow" }
+  },
+  "cases": [
+    { "level": "read-only", "effect": "write", "expect": "deny", "rule": "level:read-only" },
+    { "level": "basic", "effect": "write", "expect": "ask", "rule": "level:basic" },
+    { "level": "auto", "effect": "outbound", "expect": "ask", "rule": "level:auto" },
+    { "level": "full", "effect": "outbound", "expect": "allow", "rule": "level:full" },
+    { "level": "basic", "effect": "write", "setting": "allow", "expect": "allow", "rule": "tool-setting" },
+    { "level": "basic", "effect": "outbound", "setting": "allow", "expect": "ask", "rule": "level:basic" },
+    { "level": "read-only", "effect": "write", "setting": "allow", "expect": "deny", "rule": "level:read-only" },
+    { "level": "full", "effect": "outbound", "setting": "deny", "expect": "deny", "rule": "tool-setting" },
+    { "level": "full", "effect": "web", "url": "https://news.example.com/a", "block": ["example.com"], "expect": "deny", "rule": "web.block", "target": "news.example.com" },
+    { "level": "full", "effect": "web", "url": "https://other.org/", "allow": ["example.com"], "expect": "ask", "rule": "web.allow", "target": "other.org" },
+    { "level": "full", "effect": "web", "url": "https://docs.example.com/", "allow": ["example.com"], "expect": "allow", "rule": "level:full", "target": "docs.example.com" },
+    { "level": "read-only", "effect": "web", "url": "https://other.org/", "allow": ["example.com"], "setting": "deny", "expect": "deny", "rule": "tool-setting", "target": "other.org" },
+    { "level": "basic", "effect": "outbound", "recipient": "a@b.co", "expect": "ask", "rule": "level:basic", "target": "a@b.co" }
+  ],
+  "hints": [
+    { "hints": { "readOnlyHint": true }, "effect": "read" },
+    { "hints": { "readOnlyHint": true, "openWorldHint": true }, "effect": "web" },
+    { "hints": { "openWorldHint": false }, "effect": "write" },
+    { "hints": { "destructiveHint": true }, "effect": "outbound" },
+    { "hints": {}, "effect": "outbound" }
+  ]
+}

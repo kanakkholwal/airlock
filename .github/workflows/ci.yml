@@ -61,3 +61,25 @@ jobs:
       - name: Compile
         working-directory: apps/desktop/src-tauri
         run: cargo check --locked --lib
+
+  harness:
+    name: Harness crate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/harness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: crates/harness
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-features --all-targets -- -D warnings
+      # The shared cases in packages/catalog/harness/*.json run here and in apps/cloud's tests.
+      - run: cargo test --locked --all-features
+      # The core must stay buildable for a Rust Worker: no SQLite, no async runtime.
+      - run: cargo build --locked --target wasm32-unknown-unknown

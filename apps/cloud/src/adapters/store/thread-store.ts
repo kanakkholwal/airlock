@@ -1,5 +1,6 @@
 import type { RunEvent } from "../../contracts/events";
 import type { StoredMessage } from "../../contracts/message";
+import schema from "../../generated/store-schema.json";
 import type { ApprovalRecord, ApprovalStatus, RunRecord, ThreadStore } from "../../ports";
 
 type Value = string | number | boolean | null;
@@ -16,19 +17,9 @@ export function migrate(sql: Sql): void {
 		sql`DROP TABLE IF EXISTS run_events`;
 		sql`DROP TABLE IF EXISTS tool_calls`;
 	}
-	sql`CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, threadId TEXT NOT NULL, role TEXT NOT NULL, body TEXT NOT NULL,
-		model TEXT, usage TEXT, runId TEXT, origin TEXT, createdAt TEXT NOT NULL)`;
 	if (msgCols.length && msgCols.includes("body") && !msgCols.includes("origin")) sql`ALTER TABLE messages ADD COLUMN origin TEXT`;
-	sql`CREATE INDEX IF NOT EXISTS messages_thread ON messages (threadId)`;
-	sql`CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, threadId TEXT NOT NULL, parentRunId TEXT, trigger TEXT NOT NULL,
-		model TEXT NOT NULL, status TEXT NOT NULL, usage TEXT NOT NULL, startedAt TEXT NOT NULL, endedAt TEXT, error TEXT)`;
-	sql`CREATE INDEX IF NOT EXISTS runs_parent ON runs (parentRunId)`;
-	sql`CREATE TABLE IF NOT EXISTS run_events (seq INTEGER PRIMARY KEY AUTOINCREMENT, runId TEXT NOT NULL, type TEXT NOT NULL,
-		data TEXT NOT NULL, at TEXT NOT NULL)`;
-	sql`CREATE INDEX IF NOT EXISTS run_events_run ON run_events (runId)`;
-	sql`CREATE TABLE IF NOT EXISTS approvals (approvalId TEXT PRIMARY KEY, toolCallId TEXT NOT NULL, runId TEXT NOT NULL,
-		threadId TEXT NOT NULL, tool TEXT NOT NULL, args TEXT NOT NULL, status TEXT NOT NULL, output TEXT)`;
-	sql`CREATE INDEX IF NOT EXISTS approvals_thread ON approvals (threadId, toolCallId)`;
+	// Shared with crates/harness through packages/catalog/harness/store-schema.json.
+	for (const statement of schema.statements) sql(Object.assign([statement], { raw: [statement] }));
 }
 
 interface MessageRow {

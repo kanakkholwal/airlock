@@ -7,7 +7,7 @@
     "dev": "pnpm db:migrate && wrangler dev",
     "deploy": "wrangler deploy",
     "catalog:sync": "node scripts/sync-catalog.mjs",
-    "check": "tsc --noEmit && tsc --noEmit -p evals",
+    "check": "tsc --noEmit && tsc --noEmit -p evals && tsc --noEmit -p test/node",
     "test": "vitest run",
     "eval": "node evals/run.ts",
     "types": "wrangler types",

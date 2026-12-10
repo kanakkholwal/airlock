@@ -2,12 +2,48 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { runAgent, type TurnDeps } from "../src/harness/agent";
 import { createHarness } from "../src/harness/harness";
-import { judge, type Effect, type Level } from "../src/harness/permissions";
+import shared from "../../../packages/catalog/harness/permissions.json";
+import copy from "../src/generated/permissions.json";
+import { Effect, effectFromHints, judge, Kind, Level } from "../src/harness/permissions";
 import { AgentSpec } from "../src/harness/spec";
 import agents from "../src/plugins/agents";
 import { call, entry, hub, logged, memoryStore, mockModel, type Script, say } from "./fakes";
 
 const web = { allow: [], block: [] };
+
+const SharedCase = z.object({
+	level: Level,
+	effect: Effect,
+	setting: Kind.optional(),
+	url: z.string().optional(),
+	recipient: z.string().optional(),
+	allow: z.array(z.string()).default([]),
+	block: z.array(z.string()).default([]),
+	expect: Kind,
+	rule: z.string(),
+	target: z.string().optional(),
+});
+
+// The same file drives crates/harness tests, so both implementations agree case by case.
+describe("shared permission cases (packages/catalog/harness/permissions.json)", () => {
+	it("the generated copy is current", () => expect(copy).toEqual(shared));
+	for (const raw of shared.cases) {
+		const c = SharedCase.parse(raw);
+		it(`${c.level} ${c.effect}${c.setting ? ` setting=${c.setting}` : ""}${c.url ? ` ${c.url}` : ""} -> ${c.expect}`, () => {
+			const verdict = judge({
+				level: c.level,
+				effect: c.effect,
+				...(c.setting ? { setting: c.setting } : {}),
+				web: { allow: c.allow, block: c.block },
+				target: { ...(c.url ? { url: c.url } : {}), ...(c.recipient ? { recipient: c.recipient } : {}) },
+			});
+			expect({ kind: verdict.kind, rule: verdict.rule, target: verdict.target }).toEqual({ kind: c.expect, rule: c.rule, target: c.target });
+		});
+	}
+	it("MCP hints map to effects", () => {
+		for (const h of shared.hints) expect(effectFromHints(h.hints)).toBe(h.effect);
+	});
+});
 const kind = (level: Level, effect: Effect, setting?: "allow" | "ask" | "deny") => judge({ level, effect, web, ...(setting ? { setting } : {}) }).kind;
 
 describe("permission levels", () => {
