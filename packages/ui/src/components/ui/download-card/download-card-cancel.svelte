@@ -1,20 +1,19 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Button from "../button/button.svelte";
+import { DOWNLOAD_ACTION_GLYPH } from "./icons";
 import { getDownloadCard } from "./context";
+import DownloadCardAction from "./download-card-action.svelte";
 
-/** Renders only while downloading and when a handler is given; cancelling a check is not offered. */
+/** Renders until the download finishes or fails, and only with a handler. */
 let {
-	onclick,
-	class: classProp,
+	onCancel,
 	children,
-}: { onclick?: () => void; class?: string; children?: Snippet } = $props();
+	class: classProp,
+}: { onCancel?: () => void; children?: Snippet; class?: string } = $props();
 
-const card = getDownloadCard();
+const card = getDownloadCard("DownloadCardCancel");
 </script>
 
-{#if onclick && card.phase === "downloading"}
-	<Button data-slot="download-card-cancel" size="sm" variant="ghost" class={classProp} {onclick}>
-		{#if children}{@render children()}{:else}Cancel{/if}
-	</Button>
+{#if onCancel && card.status !== "done" && card.status !== "failed"}
+	<DownloadCardAction data-slot="download-card-cancel" label="Cancel" glyph={DOWNLOAD_ACTION_GLYPH.cancel} onclick={onCancel} {children} class={classProp} />
 {/if}

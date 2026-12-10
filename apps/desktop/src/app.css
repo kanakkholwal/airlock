@@ -637,6 +637,31 @@
 			opacity: 1;
 		}
 	}
+	--button-info-active: var(--button-info-active);
+	--button-info-hover: var(--button-info-hover);
+	--button-info: var(--button-info);
+	--button-warning-active: var(--button-warning-active);
+	--button-warning-hover: var(--button-warning-hover);
+	--button-warning: var(--button-warning);
+	--button-success-active: var(--button-success-active);
+	--button-success-hover: var(--button-success-hover);
+	--button-success: var(--button-success);
+	--button-destructive-active: var(--button-destructive-active);
+	--button-destructive-hover: var(--button-destructive-hover);
+	--button-destructive: var(--button-destructive);
+	--button-primary-active: var(--button-primary-active);
+	--button-primary-hover: var(--button-primary-hover);
+	--button-primary: var(--button-primary);
+	--secondary-active: var(--secondary-active);
+	--secondary-hover: var(--secondary-hover);
+	--menu-radius: var(--menu-radius);
+	--field-invalid-focus: var(--field-invalid-focus);
+	--field-invalid: var(--field-invalid);
+	--field-focus-edge: var(--field-focus-edge);
+	--field-focus: var(--field-focus);
+	--field-shadow-hover: var(--field-shadow-hover);
+	--field-lift: var(--field-lift);
+	--button-shadow: var(--button-shadow);
 }
 
 @layer base {
@@ -722,6 +747,10 @@
 		}
 		.radio-dot {
 			transition: none;
+		}
+		.text-transition-unit {
+			animation-name: fade-in;
+			filter: none;
 		}
 	}
 	.group\/slider:has([data-slot="slider-thumb"]:is([data-active], [data-dragging])) .slider-glide {
@@ -1161,6 +1190,31 @@ body {
 	--glass-border: oklch(15% 0 0 / 0.08);
 	--gradient-bg: linear-gradient(135deg, oklch(100% 0 0) 0%, oklch(96% 0.008 210) 100%);
 	--gradient-accent: linear-gradient( to right, oklch(72% 0.18 195) 0%, oklch(68% 0.22 295) 100% );
+	--button-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+	--field-lift: 0 1px 1px -1px rgb(0 0 0 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+	--field-shadow-hover: 0 0 0 0.5px var(--field-edge-hover), var(--field-lift);
+	--field-focus: 0 0 0 0.5px color-mix(in oklab, var(--ring) 76%, transparent), 0 0 0 2px color-mix(in oklab, var(--ring) 35%, transparent);
+	--field-focus-edge: 0 0 0 1px var(--ring), var(--field-lift);
+	--field-invalid: 0 0 0 0.5px var(--destructive), var(--field-lift);
+	--field-invalid-focus: 0 0 0 0.5px var(--destructive), 0 0 0 2px color-mix(in oklab, var(--destructive) 35%, transparent);
+	--menu-radius: calc(var(--radius) + 2px);
+	--secondary-hover: color-mix(in oklab, var(--secondary) 92%, var(--foreground));
+	--secondary-active: color-mix(in oklab, var(--secondary) 86%, var(--foreground));
+	--button-primary: linear-gradient( 180deg, color-mix(in srgb-linear, var(--primary) 95%, white), color-mix(in srgb-linear, var(--primary) 86%, black) );
+	--button-primary-hover: linear-gradient( 180deg, var(--primary), color-mix(in srgb-linear, var(--primary) 74%, black) );
+	--button-primary-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--primary) 86%, black), color-mix(in srgb-linear, var(--primary) 70%, black) );
+	--button-destructive: linear-gradient( 180deg, var(--destructive), color-mix(in srgb-linear, var(--destructive) 84%, black) );
+	--button-destructive-hover: linear-gradient( 180deg, color-mix(in srgb-linear, var(--destructive) 90%, black), color-mix(in srgb-linear, var(--destructive) 70%, black) );
+	--button-destructive-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--destructive) 80%, black), color-mix(in srgb-linear, var(--destructive) 64%, black) );
+	--button-success: linear-gradient( 180deg, color-mix(in srgb-linear, var(--success) 90%, white), color-mix(in srgb-linear, var(--success) 94%, black) );
+	--button-success-hover: linear-gradient(180deg, var(--success), color-mix(in srgb-linear, var(--success) 90%, black));
+	--button-success-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--success) 92%, black), color-mix(in srgb-linear, var(--success) 84%, black) );
+	--button-warning: linear-gradient( 180deg, color-mix(in srgb-linear, var(--warning) 90%, white), color-mix(in srgb-linear, var(--warning) 94%, black) );
+	--button-warning-hover: linear-gradient(180deg, var(--warning), color-mix(in srgb-linear, var(--warning) 90%, black));
+	--button-warning-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--warning) 92%, black), color-mix(in srgb-linear, var(--warning) 84%, black) );
+	--button-info: linear-gradient(180deg, var(--info), color-mix(in srgb-linear, var(--info) 86%, black));
+	--button-info-hover: linear-gradient( 180deg, color-mix(in srgb-linear, var(--info) 90%, black), color-mix(in srgb-linear, var(--info) 70%, black) );
+	--button-info-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--info) 80%, black), color-mix(in srgb-linear, var(--info) 64%, black) );
 }
 .dark {
 	--sidebar: oklch(14% 0.002 265);
@@ -1219,6 +1273,31 @@ body {
 	--glass-border: rgb(255 255 255 / 0.08);
 	--gradient-bg: linear-gradient(135deg, oklch(17% 0.002 265) 0%, oklch(21% 0.008 210) 100%);
 	--gradient-accent: linear-gradient( to right, oklch(80% 0.18 195) 0%, oklch(72% 0.18 295) 100% );
+	--button-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.18);
+	--field-lift: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+	--field-shadow: 0 0 0 0.5px var(--field-edge), var(--field-lift);
+	--field-shadow-hover: 0 0 0 0.5px var(--field-edge-hover), var(--field-lift);
+	--field-focus: 0 0 0 0.5px var(--ring), 0 0 0 2px color-mix(in oklab, var(--ring) 50%, transparent);
+	--field-focus-edge: 0 0 0 1px var(--ring), var(--field-lift);
+	--field-invalid: 0 0 0 0.5px var(--destructive), var(--field-lift);
+	--field-invalid-focus: 0 0 0 0.5px var(--destructive), 0 0 0 2px color-mix(in oklab, var(--destructive) 50%, transparent);
+	--secondary-hover: color-mix(in oklab, var(--secondary) 92%, var(--foreground));
+	--secondary-active: color-mix(in oklab, var(--secondary) 86%, var(--foreground));
+	--button-primary: linear-gradient( 180deg, color-mix(in srgb-linear, var(--primary) 95%, white), color-mix(in srgb-linear, var(--primary) 86%, black) );
+	--button-primary-hover: linear-gradient( 180deg, var(--primary), color-mix(in srgb-linear, var(--primary) 74%, black) );
+	--button-primary-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--primary) 86%, black), color-mix(in srgb-linear, var(--primary) 70%, black) );
+	--button-destructive: linear-gradient( 180deg, var(--destructive), color-mix(in srgb-linear, var(--destructive) 84%, black) );
+	--button-destructive-hover: linear-gradient( 180deg, color-mix(in srgb-linear, var(--destructive) 90%, black), color-mix(in srgb-linear, var(--destructive) 70%, black) );
+	--button-destructive-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--destructive) 80%, black), color-mix(in srgb-linear, var(--destructive) 64%, black) );
+	--button-success: linear-gradient( 180deg, color-mix(in srgb-linear, var(--success) 90%, white), color-mix(in srgb-linear, var(--success) 94%, black) );
+	--button-success-hover: linear-gradient(180deg, var(--success), color-mix(in srgb-linear, var(--success) 90%, black));
+	--button-success-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--success) 92%, black), color-mix(in srgb-linear, var(--success) 84%, black) );
+	--button-warning: linear-gradient( 180deg, color-mix(in srgb-linear, var(--warning) 90%, white), color-mix(in srgb-linear, var(--warning) 94%, black) );
+	--button-warning-hover: linear-gradient(180deg, var(--warning), color-mix(in srgb-linear, var(--warning) 90%, black));
+	--button-warning-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--warning) 92%, black), color-mix(in srgb-linear, var(--warning) 84%, black) );
+	--button-info: linear-gradient(180deg, var(--info), color-mix(in srgb-linear, var(--info) 86%, black));
+	--button-info-hover: linear-gradient( 180deg, color-mix(in srgb-linear, var(--info) 90%, black), color-mix(in srgb-linear, var(--info) 70%, black) );
+	--button-info-active: linear-gradient( 180deg, color-mix(in srgb-linear, var(--info) 80%, black), color-mix(in srgb-linear, var(--info) 64%, black) );
 }
 
 /* Vaul turns text selection off for the whole drawer so a drag can never start a selection.

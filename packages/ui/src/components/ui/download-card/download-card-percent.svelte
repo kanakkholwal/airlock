@@ -1,19 +1,23 @@
 <script lang="ts">
-import type { Snippet } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../../../lib/cn.js";
+import RollingDigits from "../../text/rolling-digits/rolling-digits.svelte";
 import { downloadCard } from "./variants";
 import { getDownloadCard } from "./context";
 
-/** The share done, or "Checking" while the file is verified; children replace either. */
-let { class: classProp, children }: { class?: string; children?: Snippet } = $props();
+/** The live step's share as a rolling figure; hidden while unmeasured, queued or done. */
+let { class: classProp, ...rest }: { class?: string } & HTMLAttributes<HTMLSpanElement> =
+	$props();
 
-const card = getDownloadCard();
+const card = getDownloadCard("DownloadCardPercent");
 </script>
 
-<span data-slot="download-card-percent" class={cn(downloadCard().percent(), classProp)}>
-	{#if children}
-		{@render children()}
-	{:else}
-		{card.phase === "checking" ? "Checking" : `${Math.round(card.percent)}%`}
-	{/if}
-</span>
+{#if card.percent !== undefined && card.status !== "queued" && card.status !== "done"}
+	<span
+		{...rest}
+		data-slot="download-card-percent"
+		aria-hidden="true"
+		class={cn(downloadCard({ status: card.status }).percent(), classProp)}
+		><RollingDigits value={Math.floor(card.percent)} variant="odometer" coalesce startOnView={false} />%</span
+	>
+{/if}

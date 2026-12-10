@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "#lib/cn.js";
+import { cn } from "../../../lib/cn.js";
 
 let {
 	children,
@@ -13,7 +13,7 @@ let {
 <div
 	{...rest}
 	data-slot="dropdown-menu-label"
-	class={cn("px-2.5 py-1.5 font-medium text-muted-foreground text-xs", classProp)}
+	class={cn("px-2 py-1.5 font-medium text-muted-foreground text-xs", classProp)}
 >
 	{@render children?.()}
 </div>

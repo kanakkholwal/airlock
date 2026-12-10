@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "#lib/cn.js";
+import { cn } from "../../../lib/cn.js";
 
 let {
 	children,
@@ -10,6 +10,6 @@ let {
 }: { children?: Snippet; class?: string } & HTMLAttributes<HTMLDivElement> = $props();
 </script>
 
-<div {...rest} data-slot="card-content" class={cn("px-6", classProp)}>
+<div {...rest} data-slot="card-content" class={cn("px-4", classProp)}>
 	{@render children?.()}
 </div>

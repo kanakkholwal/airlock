@@ -47,7 +47,7 @@ export const tabsFrame = tv({
 			},
 		},
 		size: {
-			sm: { list: "h-8", trigger: "gap-1.5 px-2.5 text-xs [&_svg]:size-3.5" },
+			sm: { list: "h-8", trigger: "gap-1.5 px-2.5 text-md [&_svg]:size-3.5" },
 			default: { list: "h-9", trigger: "gap-2 px-3 text-sm [&_svg]:size-4" },
 			lg: { list: "h-10", trigger: "gap-2 px-3.5 text-sm [&_svg]:size-4" },
 			xl: { list: "h-12", trigger: "gap-2 px-4 text-base [&_svg]:size-4.5" },
@@ -55,7 +55,7 @@ export const tabsFrame = tv({
 		// Vertical lists grow with their triggers; the marker follows on both axes.
 		orientation: {
 			horizontal: {},
-			vertical: { list: "h-auto w-full flex-col", trigger: "justify-start" },
+			vertical: { list: "h-auto w-full flex-col rounded", trigger: "justify-start" },
 		},
 		// A short hairline between neighbours, hidden beside the selected tab and after the last.
 		divided: {
@@ -69,6 +69,21 @@ export const tabsFrame = tv({
 		},
 	},
 	compoundVariants: [
+		// Stacked, a full-round track turns into an oval: use the card radius, rows concentric inside it.
+		{
+			variant: "segment",
+			orientation: "vertical",
+			class: {
+				list: "rounded-2xl",
+				trigger: "rounded-xl",
+				indicator: "inset-x-1 rounded-xl",
+			},
+		},
+		{
+			variant: "pill",
+			orientation: "vertical",
+			class: { trigger: "rounded-xl", indicator: "inset-x-0 rounded-xl" },
+		},
 		// An edge rule has no vertical form, so selection reads from the trigger text alone.
 		{
 			variant: ["underline", "enclosed"],

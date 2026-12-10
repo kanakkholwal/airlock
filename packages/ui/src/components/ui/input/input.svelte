@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLInputAttributes } from "svelte/elements";
-import { cn } from "#lib/cn.js";
+import { cn } from "../../../lib/cn.js";
 import { type InputSize, type InputVariant, input } from "./variants";
 
 type Props = {
@@ -19,7 +19,7 @@ let {
 	ref = $bindable(null),
 	class: classProp,
 	size = "default",
-	variant = "outline",
+	variant = "ring",
 	invalid = false,
 	...rest
 }: Props = $props();

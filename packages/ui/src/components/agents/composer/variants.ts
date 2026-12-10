@@ -27,7 +27,7 @@ export const composer = tv({
 			"inline-flex min-w-0 max-w-52 items-center gap-1 rounded-full font-medium text-muted-foreground text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[popup-open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] motion-reduce:transition-none [&>span]:truncate",
 		modelContent: "w-56 gap-0 p-1",
 		modelItem:
-			"w-full flex-row-reverse items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-colors duration-(--duration-fast) ease-(--ease-ui-out) has-[[data-checked]]:bg-foreground/[0.06] has-[[data-state=checked]]:bg-foreground/[0.06] motion-reduce:transition-none",
+			"w-full flex-row-reverse items-center justify-between rounded-md px-2 py-1.5 text-md transition-colors duration-(--duration-fast) ease-(--ease-ui-out) has-[[data-checked]]:bg-foreground/[0.06] has-[[data-state=checked]]:bg-foreground/[0.06] motion-reduce:transition-none",
 		effort:
 			"mt-1 flex flex-col gap-1.5 border-foreground/10 border-t px-2 pt-2 pb-1 text-sm",
 		effortHeader: "flex items-baseline gap-1.5 text-muted-foreground text-sm",
@@ -41,20 +41,21 @@ export const composer = tv({
 		submit: "shrink-0 rounded-full disabled:opacity-40",
 		submitIcon:
 			"grid place-items-center transition-[opacity,translate,scale] duration-(--duration-fast) ease-(--ease-spring-snappy) starting:translate-y-[3px] starting:scale-80 starting:opacity-0 motion-reduce:transition-none",
-		menu: "w-max min-w-64",
+		menu: "w-max min-w-48",
 		menuLabel:
 			"flex items-center justify-between gap-4 px-2 pt-1.5 pb-1 [&:not(:first-child)]:mt-2 font-medium text-muted-foreground text-xs [&_a]:font-normal [&_a]:transition-colors [&_a:hover]:text-foreground",
 		// A row holds title and hint inline; wrapped in ComposerMenuText they stack, icon on the first line.
 		menuRow:
-			"items-center justify-start gap-3 has-[[data-slot=composer-menu-text]]:items-start has-[[data-slot=composer-menu-text]]:py-2",
+			"items-center justify-start gap-2.5 has-[[data-slot=composer-menu-text]]:items-start",
 		// The current choice gets a trailing check; a second filled row would read like hover.
 		menuCheck: "ms-auto size-4 shrink-0 self-center text-foreground",
 		menuIcon:
-			"grid h-5 w-5 shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+			"grid size-5 shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
 		menuText:
-			"grid min-w-0 [&>[data-slot=composer-menu-hint]]:ms-0 gap-0.5 [&>[data-slot=composer-menu-hint]]:text-xs [&>[data-slot=composer-menu-hint]]:leading-4",
-		menuTitle: "whitespace-nowrap font-medium text-foreground text-sm leading-5",
-		menuHint: "ms-0.5 whitespace-nowrap text-muted-foreground text-sm leading-5",
+			"grid min-w-0 [&>[data-slot=composer-menu-hint]]:ms-0 [&>[data-slot=composer-menu-hint]]:leading-4",
+		menuTitle: "whitespace-nowrap text-foreground text-md leading-5",
+		menuHint:
+			"ms-0.5 whitespace-nowrap text-muted-foreground text-xs tabular-nums leading-5",
 	},
 	variants: {
 		/** `framed` is Card's rim around a body; `plain` a white card on a hairline; `bare` floats on the overlay shadow; `split` frames only the field. */

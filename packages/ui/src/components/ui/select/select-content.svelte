@@ -1,8 +1,8 @@
 <script lang="ts">
 import { Select as SelectPrimitive } from "bits-ui";
-import { cn } from "#lib/cn.js";
-import { menu } from "#lib/menu.js";
-import { ANCHORED } from "#lib/anchor.js";
+import { cn } from "../../../lib/cn.js";
+import { menu } from "../../../lib/menu.js";
+import { ANCHORED } from "../../../lib/anchor.js";
 import type { SelectContentSize } from "./variants";
 import { getSelectSize } from "./context";
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "#lib/cn.js";
+import { cn } from "../../../lib/cn.js";
 import { type CardVariant, cardFrame } from "./variants";
 import { type CardWellFooter, setCardWell } from "./context";
 
@@ -45,7 +45,7 @@ if (variant === "well")
 		</div>
 		{#if footer}
 			{@const { children: footerChildren, class: footerClass, ...footerRest } = footer}
-			<div {...footerRest} data-slot="card-footer" class={cn("flex items-center gap-2 px-6 [.border-t]:pt-6", footerClass)}>
+			<div {...footerRest} data-slot="card-footer" class={cn("flex items-center gap-2 px-4 [.border-t]:pt-4", footerClass)}>
 				{@render footerChildren?.()}
 			</div>
 		{/if}

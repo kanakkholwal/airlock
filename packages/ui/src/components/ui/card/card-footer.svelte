@@ -1,7 +1,7 @@
 <script lang="ts">
 import { type Snippet, untrack } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "#lib/cn.js";
+import { cn } from "../../../lib/cn.js";
 import { getCardWell } from "./context";
 
 let {
@@ -23,7 +23,7 @@ $effect(() => {
 </script>
 
 {#if !well}
-	<div {...rest} data-slot="card-footer" class={cn("flex items-center gap-2 px-6 [.border-t]:pt-6", classProp)}>
+	<div {...rest} data-slot="card-footer" class={cn("flex items-center gap-2 px-4 [.border-t]:pt-4", classProp)}>
 		{@render children?.()}
 	</div>
 {/if}

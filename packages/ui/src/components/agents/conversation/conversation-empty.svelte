@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import Empty from "#lib/components/ui/empty/empty.svelte";
-import { cn } from "#lib/cn.js";
+import Empty from "../../ui/empty/empty.svelte";
+import { cn } from "../../../lib/cn.js";
 
 let { class: classProp, ...rest }: ComponentProps<typeof Empty> = $props();
 </script>

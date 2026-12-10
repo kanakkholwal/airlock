@@ -1,32 +1,31 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../../../lib/cn.js";
-import { formatBytes, formatEta, formatSpeed } from "./format";
+import TextTransition from "../../text/text-transition/text-transition.svelte";
+import { downloadDetail, downloadPhase } from "./format";
 import { downloadCard } from "./variants";
 import { getDownloadCard } from "./context";
 
-/** "12 MB of 80 MB · 4 MB/s · 17 s left"; children replace it. */
-let { class: classProp, children }: { class?: string; children?: Snippet } = $props();
+/** The phase, animated only when the step or status changes, then the live figures. */
+let {
+	children,
+	class: classProp,
+	...rest
+}: {
+	children?: Snippet;
+	class?: string;
+} & HTMLAttributes<HTMLParagraphElement> = $props();
 
-const card = getDownloadCard();
-const eta = $derived(
-	formatEta(Math.max(0, card.total - card.downloaded), card.bytesPerSecond),
-);
-const text = $derived(
-	card.phase === "checking"
-		? "Making sure the file is intact"
-		: card.total > 0
-			? [
-					`${formatBytes(card.downloaded)} of ${formatBytes(card.total)}`,
-					card.bytesPerSecond > 0 ? formatSpeed(card.bytesPerSecond) : "",
-					eta,
-				]
-					.filter(Boolean)
-					.join(" · ")
-			: "Starting",
-);
+const card = getDownloadCard("DownloadCardStats");
+const s = $derived(downloadCard({ status: card.status }));
+const detail = $derived(downloadDetail(card));
 </script>
 
-<p data-slot="download-card-stats" class={cn(downloadCard().stats(), classProp)}>
-	{#if children}{@render children()}{:else}{text}{/if}
+<p {...rest} data-slot="download-card-stats" class={cn(s.stats(), classProp)}>
+	{#if children}
+		{@render children()}
+	{:else}
+		<TextTransition text={downloadPhase(card)} variant="shared-axis-y" class={s.phase()} />{#if detail}{` · ${detail}`}{/if}
+	{/if}
 </p>

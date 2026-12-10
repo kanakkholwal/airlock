@@ -1,6 +1,6 @@
 <script lang="ts">
 import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
-import { cn } from "#lib/cn.js";
+import { cn } from "../../../lib/cn.js";
 import { dropdownMenuTrigger } from "./context";
 
 let { class: classProp, ...rest }: DropdownMenuPrimitive.TriggerProps = $props();

@@ -1,11 +1,19 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../../../lib/cn.js";
 import { downloadCard } from "./variants";
 
-let { class: classProp, children }: { class?: string; children?: Snippet } = $props();
+let {
+	children,
+	class: classProp,
+	...rest
+}: {
+	children?: Snippet;
+	class?: string;
+} & HTMLAttributes<HTMLParagraphElement> = $props();
 </script>
 
-<p data-slot="download-card-title" class={cn(downloadCard().title(), classProp)}>
+<p {...rest} data-slot="download-card-title" class={cn(downloadCard().title(), classProp)}>
 	{@render children?.()}
 </p>

@@ -29,6 +29,7 @@ let {
 	size = "default",
 	onAttach,
 	pasteFormat = "plain",
+	clearOnSubmit = true,
 	class: classProp,
 	children,
 	...rest
@@ -53,6 +54,8 @@ let {
 	onAttach?: (files: File[]) => void;
 	/** `plain` pastes text only; `markdown` keeps bold, links, lists and code from rich text. */
 	pasteFormat?: ComposerPasteFormat;
+	/** Empty the field after a send; turn it off where people refine the same prompt. */
+	clearOnSubmit?: boolean;
 } = $props();
 
 const styles = $derived(composer({ variant, size, status }));
@@ -85,7 +88,7 @@ function submitDraft() {
 			end: m.end - lead,
 		})),
 	});
-	setDraft({ text: "", mentions: [] });
+	if (clearOnSubmit) setDraft({ text: "", mentions: [] });
 }
 
 setComposer({

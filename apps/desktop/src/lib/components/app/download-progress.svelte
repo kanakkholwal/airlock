@@ -1,16 +1,18 @@
 <script lang="ts">
   import {
     DownloadCard,
+    DownloadCardActions,
     DownloadCardCancel,
-    DownloadCardDetail,
+    DownloadCardContent,
+    DownloadCardDescription,
     DownloadCardFooter,
     DownloadCardHeader,
-    DownloadCardIcon,
-    DownloadCardPercent,
+    DownloadCardMedia,
     DownloadCardProgress,
     DownloadCardStats,
     DownloadCardText,
     DownloadCardTitle,
+    type DownloadStep,
   } from "@airlock/ui/components/ui/download-card/index.js";
 
   // One place that turns Airlock's download state into the Baby UI Download Card, so every
@@ -35,28 +37,39 @@
     /** Inside a card that already names the file: just the bar and the numbers. */
     compact?: boolean;
   } = $props();
+
+  // Verifying has no measurable progress, so its step has no unit and the bar runs indeterminate.
+  const steps: DownloadStep[] = [
+    { id: "download", label: "Download", unit: "bytes" },
+    { id: "verify", label: "Verify" },
+  ];
+  const verifying = $derived(phase === "verifying");
 </script>
 
 <DownloadCard
-  {downloaded}
-  {total}
-  {bytesPerSecond}
-  phase={phase === "verifying" ? "checking" : "downloading"}
-  variant={compact ? "compact" : "default"}
+  {steps}
+  step={verifying ? "verify" : "download"}
+  value={verifying ? undefined : downloaded}
+  max={verifying ? undefined : total}
+  rate={verifying ? undefined : bytesPerSecond}
+  variant={compact ? "plain" : "framed"}
 >
-  {#if !compact}
-    <DownloadCardHeader>
-      <DownloadCardIcon />
-      <DownloadCardText>
-        <DownloadCardTitle>{title}</DownloadCardTitle>
-        {#if detail}<DownloadCardDetail>{detail}</DownloadCardDetail>{/if}
-      </DownloadCardText>
-      <DownloadCardPercent />
-    </DownloadCardHeader>
-  {/if}
-  <DownloadCardProgress label={title} />
+  <DownloadCardContent>
+    {#if !compact}
+      <DownloadCardHeader>
+        <DownloadCardMedia />
+        <DownloadCardText>
+          <DownloadCardTitle>{title}</DownloadCardTitle>
+          {#if detail}<DownloadCardDescription>{detail}</DownloadCardDescription>{/if}
+        </DownloadCardText>
+      </DownloadCardHeader>
+    {/if}
+    <DownloadCardProgress label={title} />
+  </DownloadCardContent>
   <DownloadCardFooter>
     <DownloadCardStats />
-    {#if oncancel}<DownloadCardCancel onclick={oncancel} />{/if}
+    {#if oncancel}
+      <DownloadCardActions><DownloadCardCancel onCancel={oncancel} /></DownloadCardActions>
+    {/if}
   </DownloadCardFooter>
 </DownloadCard>

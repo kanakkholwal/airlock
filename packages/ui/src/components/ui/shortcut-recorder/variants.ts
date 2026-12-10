@@ -5,9 +5,9 @@ export const shortcutRecorder = tv({
 		root: "flex w-full flex-col gap-1.5",
 		row: "flex items-center gap-1.5",
 		field: [
-			"inline-flex min-w-40 flex-1 items-center gap-1 rounded-lg border border-(--field-edge) bg-(--field) px-2.5 text-left text-sm outline-none",
-			"transition-[border-color,box-shadow] duration-(--duration-fast) hover:bg-[color-mix(in_oklab,var(--field)_97%,var(--foreground))] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20",
-			"data-[recording=true]:border-ring data-[recording=true]:ring-3 data-[recording=true]:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50",
+			"inline-flex min-w-40 flex-1 items-center gap-1 rounded-lg bg-(--field) px-2.5 shadow-(--field-shadow) text-left text-sm outline-none",
+			"transition-[background-color,box-shadow] duration-(--duration-fast) hover:bg-[color-mix(in_oklab,var(--field)_97%,var(--foreground))] focus-visible:shadow-(--field-focus)",
+			"data-[recording=true]:shadow-(--field-focus) disabled:cursor-not-allowed disabled:opacity-50",
 		],
 		placeholder: "text-muted-foreground",
 		hint: "ml-auto animate-pulse text-muted-foreground text-xs motion-reduce:animate-none",
@@ -16,7 +16,7 @@ export const shortcutRecorder = tv({
 	},
 	variants: {
 		size: {
-			sm: { field: "h-8 text-xs" },
+			sm: { field: "h-8 text-md" },
 			default: { field: "h-9" },
 			lg: { field: "h-10" },
 		},

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Select as SelectPrimitive } from "bits-ui";
-import { cn } from "#lib/cn.js";
-import { menu } from "#lib/menu.js";
+import { cn } from "../../../lib/cn.js";
+import { menu } from "../../../lib/menu.js";
 
 let {
 	class: classProp,
