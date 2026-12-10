@@ -1255,6 +1255,39 @@ async runActivity(runId: string) : Promise<Result<string, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Tokens, cost and local savings for the last `days` days, as JSON in cloud's `GET /api/usage` shape.
+ */
+async usageSummary(days: number) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("usage_summary", { days }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Deletes every usage total on this computer. Runs and chats stay.
+ */
+async usageClear() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("usage_clear") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Deletes finished runs and their steps. Chats stay; a reply's activity link then finds nothing.
+ */
+async runsClear() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("runs_clear") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async ttsStatus() : Promise<Result<TtsStatus, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("tts_status") };
@@ -2642,7 +2675,7 @@ export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "x
  * What the engine reported for one reply. Saved with the message so a chat reopened later shows
  * the same context figures it had when it was written.
  */
-export type Usage = { prompt_tokens: number | null; completion_tokens: number | null; tokens_per_second: number | null; first_token_ms: number | null }
+export type Usage = { prompt_tokens: number | null; completion_tokens: number | null; tokens_per_second: number | null; first_token_ms: number | null; run_id?: string | null }
 export type VadBackend = "silero" | "earshot"
 export type VoiceGenRequest = { id: string; text: string; voice: string | null; language: string | null; speed: number | null; seed: number | null; temperature: number | null; 
 /**

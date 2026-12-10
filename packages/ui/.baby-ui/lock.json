@@ -159,6 +159,34 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/area-chart.json": {
+			"name": "area-chart",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-10T19:58:57.624Z",
+			"itemHash": "fbfac035035914ea6d3169ce37fb111d719347931216173bd0a5faa1a4b6ca09",
+			"files": {
+				"src/components/charts/area-chart/area-chart.svelte": "5a08570d9d956fa0c9eb60192b6c0806bef8de5371b0c56da65f6ff8d47c993e",
+				"src/components/charts/area-chart/area.svelte": "f165617e9db93dec1ea7ff2948689363e40b6868b13a2a8e56d250d89ef0e353",
+				"src/components/charts/area-chart/context.ts": "10fa4a91aeb245664683723e298f03ccd345c3ba29014600f588523a32ff19b3",
+				"src/components/charts/area-chart/geometry.ts": "6c0eabbad73f9a981955cfbe169309e37bc9b46d971f3ac1defcc9a0861a916d",
+				"src/components/charts/area-chart/index.ts": "46b2a21e3df3470f1e56bd77673c9118cc9b0331b31b0370d81d2fecfe5ed2ef",
+				"src/components/charts/area-chart/variants.ts": "a7b953671fedd2914dc9fec85feb6a33287ca3bc1f73e21025835daca9c7174e"
+			},
+			"dependencies": [
+				"clsx",
+				"d3-shape",
+				"tailwind-merge",
+				"tailwind-variants",
+				"@types/d3-shape"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/chart.json",
+				"https://baby-ui.pages.dev/svelte/r/chart-series.json",
+				"https://baby-ui.pages.dev/svelte/r/line-chart.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/attachment.json": {
 			"name": "attachment",
 			"type": "registry:ui",
@@ -325,6 +353,87 @@
 			],
 			"registryDependencies": [
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/chart-series.json": {
+			"name": "chart-series",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-10T19:58:57.627Z",
+			"itemHash": "1fd1cff8054ea9fe35e4c59c8567310d10ab408e3bc714fe78a79adb15e62d43",
+			"files": {
+				"src/components/charts/chart-series/core.ts": "b21cacf116753c5fe7ce52132c640a2d0648e760740c7fdc0a5df333d78f8f1b",
+				"src/components/charts/chart-series/dash-tail.svelte": "b975e854cecd90731f71bb50cd52b592a5079f7cc732ab2f38425ea28ac0a4b4",
+				"src/components/charts/chart-series/highlight-band.svelte": "ba5533c3c3986abca0881b3816901c2c247557ef901c3a54a9ccb7158cc7de46",
+				"src/components/charts/chart-series/index.ts": "07364caf037e247b21ad908279cf08d65920dc339a101af9d389be2e13e48f79",
+				"src/components/charts/chart-series/loading-mode.svelte.ts": "58d31eb96b1d9cca1cde16cceda8acd21488eb15661b17c6241c82bce1c71ac4",
+				"src/components/charts/chart-series/loading-pulse.svelte": "1703cbe44946f9b52bfc51e0217b13d6bfd1d54ddf9c63e08b2df6baa48a9c8b",
+				"src/components/charts/chart-series/loading-sweep.svelte": "9886d8419af17bb49fed6f913d2d2638ba7e254661079081d68697d2029099b7",
+				"src/components/charts/chart-series/marker-shape.svelte": "84e1832932f406dd6c6932f72802a7de8a8f6b09a5a270ad41561612e5cc3c8a",
+				"src/components/charts/chart-series/series-markers.svelte": "8f9935a2501628805e422ebc72cdfc667657e6a24b145041a2b348d94dcca372",
+				"src/components/charts/chart-series/terminal-marker.svelte": "32935e3c790b461762d48e4041bff6d2acadd6161ce60e9cc546a5fa06ca085c",
+				"src/components/charts/chart-series/variants.ts": "557c9417c9e25fbe53e2bd4c5995b9a36edd1582f1c501e5e44f2890965850e5"
+			},
+			"dependencies": [
+				"clsx",
+				"d3-shape",
+				"tailwind-merge",
+				"tailwind-variants",
+				"@types/d3-shape"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/chart.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/chart.json": {
+			"name": "chart",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-10T19:58:57.625Z",
+			"itemHash": "db4b2d9aa6de5a32412ca8578cb707574dc519f20559785211aaaa2e8782aaa7",
+			"files": {
+				"src/components/charts/chart/background.svelte": "e9abef3803570f1f97ec151d7eaaffa277691f71fcb6ecd29463b042bef227d3",
+				"src/components/charts/chart/cartesian-grid.svelte": "1cbef51fbe531a9e697622a0625068686988f000f23340f022b259007a1bfb2e",
+				"src/components/charts/chart/chart-container.svelte": "9e2a37c1e1379d70b50b3e9b510359adefbf65e1e8e56f09ee232a2cc9a6ded7",
+				"src/components/charts/chart/chart-date-pill.svelte": "43954520b2b83e17eca546f8e431fd6eb6afb20b3762e2860c856bb280997885",
+				"src/components/charts/chart/chart-frame.svelte": "98fc5e32bff95ab29603257104d21236544587cd40d3ad98842aaa71c883aaa3",
+				"src/components/charts/chart/chart-legend-content.svelte": "3fa148ae2065111e85183882e2c3589ff1e841bd1765777939a01e3c8479af40",
+				"src/components/charts/chart/chart-legend.svelte": "4f9d9c7ae4575c8866e89a7f0e5c1d6a6592d715ed2f4d5fc50c5eaf569efaee",
+				"src/components/charts/chart/chart-style.svelte": "b9be979e41c509aebbd2a72245fdd9bdc40f8c85b2d5f384abc24dda78815f66",
+				"src/components/charts/chart/chart-tooltip-content.svelte": "b57c03a612cefcc1618046f0591bc3d04f8972fe62e2640bc3c5ea2dd36fbb60",
+				"src/components/charts/chart/chart-tooltip-dot.svelte": "0ca024c21c6ff81f7081b9b2091a7739ac50bbf6a06580ebc27ad91e2c6693dc",
+				"src/components/charts/chart/chart-tooltip-panel.svelte": "6e7ebbd43090f8772946c234a523438a8e782667b9d558fff0af865841b7a499",
+				"src/components/charts/chart/chart-tooltip.svelte": "2c0051e03e05b0fe259ec887cc3beadf019179bcf316c11b041c62a13e826793",
+				"src/components/charts/chart/context.ts": "bf1afba14d29b446c9af9dd0d9c56607c3a2752eb5f283c05fc32f2ab64a72ee",
+				"src/components/charts/chart/core.ts": "1a2e59dc4a6bed47aba006cefd33e37f55d4e949eff15f1dbfc914dde153ad8e",
+				"src/components/charts/chart/follow.svelte.ts": "c0354dec10eac0fdc59c6934447d323414dc3de40fcf899c0ec0db15a9142a38",
+				"src/components/charts/chart/index.ts": "72b6021e6265964259dca8ebbcc0caec349bdfda50d2f1dd14ab515f48c7c1c2",
+				"src/components/charts/chart/lifecycle.svelte.ts": "07d9830e378292f8703cba2ae7d83eb79764e4ec00d58dc55332fea3ee747b3f",
+				"src/components/charts/chart/motion.ts": "7499a6bf0d8dea57b52bd404d10fef229f895ba56d8cc33b271ab1459a6af33a",
+				"src/components/charts/chart/reference-area.svelte": "21c7960938987b80e29b6ea6efc3bf65576c84ed476eb1591cee87912ec0e176",
+				"src/components/charts/chart/selection-area.svelte": "035871338bb359dfdb0f291516b4dd641f06ea23c99befda2bcba243b51075c3",
+				"src/components/charts/chart/time-series-chart.svelte": "23a983a00d3a0b6bf0581c84233f86430ffb8e195e0b020a3d5fc4c29c563bf5",
+				"src/components/charts/chart/time-series-plot.svelte": "93a7d2d86dfaae4d6e2810465d2512d51017f0f707f00d36cabb882c0a07538d",
+				"src/components/charts/chart/variants.ts": "85abd02c73ac4c4230e738cbe81438c5c635b660b885b87ba5a2a447cf361724",
+				"src/components/charts/chart/x-axis.svelte": "5d1f0685cb4dbb6520f475ddae520adb1675abe75bfdf83fd7c5ed6aca3f1779",
+				"src/components/charts/chart/y-axis.svelte": "6441e6364765de5004628f72ad4499c23b83cac8130bca983e4ec99cd21f7a8c"
+			},
+			"dependencies": [
+				"clsx",
+				"d3-array",
+				"d3-scale",
+				"d3-shape",
+				"tailwind-merge",
+				"tailwind-variants",
+				"@types/d3-array",
+				"@types/d3-scale",
+				"@types/d3-shape"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/toggle.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens-charts.json"
 			]
 		},
 		"https://baby-ui.pages.dev/svelte/r/code-block.json": {
@@ -1078,6 +1187,33 @@
 			],
 			"registryDependencies": [
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/line-chart.json": {
+			"name": "line-chart",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-10T19:58:57.628Z",
+			"itemHash": "6926e9346ebc25f732a8a35d08396d252cfe2f47f723c8a339fcfdf9b2fd9989",
+			"files": {
+				"src/components/charts/line-chart/index.ts": "9fd852504ad5fd6d94cb6c61bb22b5c7e2cf1d218760a7bd2e1f7bb5fa0ce0d3",
+				"src/components/charts/line-chart/line-chart.svelte": "42273116f19b57990dfbb779b79a84cf5124d84266834c1277317f7c4dc66c75",
+				"src/components/charts/line-chart/line.svelte": "377b5f003cd09290625e73f6fc5d034c4273d85732787f0d46b8566ae75ca7dd",
+				"src/components/charts/line-chart/profit-loss-line.svelte": "a263dcf703599235150e7583265892d93a4a795b42008357e38b51f1d760d611",
+				"src/components/charts/line-chart/variants.ts": "21bcd90d91763533d2ac9157f0a56ccc9ab24fc475c01765616721400e6902c9"
+			},
+			"dependencies": [
+				"clsx",
+				"d3-shape",
+				"tailwind-merge",
+				"tailwind-variants",
+				"@types/d3-shape"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/chart.json",
+				"https://baby-ui.pages.dev/svelte/r/chart-series.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens-charts.json"
 			]
 		},
 		"https://baby-ui.pages.dev/svelte/r/live-transcript.json": {
@@ -1877,6 +2013,43 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/stat-card.json": {
+			"name": "stat-card",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-10T19:58:57.622Z",
+			"itemHash": "c7ce4d87c6710b236ac1d238d7c9bd4f6b76b254e324a96011b47f2b8eb65ba5",
+			"files": {
+				"src/components/blocks/stat-card/context.ts": "be487f631077a34b1a41230d1bdeddc1384631d04ac23a3b6e4f959ec9d54791",
+				"src/components/blocks/stat-card/index.ts": "c8c76b10de58d5a83a32e3d29c6a9cf1c5ba5736d575271c0e03dc4ed3d84d7b",
+				"src/components/blocks/stat-card/stat-card-chart.svelte": "06c5c0590ea4b8a64e52ad54ca2013c61adb5b1c46c47d8f1d570bc87b6217d7",
+				"src/components/blocks/stat-card/stat-card-content.svelte": "722bbdb83e63dcabeb20ee21a50a64274d0adb150bd71d2fb8287376617b00bc",
+				"src/components/blocks/stat-card/stat-card-description.svelte": "ad6ef149afedaceb2de4096e242e7dee9a613ed6a211fb3c5a696d92492d5b17",
+				"src/components/blocks/stat-card/stat-card-empty.svelte": "1b4b48bf638d29f4c67eba194a4e4efaabeacc59c3e5854a49a05158b3c1e765",
+				"src/components/blocks/stat-card/stat-card-error.svelte": "3519090092f83a0dc4ce86cf94b039fb35563378be24699caddeecaf52d528b7",
+				"src/components/blocks/stat-card/stat-card-header.svelte": "96ff351c264bb212aa499d6b9096df2400d3bb02d496bb38a5e60cb7b5d9c352",
+				"src/components/blocks/stat-card/stat-card-title.svelte": "c97fb32a8ff5ad177c8df1297d98ab538648b726fa51cd45640cdfcda2cd3d55",
+				"src/components/blocks/stat-card/stat-card-trend.svelte": "8a186caa0f97d35346c1fdf5acb1e31bc82e812e49c4af3bf9a8429f7047add5",
+				"src/components/blocks/stat-card/stat-card-value.svelte": "fd872e8e40ff37a0e1ada29e3cfb617ae847b15e34ac235e55f784328f9fc8df",
+				"src/components/blocks/stat-card/stat-card.svelte": "54deb5519de4333faf8a004ce3c85512f67f22e917c5032725be18ed762316fd",
+				"src/components/blocks/stat-card/variants.ts": "1f4fbfb9a3d730fc71ab0c32a4a878b02a78e1fa11f2a620f5ee4ba2d64b82c4"
+			},
+			"dependencies": [
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/area-chart.json",
+				"https://baby-ui.pages.dev/svelte/r/badge.json",
+				"https://baby-ui.pages.dev/svelte/r/card.json",
+				"https://baby-ui.pages.dev/svelte/r/chart.json",
+				"https://baby-ui.pages.dev/svelte/r/line-chart.json",
+				"https://baby-ui.pages.dev/svelte/r/rolling-digits.json",
+				"https://baby-ui.pages.dev/svelte/r/skeleton.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/stepper.json": {
 			"name": "stepper",
 			"type": "registry:ui",
@@ -2154,6 +2327,28 @@
 				"src/lib/components/ui/toggle-group/toggle-group.svelte": "601e6fe4eb1d1ae06810f1008be4250c70e491f77e986d8db4e1f5db410572e7",
 				"src/lib/components/ui/toggle-group/variants.ts": "68f639f73d864850e31b247b6501143445e4f844a127d0dfd4f59ccf07dc7f5a",
 				"src/lib/pill.ts": "e92a6a73691d44d7184d1a0a73720e7bde1af949de374c17029b84180571be90"
+			},
+			"dependencies": [
+				"bits-ui",
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/toggle.json": {
+			"name": "toggle",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-10T19:58:57.626Z",
+			"itemHash": "377ab237366b4bfad714eeb44759ce963eb54647f5f7a8dd24e94f99da828139",
+			"files": {
+				"src/components/ui/toggle/index.ts": "10a577ecd5368b4a033b7e0fdf819c1229ef3446355ac8e8302ae1bceae3fae8",
+				"src/components/ui/toggle/toggle.svelte": "edb87baf716256ad68d779cf69db6f01a18a23dcb130d6b4d4792b171e12d15a",
+				"src/components/ui/toggle/variants.ts": "03f8c51bb3a530795c6eb56b71351031c7ca305c8e066497a4f25687e6935171",
+				"src/lib/control.ts": "b8c7e34ebd67906f233ebf44ddc9b4136412f83cdf6ace71074824079088b27a"
 			},
 			"dependencies": [
 				"bits-ui",

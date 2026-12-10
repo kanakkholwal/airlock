@@ -422,6 +422,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			return c.json({ messages: this.turnsOf(sqlThreadStore(this.db).history(THREAD, 200)) });
 		});
 		app.get("/runs", (c) => c.json({ runs: sqlRunLog(this.db).runs(), running: this.active !== null }));
+		// Clears this agent's run history (steps, timings). Its conversation is not touched.
+		app.delete("/runs", (c) => c.json({ cleared: sqlRunLog(this.db).clear() }));
 		// Run the scheduled job now, or once after `inSeconds` through the same alarm a cron uses.
 		app.post("/run", async (c) => {
 			const parsed = await body(c.req.raw, RunRequest);

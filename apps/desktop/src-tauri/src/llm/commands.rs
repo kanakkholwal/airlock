@@ -1,7 +1,7 @@
 use super::engine::{Backend, BusyGuard, EngineState, LlmEngine, Residency};
 use crate::connect::http::ChatTarget;
-use crate::connect::ModelRef;
 use crate::connect::retry::{with_retry, RetryPolicy};
+use crate::connect::ModelRef;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -219,7 +219,11 @@ pub(crate) async fn stream_completion(
     let sent = tokio::time::timeout(
         first_wait,
         with_retry(RetryPolicy::default(), || {
-            endpoint.send(endpoint.request(Method::POST, "chat/completions").json(&body))
+            endpoint.send(
+                endpoint
+                    .request(Method::POST, "chat/completions")
+                    .json(&body),
+            )
         }),
     )
     .await
@@ -242,7 +246,10 @@ pub(crate) async fn stream_completion(
     if !streamed {
         // Some providers ignore `stream` for some models and answer in one piece.
         let whole: Value = res.json().await.map_err(|e| {
-            format!("{} sent a reply that could not be read: {e}", endpoint.provider)
+            format!(
+                "{} sent a reply that could not be read: {e}",
+                endpoint.provider
+            )
         })?;
         return Ok(whole_reply(&whole, &mut on_chunk));
     }
@@ -355,7 +362,10 @@ pub(crate) async fn ask_once(
         "temperature": 0.2,
         "stream": true,
     });
-    Ok(complete_text(target, body, cancel).await?.trim().to_string())
+    Ok(complete_text(target, body, cancel)
+        .await?
+        .trim()
+        .to_string())
 }
 
 /// How long to wait for the first answer and between pieces of a reply. Decision (product): the
@@ -371,7 +381,10 @@ fn patience(target: &ChatTarget) -> (Duration, Duration) {
 /// A reply that arrived in one piece, reported the same way a stream is.
 fn whole_reply(v: &Value, on_chunk: &mut impl FnMut(ChatEvent)) -> StreamStats {
     let message = &v["choices"][0]["message"];
-    if let Some(s) = message["reasoning_content"].as_str().filter(|s| !s.is_empty()) {
+    if let Some(s) = message["reasoning_content"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+    {
         on_chunk(ChatEvent::Reasoning { delta: s.into() });
     }
     if let Some(s) = message["content"].as_str().filter(|s| !s.is_empty()) {
@@ -445,7 +458,13 @@ pub async fn chat_stream(
             return Err(message);
         }
     };
-    match crate::agent::run::chat_loop(&app, &target, wire, &cancel.0, &on_event).await {
+    // What the run log and usage ledger call the model: the provider's id, or `local:<model>`.
+    let label = match (&model, engine.state().await) {
+        (Some(m), _) => m.model.clone(),
+        (None, EngineState::Ready { model, .. }) => format!("local:{model}"),
+        (None, _) => "local".into(),
+    };
+    match crate::agent::run::chat_loop(&app, &target, &label, wire, &cancel.0, &on_event).await {
         Ok(stats) => {
             let _ = on_event.send(ChatEvent::Done {
                 run_id: stats.run_id.clone(),

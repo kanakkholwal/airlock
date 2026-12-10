@@ -21,4 +21,8 @@ export const desktopRunSource: RunSource = {
     await commands.agentDecide(approvalId, approve ? "once" : "deny");
     return {};
   },
+  async clear() {
+    const res = await commands.runsClear();
+    if (res.status === "error") throw new Error(res.error);
+  },
 };

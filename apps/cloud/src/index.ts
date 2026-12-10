@@ -62,6 +62,12 @@ app.get("/api/usage", async (c) => {
 	return c.json({ ...summary, baseline: baseline ? { ref: baseline.ref, name: baseline.name } : null });
 });
 
+/** Deletes the person's usage totals; runs and chats stay. */
+app.delete("/api/usage", async (c) => {
+	await usageLedger(c.env.DB).clear(c.get("userId"));
+	return c.body(null, 204);
+});
+
 app.get("/api/agents", async (c) => c.json({ agents: await agentIndex(c.env.DB).list(c.get("userId")) }));
 
 type Ctx = { env: Env; get(k: "userId"): string };
@@ -110,6 +116,7 @@ async function forward(c: Ctx & { req: { text(): Promise<string>; method: string
 
 app.get("/api/agents/:name/messages", (c) => forward(c, c.req.param("name"), "/messages"));
 app.get("/api/agents/:name/runs", (c) => forward(c, c.req.param("name"), "/runs"));
+app.delete("/api/agents/:name/runs", (c) => forward(c, c.req.param("name"), "/runs"));
 app.post("/api/agents/:name/run", (c) => forward(c, c.req.param("name"), "/run"));
 app.get("/api/agents/:name/mcp", (c) => forward(c, c.req.param("name"), "/mcp"));
 app.post("/api/agents/:name/mcp", (c) => forward(c, c.req.param("name"), "/mcp"));

@@ -2,6 +2,16 @@
 import { HistoryIcon } from "@solar-icons/svelte/linear";
 import type { Snippet } from "svelte";
 import { Alert, AlertDescription, AlertTitle } from "../../ui/alert/index.js";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "../../ui/alert-dialog/index.js";
 import { Button } from "../../ui/button/index.js";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../../ui/empty/index.js";
 import { Skeleton } from "../../ui/skeleton/index.js";
@@ -42,6 +52,22 @@ let {
 const TRIGGER = { chat: "Chat", email: "Email", approval: "After your approval", schedule: "Scheduled", delegate: "Helper" } as const;
 
 let runs = $state<RunSummary[] | null>(null);
+let confirmClear = $state(false);
+let clearing = $state(false);
+
+async function clear() {
+	if (!source.clear) return;
+	clearing = true;
+	try {
+		await source.clear();
+		confirmClear = false;
+		await load();
+	} catch (e) {
+		error = e instanceof Error ? e.message : "Run history could not be cleared.";
+	} finally {
+		clearing = false;
+	}
+}
 let error = $state<string>();
 let open = $state<string | null>(null);
 
@@ -88,7 +114,10 @@ $effect.pre(() => {
 	</Empty>
 {:else}
 	<AgentList value={open} onValueChange={(next) => (open = next)}>
-		<AgentListHeader><AgentListTitle>Latest runs</AgentListTitle></AgentListHeader>
+		<AgentListHeader>
+			<AgentListTitle>Latest runs</AgentListTitle>
+			{#if source.clear}<Button size="sm" variant="ghost" class="ms-auto" onclick={() => (confirmClear = true)}>Clear history</Button>{/if}
+		</AgentListHeader>
 		<AgentListRows>
 			{#each runs as run (run.id)}
 				<AgentListItem value={run.id} status={agentStatus(run.status)}>
@@ -114,3 +143,16 @@ $effect.pre(() => {
 		</AgentListRows>
 	</AgentList>
 {/if}
+
+<AlertDialog bind:open={confirmClear}>
+	<AlertDialogContent>
+		<AlertDialogHeader>
+			<AlertDialogTitle>Clear run history?</AlertDialogTitle>
+			<AlertDialogDescription>Finished runs and every step they took are deleted. Chats and usage totals stay; a run in progress is kept.</AlertDialogDescription>
+		</AlertDialogHeader>
+		<AlertDialogFooter>
+			<AlertDialogCancel>Keep it</AlertDialogCancel>
+			<AlertDialogAction destructive disabled={clearing} onclick={clear}>Clear history</AlertDialogAction>
+		</AlertDialogFooter>
+	</AlertDialogContent>
+</AlertDialog>

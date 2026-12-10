@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, "src");
-const folders = ["components/ui", "components/agents", "components/text"].map((f) => join(src, f));
+const folders = ["components/ui", "components/agents", "components/text", "components/blocks", "components/charts"].map((f) => join(src, f));
 // `#lib/components/*` lives in src/components, every other `#lib/*` helper in src/lib.
 const resolveTarget = (t) => join(src, t.startsWith("components/") ? t : `lib/${t}`);
 

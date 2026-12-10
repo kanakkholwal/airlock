@@ -38,6 +38,7 @@ impl SqliteThreadStore {
         for statement in &schema.statements {
             conn.execute(statement, [])?;
         }
+        conn.execute(USAGE_TABLE, [])?;
         Ok(Self {
             conn: Mutex::new(conn),
             now,
@@ -392,6 +393,83 @@ impl SqliteThreadStore {
     }
 }
 
+/// Daily usage on this device. Cloud keeps the same rows in D1 (migrations/0005, plus a user id).
+const USAGE_TABLE: &str = "CREATE TABLE IF NOT EXISTS usage_daily (day TEXT NOT NULL, agent TEXT NOT NULL,
+    model TEXT NOT NULL, local INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0,
+    input INTEGER NOT NULL DEFAULT 0, output INTEGER NOT NULL DEFAULT 0, cachedInput INTEGER NOT NULL DEFAULT 0,
+    reasoning INTEGER NOT NULL DEFAULT 0, costUsd REAL NOT NULL DEFAULT 0, savedUsd REAL NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, agent, model))";
+
+const SUMS: &str = "COALESCE(SUM(calls), 0), COALESCE(SUM(input), 0), COALESCE(SUM(output), 0), COALESCE(SUM(costUsd), 0), COALESCE(SUM(savedUsd), 0)";
+
+fn totals_at(row: &Row, from: usize) -> rusqlite::Result<crate::usage::UsageTotals> {
+    Ok(crate::usage::UsageTotals {
+        calls: row.get::<_, i64>(from)? as u64,
+        input: row.get::<_, i64>(from + 1)? as u64,
+        output: row.get::<_, i64>(from + 2)? as u64,
+        cost_usd: row.get(from + 3)?,
+        saved_usd: row.get(from + 4)?,
+    })
+}
+
+/// The usage ledger (cloud's `usageLedger`) and clearing, which the person can do at any time.
+impl SqliteThreadStore {
+    /// Sums each row into its day, agent and model.
+    pub fn add_usage(&self, rows: &[crate::usage::UsageRow]) -> Result<()> {
+        self.with(|c| {
+            for r in rows {
+                c.execute(
+                    "INSERT INTO usage_daily (day, agent, model, local, calls, input, output, cachedInput, reasoning, costUsd, savedUsd)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+                     ON CONFLICT (day, agent, model) DO UPDATE SET calls = calls + excluded.calls, input = input + excluded.input,
+                     output = output + excluded.output, cachedInput = cachedInput + excluded.cachedInput,
+                     reasoning = reasoning + excluded.reasoning, costUsd = costUsd + excluded.costUsd, savedUsd = savedUsd + excluded.savedUsd",
+                    params![r.day, r.agent, r.model, r.local, r.calls as i64, r.input as i64, r.output as i64, r.cached_input as i64, r.reasoning as i64, r.cost_usd, r.saved_usd],
+                )?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Totals since `since` (YYYY-MM-DD), by day, model and agent.
+    pub fn usage_summary(&self, since: &str) -> Result<crate::usage::UsageSummary> {
+        use crate::usage::{AgentTotals, DayTotals, ModelTotals, UsageSummary};
+        self.with(|c| {
+            let totals = c.query_row(&format!("SELECT {SUMS} FROM usage_daily WHERE day >= ?1"), params![since], |r| totals_at(r, 0))?;
+            let days = c
+                .prepare(&format!("SELECT day, {SUMS} FROM usage_daily WHERE day >= ?1 GROUP BY day ORDER BY day"))?
+                .query_map(params![since], |r| Ok(DayTotals { day: r.get(0)?, totals: totals_at(r, 1)? }))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let models = c
+                .prepare(&format!("SELECT model, MAX(local), {SUMS} FROM usage_daily WHERE day >= ?1 GROUP BY model ORDER BY model"))?
+                .query_map(params![since], |r| Ok(ModelTotals { model: r.get(0)?, local: r.get::<_, i64>(1)? == 1, totals: totals_at(r, 2)? }))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let agents = c
+                .prepare(&format!("SELECT agent, {SUMS} FROM usage_daily WHERE day >= ?1 GROUP BY agent ORDER BY agent"))?
+                .query_map(params![since], |r| Ok(AgentTotals { agent: r.get(0)?, totals: totals_at(r, 1)? }))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            Ok(UsageSummary { since: since.to_owned(), totals, days, models, agents, baseline: crate::usage::baseline_info() })
+        })
+    }
+
+    /// Deletes every usage total. Runs and chats are untouched.
+    pub fn clear_usage(&self) -> Result<usize> {
+        self.with(|c| Ok(c.execute("DELETE FROM usage_daily", [])?))
+    }
+
+    /// Deletes finished runs and their events; a run still in progress is kept so it can finish.
+    pub fn clear_runs(&self) -> Result<usize> {
+        self.with(|c| {
+            c.execute(
+                "DELETE FROM run_events WHERE runId NOT IN (SELECT id FROM runs WHERE status = 'running')",
+                [],
+            )?;
+            c.execute("DELETE FROM approvals WHERE runId NOT IN (SELECT id FROM runs WHERE status = 'running')", [])?;
+            Ok(c.execute("DELETE FROM runs WHERE status != 'running'", [])?)
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -451,6 +529,74 @@ mod tests {
         assert_eq!(tree.helpers[0].run_id, "r2");
         assert_eq!(store.fail_interrupted("later").unwrap(), 1);
         assert_eq!(store.runs(10).unwrap()[0].run.status, RunStatus::Failed);
+        store
+            .save_run(&run("r3", None, RunStatus::Running))
+            .unwrap();
+        assert_eq!(
+            store.clear_runs().unwrap(),
+            2,
+            "finished runs go, the live one stays"
+        );
+        assert_eq!(
+            store
+                .runs(10)
+                .unwrap()
+                .iter()
+                .map(|r| r.run.id.as_str())
+                .collect::<Vec<_>>(),
+            ["r3"]
+        );
+        assert!(store.timeline("r1").unwrap().is_empty());
+    }
+
+    #[test]
+    fn usage_sums_by_day_model_and_agent_and_clears() {
+        use crate::usage::UsageRow;
+        let store =
+            SqliteThreadStore::open(Connection::open_in_memory().unwrap(), clock()).unwrap();
+        let row = |day: &str, model: &str, local: bool, cost: f64| UsageRow {
+            day: day.into(),
+            agent: "Assistant".into(),
+            model: model.into(),
+            local,
+            calls: 1,
+            input: 100,
+            output: 50,
+            cached_input: 0,
+            reasoning: 0,
+            cost_usd: cost,
+            saved_usd: if local { 0.01 } else { 0.0 },
+        };
+        store
+            .add_usage(&[
+                row("2026-12-10", "local:qwen", true, 0.0),
+                row("2026-12-10", "@cf/m", false, 0.002),
+            ])
+            .unwrap();
+        store
+            .add_usage(&[row("2026-12-11", "local:qwen", true, 0.0)])
+            .unwrap();
+        let s = store.usage_summary("2026-12-01").unwrap();
+        assert_eq!((s.totals.calls, s.totals.input), (3, 300));
+        assert!((s.totals.saved_usd - 0.02).abs() < 1e-9);
+        assert_eq!(
+            s.days.iter().map(|d| d.totals.calls).collect::<Vec<_>>(),
+            [2, 1]
+        );
+        assert_eq!(
+            s.models
+                .iter()
+                .map(|m| (m.model.as_str(), m.local))
+                .collect::<Vec<_>>(),
+            [("@cf/m", false), ("local:qwen", true)]
+        );
+        let json = serde_json::to_value(&s).unwrap();
+        assert_eq!(
+            json["days"][0]["costUsd"], 0.002,
+            "same JSON shape as cloud"
+        );
+        assert_eq!(store.clear_usage().unwrap(), 3);
+        assert_eq!(store.usage_summary("2026-12-01").unwrap().totals.calls, 0);
     }
 
     #[test]

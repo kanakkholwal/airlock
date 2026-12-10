@@ -5,6 +5,7 @@
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { exit } from "@tauri-apps/plugin-process";
   import {
+    ChartIcon,
     ChatLineIcon,
     ClockCircleIcon,
     FolderWithFilesIcon,
@@ -67,6 +68,7 @@
     { href: "/library", label: "Library", icon: libraryIcon },
     { href: "/automations", label: "Automations", icon: automationsIcon },
     { href: "/runs", label: "Activity", icon: activityIcon },
+    { href: "/usage", label: "Usage", icon: usageIcon },
     { href: "/models", label: "Models", icon: modelsIcon },
     { href: "/settings", label: "Settings", icon: settingsIcon },
   ];
@@ -135,6 +137,7 @@
 {#snippet libraryIcon()}<FolderWithFilesIcon size={18} />{/snippet}
 {#snippet automationsIcon()}<ClockCircleIcon size={18} />{/snippet}
 {#snippet activityIcon()}<HistoryIcon size={18} />{/snippet}
+{#snippet usageIcon()}<ChartIcon size={18} />{/snippet}
 {#snippet imagesIcon()}<GalleryIcon size={18} />{/snippet}
 {#snippet modelsIcon()}<CpuIcon size={18} />{/snippet}
 {#snippet settingsIcon()}<SettingsIcon size={18} />{/snippet}

@@ -193,6 +193,14 @@ export function sqlRunLog(sql: Sql) {
 				WHERE type IN (SELECT value FROM json_each(${JSON.stringify(AUDIT_TYPES)}))
 				ORDER BY seq DESC LIMIT ${limit}`.map(toEvent);
 		},
+		/** Deletes finished runs, their events and settled approvals. Messages stay; a running run is kept. */
+		clear(): number {
+			sql`DELETE FROM run_events WHERE runId NOT IN (SELECT id FROM runs WHERE status = 'running')`;
+			sql`DELETE FROM approvals WHERE status != 'pending'`;
+			const [row] = sql<{ n: number }>`SELECT COUNT(*) AS n FROM runs WHERE status != 'running'`;
+			sql`DELETE FROM runs WHERE status != 'running'`;
+			return row?.n ?? 0;
+		},
 		/** After a restart nothing is running; say so instead of showing a run that never ends. */
 		failInterrupted(at: string): void {
 			sql`UPDATE runs SET status = 'failed', error = 'Interrupted by a restart.', endedAt = ${at} WHERE status = 'running'`;

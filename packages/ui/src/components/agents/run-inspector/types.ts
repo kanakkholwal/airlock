@@ -87,4 +87,6 @@ export interface RunSource {
 	activity(runId: string): Promise<AgentActivity>;
 	/** Answers an approval; returns the run to show next when it is not the current one. */
 	decide(approvalId: string, approve: boolean): Promise<{ next?: string }>;
+	/** Deletes finished runs and their steps; chats stay. Without it, the list offers no clearing. */
+	clear?(): Promise<void>;
 }

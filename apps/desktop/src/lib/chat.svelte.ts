@@ -17,7 +17,7 @@ export type ChatMessage = {
   firstTokenMs?: number;
   /** Made in this session by sending or regenerating; messages loaded from history are not. */
   fresh?: boolean;
-  /** The run that wrote it (this session only; history does not store it yet). */
+  /** The run that wrote it, for the run inspector; older replies have none. */
   runId?: string;
 };
 
@@ -198,6 +198,7 @@ class ChatSession {
               completionTokens: m.usage?.completion_tokens ?? undefined,
               tokensPerSecond: m.usage?.tokens_per_second ?? undefined,
               firstTokenMs: m.usage?.first_token_ms ?? undefined,
+              runId: m.usage?.run_id ?? undefined,
             },
           ]
         : [],
@@ -429,6 +430,7 @@ class ChatSession {
         completion_tokens: live.completionTokens ?? null,
         tokens_per_second: live.tokensPerSecond ?? null,
         first_token_ms: live.firstTokenMs ?? null,
+        run_id: live.runId ?? null,
       };
       void this.save("assistant", $state.snapshot(live.parts), undefined, usage).then(() => {
         const id = this.conversationId;

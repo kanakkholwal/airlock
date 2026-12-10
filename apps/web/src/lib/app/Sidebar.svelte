@@ -3,7 +3,7 @@
   import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@airlock/ui/components/ui/dropdown-menu/index.js";
   import { Progress } from "@airlock/ui/components/ui/progress/index.js";
   import { SearchInput } from "@airlock/ui/components/ui/search-input/index.js";
-  import { HomeSmileIcon, PenNewSquareIcon } from "@solar-icons/svelte/linear";
+  import { ChartIcon, HomeSmileIcon, PenNewSquareIcon } from "@solar-icons/svelte/linear";
   import AgentRow from "./AgentRow.svelte";
   import { initials } from "./format";
   import { gettingStarted } from "./progress";
@@ -38,6 +38,7 @@
   const NAV = [
     { href: "/app/new", label: "New agent", icon: PenNewSquareIcon },
     { href: "/app", label: "Home", icon: HomeSmileIcon },
+    { href: "/app/usage", label: "Usage", icon: ChartIcon },
   ];
 </script>
 

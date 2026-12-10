@@ -27,6 +27,9 @@
     "@solar-icons/svelte": "^2.6.1",
     "bits-ui": "^2.21.0",
     "clsx": "^2.1.1",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
     "svelte-sonner": "^1.2.3",
     "tailwind-merge": "^3.7.0",
     "tailwind-variants": "^4.0.2",
@@ -38,5 +41,10 @@
   "imports": {
     "#lib/components/*": "./src/components/*",
     "#lib/*": "./src/lib/*"
+  },
+  "devDependencies": {
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0"
   }
 }

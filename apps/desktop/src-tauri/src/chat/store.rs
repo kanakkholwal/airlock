@@ -87,6 +87,9 @@ pub struct Usage {
     pub completion_tokens: Option<u32>,
     pub tokens_per_second: Option<f64>,
     pub first_token_ms: Option<u32>,
+    /// The recorded run (runs.db) this reply belongs to; older replies have none.
+    #[serde(default)]
+    pub run_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -344,6 +347,7 @@ mod tests {
             completion_tokens: Some(40),
             tokens_per_second: Some(31.5),
             first_token_ms: Some(900),
+            run_id: Some("run_1".into()),
         };
         s.append_message(c, Role::User, &[Part::Text { text: "q".into() }], None)
             .unwrap();
@@ -357,5 +361,8 @@ mod tests {
         let msgs = s.load_messages(c).unwrap();
         assert_eq!(msgs[0].usage, None);
         assert_eq!(msgs[1].usage, Some(usage));
+        // Replies saved before run ids existed still read back.
+        let old: Usage = serde_json::from_str(r#"{"prompt_tokens":1,"completion_tokens":2,"tokens_per_second":null,"first_token_ms":null}"#).unwrap();
+        assert_eq!(old.run_id, None);
     }
 }

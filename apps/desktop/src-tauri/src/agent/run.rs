@@ -208,12 +208,12 @@ async fn run_call(
 pub async fn chat_loop(
     app: &AppHandle,
     target: &ChatTarget,
+    model: &str,
     messages: Vec<Value>,
     cancel: &AtomicBool,
     on_event: &Channel<ChatEvent>,
 ) -> Result<StreamStats, String> {
-    let model = target.model.clone().unwrap_or_else(|| "local".into());
-    let mut run = Recorder::start(app, &model);
+    let mut run = Recorder::start(app, model, target.local);
     let result = reply(app, target, messages, cancel, on_event, &mut run).await;
     let status = match &result {
         _ if cancel.load(Ordering::SeqCst) => RunStatus::Cancelled,

@@ -46,5 +46,7 @@ describe("usage ledger on SQLite", () => {
 		expect(s.agents.map((a) => [a.agent, a.calls])).toEqual([["briefing", 3], ["inbox", 1]]);
 		expect((await ledger.summary("u1", "2026-12-10")).totals.calls).toBe(3);
 		expect((await ledger.summary("nobody", "2026-12-01")).totals.calls).toBe(0);
+		await ledger.clear("u1");
+		expect((await ledger.summary("u1", "2026-12-01")).totals.calls).toBe(0);
 	});
 });

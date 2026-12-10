@@ -7,6 +7,7 @@ use airlock_harness::events::{subject_of, Card, Decision, Resolution, RunEvent};
 use airlock_harness::permissions::Effect;
 use airlock_harness::sqlite::SqliteThreadStore;
 use airlock_harness::store::{RunRecord, RunStatus, ThreadStore, Trigger, Usage};
+use airlock_harness::usage::{cost_usd, saved_usd, UsageRow};
 use serde_json::Value;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -56,10 +57,12 @@ pub fn manage(app: &AppHandle) {
 pub struct Recorder {
     log: Arc<RunLog>,
     run: RunRecord,
+    /// Runs on this computer: free, and its tokens count as saved against the cloud baseline.
+    local: bool,
 }
 
 impl Recorder {
-    pub fn start(app: &AppHandle, model: &str) -> Self {
+    pub fn start(app: &AppHandle, model: &str, local: bool) -> Self {
         let log = app.state::<Arc<RunLog>>().inner().clone();
         let run = RunRecord {
             id: new_run_id(),
@@ -73,7 +76,7 @@ impl Recorder {
             ended_at: None,
             error: None,
         };
-        let recorder = Self { log, run };
+        let recorder = Self { log, run, local };
         recorder.save();
         recorder.emit(RunEvent::RunStart {
             run_id: recorder.run.id.clone(),
@@ -110,14 +113,36 @@ impl Recorder {
         }
     }
 
+    /// Prices the call with the model's catalog price and adds it to the usage ledger.
     pub fn model_end(&mut self, step: u32, ms: u64, ttft_ms: Option<u64>, input: u64, output: u64) {
+        let cost = cost_usd(self.local, &self.run.model, input, output);
         let usage = Usage {
             input,
             output,
+            cost_usd: cost,
             ..Usage::default()
         };
         self.run.usage.input += input;
         self.run.usage.output += output;
+        self.run.usage.cost_usd += cost;
+        if let Some(store) = &self.log.store {
+            let row = UsageRow {
+                day: now()[..10].to_owned(),
+                agent: AGENT.into(),
+                model: self.run.model.clone(),
+                local: self.local,
+                calls: 1,
+                input,
+                output,
+                cached_input: 0,
+                reasoning: 0,
+                cost_usd: cost,
+                saved_usd: saved_usd(self.local, input, output),
+            };
+            if let Err(e) = store.add_usage(&[row]) {
+                log::warn!("Could not record usage: {e}");
+            }
+        }
         self.emit(RunEvent::ModelEnd {
             run_id: self.run.id.clone(),
             model: self.run.model.clone(),
@@ -229,4 +254,44 @@ pub fn run_activity(log: State<'_, Arc<RunLog>>, run_id: String) -> Result<Strin
     let events = store.timeline(&run_id).map_err(|e| e.to_string())?;
     let tree = build_activity(&run_id, &events).ok_or("No such run.")?;
     serde_json::to_string(&tree).map_err(|e| e.to_string())
+}
+
+fn store_of(log: &RunLog) -> Result<&SqliteThreadStore, String> {
+    log.store
+        .as_ref()
+        .ok_or_else(|| "The run log is unavailable.".to_string())
+}
+
+/// Tokens, cost and local savings for the last `days` days, as JSON in cloud's `GET /api/usage` shape.
+#[tauri::command]
+#[specta::specta]
+pub fn usage_summary(log: State<'_, Arc<RunLog>>, days: u32) -> Result<String, String> {
+    let days = days.clamp(1, 366) as i64;
+    let since = (chrono::Utc::now() - chrono::Duration::days(days - 1))
+        .format("%Y-%m-%d")
+        .to_string();
+    let summary = store_of(&log)?
+        .usage_summary(&since)
+        .map_err(|e| e.to_string())?;
+    serde_json::to_string(&summary).map_err(|e| e.to_string())
+}
+
+/// Deletes every usage total on this computer. Runs and chats stay.
+#[tauri::command]
+#[specta::specta]
+pub fn usage_clear(log: State<'_, Arc<RunLog>>) -> Result<(), String> {
+    store_of(&log)?
+        .clear_usage()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+/// Deletes finished runs and their steps. Chats stay; a reply's activity link then finds nothing.
+#[tauri::command]
+#[specta::specta]
+pub fn runs_clear(log: State<'_, Arc<RunLog>>) -> Result<(), String> {
+    store_of(&log)?
+        .clear_runs()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }

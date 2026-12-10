@@ -21,5 +21,8 @@ export function cloudRunSource(agent: string): RunSource {
       });
       return body.runId ? { next: body.runId } : {};
     },
+    async clear() {
+      await json<{ cleared: number }>("/runs", { method: "DELETE" });
+    },
   };
 }

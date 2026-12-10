@@ -41,6 +41,11 @@ export function usageLedger(db: D1Database) {
 			);
 		},
 
+		/** Deletes every total of this person. Runs and chats stay. */
+		async clear(userId: string): Promise<void> {
+			await db.prepare("DELETE FROM usage_daily WHERE userId = ?").bind(userId).run();
+		},
+
 		/** Totals since `since` (a YYYY-MM-DD day), by day, model and agent. */
 		async summary(userId: string, since: string): Promise<UsageSummary> {
 			const query = <T>(select: string, group: string) =>
