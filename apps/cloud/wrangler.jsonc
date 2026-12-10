@@ -13,8 +13,9 @@
 	"browser": { "binding": "BROWSER" },
 	// Local dev simulates sends; deployed, Free plan delivers to your verified addresses only.
 	"send_email": [{ "name": "EMAIL" }],
-	// Replace database_id after `wrangler d1 create airlock-cloud`. Local dev works without it.
-	"d1_databases": [{ "binding": "DB", "database_name": "airlock-cloud", "database_id": "local", "migrations_dir": "migrations" }],
+	// No database_id on purpose: deploys find "airlock-cloud" in the account by name (or create it), so
+	// no account-specific id lives in git. preview_database_id only keys local dev's existing data.
+	"d1_databases": [{ "binding": "DB", "database_name": "airlock-cloud", "preview_database_id": "local", "migrations_dir": "migrations" }],
 	"durable_objects": { "bindings": [{ "name": "AgentRuntime", "class_name": "AgentRuntime" }] },
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["AgentRuntime"] }]
 }

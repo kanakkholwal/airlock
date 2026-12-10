@@ -2,7 +2,6 @@
 // Usage: node scripts/setup-remote.mjs --url https://your-web-app.example
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
 
 const url = process.argv.find((_, i) => process.argv[i - 1] === "--url");
 if (!url) {
@@ -10,24 +9,20 @@ if (!url) {
 	process.exit(1);
 }
 
-const config = new URL("../wrangler.jsonc", import.meta.url);
 const wrangler = (args, input) =>
 	execFileSync("npx", ["wrangler", ...args], { cwd: new URL("..", import.meta.url), encoding: "utf8", input, shell: process.platform === "win32" });
 
 console.log("1/4 Checking the Cloudflare login");
 wrangler(["whoami"]);
 
+// wrangler.jsonc names the database but holds no id: wrangler finds it by name in this account.
 console.log("2/4 Remote D1 database");
-let text = readFileSync(config, "utf8");
-if (text.includes('"database_id": "local"')) {
-	const out = wrangler(["d1", "create", "airlock-cloud"]);
-	const id = out.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)?.[0];
-	if (!id) throw new Error(`Could not read the new database id from:\n${out}`);
-	text = text.replace('"database_id": "local"', `"database_id": "${id}"`);
-	writeFileSync(config, text);
-	console.log(`   created ${id} and wrote it to wrangler.jsonc (commit that change)`);
-} else {
-	console.log("   already set in wrangler.jsonc");
+try {
+	wrangler(["d1", "info", "airlock-cloud"]);
+	console.log("   already exists");
+} catch {
+	wrangler(["d1", "create", "airlock-cloud"]);
+	console.log("   created");
 }
 
 console.log("3/4 Applying migrations remotely");

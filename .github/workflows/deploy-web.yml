@@ -2,6 +2,7 @@ name: Deploy website
 
 # Publishes apps/web to Cloudflare when it changes on main. Add two repository secrets:
 # CLOUDFLARE_API_TOKEN (a token that can edit Workers) and CLOUDFLARE_ACCOUNT_ID.
+# Optional repository variable AIRLOCK_DOMAIN (e.g. airlock.example.com) attaches a custom domain.
 on:
   push:
     branches: [main]
@@ -33,4 +34,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
-          command: deploy
+          command: deploy ${{ vars.AIRLOCK_DOMAIN && format('--domain {0}', vars.AIRLOCK_DOMAIN) || '' }}

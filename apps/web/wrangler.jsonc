@@ -8,11 +8,6 @@
 	// itself, and refuses to build when they are present.
 	"observability": { "enabled": true },
 	// The agents API. Deploy apps/cloud first (`pnpm --filter @airlock/cloud deploy`).
-	"services": [{ "binding": "CLOUD", "service": "airlock-cloud" }],
-	"routes": [
-		{
-			"pattern": "airlock.nexonauts.com",
-			"custom_domain": true
-		}
-	]
+	"services": [{ "binding": "CLOUD", "service": "airlock-cloud" }]
+	// No custom domain here: it is account-specific. CI passes --domain from the AIRLOCK_DOMAIN variable.
 }
