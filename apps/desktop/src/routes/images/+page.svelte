@@ -57,7 +57,7 @@
     ImageGenerationStatus,
     type ImageGenerationPhase,
   } from "@airlock/ui/components/agents/image-generation/index.js";
-  import { Composer, ComposerInput, ComposerSubmit, ComposerToolbar } from "@airlock/ui/components/agents/composer/index.js";
+  import { Composer, ComposerContent, ComposerFooter, ComposerFooterEnd, ComposerFooterStart, ComposerSubmit } from "@airlock/ui/components/agents/composer/index.js";
   import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
   import { Badge } from "@airlock/ui/components/ui/badge/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
@@ -442,9 +442,10 @@
 
       <div class="mx-auto w-full max-w-3xl shrink-0 px-6 pb-5">
         <section>
-          <Composer bind:value={prompt} variant="bare" loading={images.busy} onStop={() => images.cancel()} onSubmit={make}>
-            <ComposerInput placeholder="Describe the picture you want" minRows={2} />
-            <ComposerToolbar>
+          <Composer bind:value={prompt} variant="bare" status={images.busy ? "streaming" : "idle"} onStop={() => images.cancel()} onSubmit={make}>
+            <ComposerContent placeholder="Describe the picture you want" minRows={2}><ComposerSubmit /></ComposerContent>
+            <ComposerFooter>
+              <ComposerFooterStart>
               <ToggleGroup type="single" variant="segmented" size="sm" bind:value={shape} label="Shape" disabled={images.busy}>
                 {#each shapes as s (s.value)}
                   <ToggleGroupItem value={s.value} class="gap-1.5">
@@ -452,11 +453,11 @@
                   </ToggleGroupItem>
                 {/each}
               </ToggleGroup>
-              <div class="ms-auto flex items-center gap-2">
+              </ComposerFooterStart>
+              <ComposerFooterEnd>
                 {#if images.model}<Badge size="sm" variant="secondary">{images.model.name}</Badge>{/if}
-                <ComposerSubmit />
-              </div>
-            </ComposerToolbar>
+              </ComposerFooterEnd>
+            </ComposerFooter>
           </Composer>
         </section>
       </div>

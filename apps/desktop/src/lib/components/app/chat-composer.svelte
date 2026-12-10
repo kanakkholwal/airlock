@@ -22,16 +22,17 @@
   import {
     Composer,
     ComposerActions,
-    ComposerAttachment,
-    ComposerFiles,
-    ComposerInput,
+    ComposerContent,
+    ComposerFooter,
+    ComposerFooterEnd,
+    ComposerFooterStart,
+    ComposerHeader,
     ComposerMenuHint,
     ComposerMenuIcon,
     ComposerMenuItem,
     ComposerMenuTitle,
     ComposerSubmit,
-    ComposerToolbar,
-    ComposerTools,
+    type ComposerAttachmentData,
   } from "@airlock/ui/components/agents/composer/index.js";
   import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
   import { Badge } from "@airlock/ui/components/ui/badge/index.js";
@@ -42,6 +43,11 @@
   // meter. Image-size pills belong to an image composer, not here.
   const hasEngine = $derived(llm.engines.some((e) => e.installed));
   const models = $derived(llm.downloaded);
+  // Images keyed by path (what draft.remove takes); files still reading show a progress ring.
+  const attachments = $derived<ComposerAttachmentData[]>([
+    ...draft.images.map((img) => ({ id: img.path, name: img.name, src: img.src })),
+    ...draft.pending.map((name) => ({ id: name, name, progress: 0 })),
+  ]);
 
   // Decision (product): linked accounts sit beside this computer in one picker, so trying a
   // cloud model is a click, not a settings trip. Their models load when their tab is opened.
@@ -269,15 +275,11 @@
       {/each}
     </ul>
   {/if}
-  <Composer bind:value={draft.text} loading={chat.busy} onStop={() => chat.stop()} onSubmit={submit}>
-    <ComposerFiles>
-      {#each draft.images as img (img.path)}
-        <ComposerAttachment name={img.name} src={img.src} onRemove={() => draft.remove(img.path)} />
-      {/each}
-      {#each draft.pending as name (name)}
-        <ComposerAttachment {name} progress={0} />
-      {/each}
-    </ComposerFiles>
+  <Composer bind:value={draft.text} status={chat.busy ? "streaming" : "idle"} onStop={() => chat.stop()} onSubmit={submit}>
+    <ComposerHeader {attachments} onRemoveAttachment={(id) => draft.remove(id)} />
+    <ComposerContent {placeholder} minRows={1}><ComposerSubmit /></ComposerContent>
+    <ComposerFooter>
+      <ComposerFooterStart>
     <ComposerActions label="Add to message">
       <ComposerMenuItem onSelect={startMention}>
         <ComposerMenuIcon>@</ComposerMenuIcon>
@@ -292,17 +294,15 @@
         <ComposerMenuHint>{llm.canSeeImages ? "PNG, JPEG, GIF or WebP" : "Load a vision model such as LFM3 VL"}</ComposerMenuHint>
       </ComposerMenuItem>
     </ComposerActions>
-    <ComposerInput {placeholder} minRows={1} />
-    <ComposerToolbar>
-      <ComposerTools>
+      </ComposerFooterStart>
+      <ComposerFooterEnd>
         {#if models.length > 0 || chatAccounts.length > 0}
           <ModelSwitcher {tabs} value={pickerValue} onselect={pickModel} ontab={showTab} />
         {:else}
           <Button size="sm" variant="secondary" href="/models">Get a model</Button>
         {/if}
-        <ComposerSubmit />
-      </ComposerTools>
-    </ComposerToolbar>
+      </ComposerFooterEnd>
+    </ComposerFooter>
   </Composer>
 
   {#if chat.engine !== "ready" || chat.queuedCount > 0}
