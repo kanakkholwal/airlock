@@ -14,7 +14,8 @@
   import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@airlock/ui/components/ui/dropdown-menu/index.js";
   import { EmptyDescription, EmptyHeader, EmptyTitle } from "@airlock/ui/components/ui/empty/index.js";
   import { shell } from "#lib/app/shell.svelte.js";
-  import { HamburgerMenuIcon, MenuDotsIcon } from "@solar-icons/svelte/linear";
+  import { MessageActions, MessageActionsBar, MessageActionsCopy } from "@airlock/ui/components/agents/message-actions/index.js";
+  import { HamburgerMenuIcon, HandShakeIcon, HistoryIcon, MenuDotsIcon } from "@solar-icons/svelte/linear";
 
   /* Decision (product): the conversation opens at the newest message, shows what the agent can
      use in one quiet line, and keeps the failed message in place with a retry, so nothing typed is lost. */
@@ -142,6 +143,18 @@
       <Message align={turn.role === "user" ? "end" : "start"} aria-label={turn.role === "user" ? "You" : title}>
         <MessageContent>
           <MessageBubble variant={turn.role === "user" ? "default" : "card"} class="whitespace-pre-wrap">{turn.content}</MessageBubble>
+          {#if turn.role === "assistant" && turn.runId}
+            {@const activity = `/app/chats/${encodeURIComponent(data.agent.name)}/runs/${encodeURIComponent(turn.runId)}`}
+            {#if turn.approvals?.some((a) => a.state === "pending")}
+              <Button size="sm" class="self-start" href={activity}><HandShakeIcon size={16} />Review and approve</Button>
+            {/if}
+            <MessageActions>
+              <MessageActionsBar>
+                <MessageActionsCopy text={turn.content} />
+                <Button variant="ghost" size="icon-xs" href={activity} aria-label="See what it did" title="See what it did"><HistoryIcon /></Button>
+              </MessageActionsBar>
+            </MessageActions>
+          {/if}
         </MessageContent>
       </Message>
     {/each}

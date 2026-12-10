@@ -427,7 +427,9 @@ describe("run inspection", () => {
 			{ seq: 5, at: "e", event: { type: "run.end", runId: "r1", status: "waiting", usage } },
 			{ seq: 6, at: "f", event: { type: "approval.resolved", runId: "r1", approvalId: "a1", callId: "c1", tool: "send_email", decision: "approved" } },
 		]);
-		expect(tree?.steps).toEqual([{ seq: 4, at: "d", kind: "asked", callId: "c1", tool: "send_email", args: '{"to":"you"}', resolution: "approved" }]);
+		expect(tree?.steps).toEqual([
+			{ seq: 4, at: "d", kind: "asked", callId: "c1", approvalId: "a1", tool: "send_email", args: '{"to":"you"}', request: { to: "you" }, resolution: "approved" },
+		]);
 		expect(tree?.stats).toEqual({ modelCalls: 1, modelMs: 900, toolMs: 0, firstTokenMs: 250, tokens: 120 });
 	});
 

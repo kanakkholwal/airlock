@@ -12,13 +12,34 @@ import {
 	ShieldWarningIcon,
 	UsersGroupRoundedIcon,
 } from "@solar-icons/svelte/linear";
+import {
+	ApprovalGate,
+	ApprovalGateActions,
+	ApprovalGateArgs,
+	ApprovalGateBody,
+	ApprovalGateHeader,
+	ApprovalGateReceipt,
+	type ApprovalArgs,
+	type ApprovalStatus,
+	ApprovalGateSummary,
+	ApprovalGateTitle,
+} from "../approval-gate/index.js";
 import { CodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "../../ui/code-block/index.js";
 import { FileDiff } from "../../ui/file-diff/index.js";
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "../trace/index.js";
 import { diffLines, duration, host, prettyArgs, stepTitle } from "./format";
 import type { Step, StepKind } from "./types";
 
-let { step, live = false }: { step: Step; live?: boolean } = $props();
+let {
+	step,
+	live = false,
+	onDecide,
+}: {
+	step: Step;
+	live?: boolean;
+	/** Answers the step's approval; resolves once the backend has acted. */
+	onDecide?: (approvalId: string, approve: boolean) => Promise<void>;
+} = $props();
 
 const ICONS: Record<StepKind, typeof GlobalIcon> = {
 	searched: MagnifierIcon,
@@ -43,6 +64,25 @@ const detail = $derived(
 		.join(" · "),
 );
 const hasBody = $derived(Boolean(step.args || step.preview || step.card));
+
+// An unanswered request gets the Approval Gate instead of a collapsed detail.
+const awaiting = $derived(step.kind === "asked" && !step.resolution && Boolean(step.approvalId && onDecide));
+let decided = $state<ApprovalStatus>("pending");
+let busy = $state(false);
+const args = $derived<ApprovalArgs>(
+	step.request && typeof step.request === "object" && !Array.isArray(step.request) ? (step.request as ApprovalArgs) : { value: (step.request ?? null) as ApprovalArgs[string] },
+);
+
+async function decide(approve: boolean) {
+	if (!step.approvalId || !onDecide) return;
+	busy = true;
+	try {
+		await onDecide(step.approvalId, approve);
+		decided = approve ? "approved" : "denied";
+	} finally {
+		busy = false;
+	}
+}
 </script>
 
 {#snippet line()}
@@ -53,7 +93,27 @@ const hasBody = $derived(Boolean(step.args || step.preview || step.card));
 	</TraceLine>
 {/snippet}
 
-{#if hasBody}
+{#if awaiting}
+	{@render line()}
+	<div class="py-2">
+		<ApprovalGate
+			variant="card"
+			status={decided}
+			now={Date.now()}
+			{busy}
+			request={{ tool: step.tool, title: `Use ${step.tool}`, summary: "The agent stopped here and is waiting for your answer. Check the inputs below.", args, risk: "medium" }}
+		>
+			<ApprovalGateReceipt />
+			<ApprovalGateBody>
+				<ApprovalGateHeader />
+				<ApprovalGateTitle headingLevel={4} />
+				<ApprovalGateSummary />
+				<ApprovalGateArgs />
+				<ApprovalGateActions onApprove={() => decide(true)} onDeny={() => decide(false)} />
+			</ApprovalGateBody>
+		</ApprovalGate>
+	</div>
+{:else if hasBody}
 	<TraceCollapsible>
 		<TraceCollapsibleTrigger>{@render line()}</TraceCollapsibleTrigger>
 		<TraceCollapsibleContent>

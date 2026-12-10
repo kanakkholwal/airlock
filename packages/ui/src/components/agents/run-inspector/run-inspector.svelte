@@ -32,12 +32,15 @@ let {
 	loading = false,
 	error,
 	onRetry,
+	onDecide,
 	title = "Agents in this run",
 }: {
 	run: AgentActivity | null;
 	loading?: boolean;
 	error?: string;
 	onRetry?: () => void;
+	/** Answers an approval the run is waiting on; without it, requests show read-only. */
+	onDecide?: (approvalId: string, approve: boolean) => Promise<void>;
 	title?: string;
 } = $props();
 
@@ -103,7 +106,7 @@ $effect(() => {
 						{#if agent.steps.length}
 							<Trace>
 								{#each agent.steps as step (step.seq)}
-									<RunInspectorStep {step} live={agent.status === "running"} />
+									<RunInspectorStep {step} live={agent.status === "running"} {onDecide} />
 								{/each}
 							</Trace>
 						{:else}

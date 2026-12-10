@@ -56,7 +56,9 @@ export interface Step {
 	ms?: number;
 	preview?: string;
 	card?: Card;
-	/** For `asked` steps, once the person decided. */
+	/** For `asked` steps: the approval to answer, the call's full arguments, and how it was decided. */
+	approvalId?: string;
+	request?: unknown;
 	resolution?: "approved" | "rejected" | "expired";
 }
 
@@ -150,7 +152,16 @@ export function buildActivity(rootRunId: string, events: readonly Stored[]): Age
 			agent.steps.push({ seq, at, kind: "blocked", tool: e.tool, preview: e.reason, ...(e.target ? { target: e.target } : {}) });
 		}
 		if (e.type === "approval.requested") {
-			const step: Step = { seq, at, kind: "asked", callId: e.callId, tool: e.tool, args: clipText(JSON.stringify(e.args ?? null), 500) };
+			const step: Step = {
+				seq,
+				at,
+				kind: "asked",
+				callId: e.callId,
+				approvalId: e.approvalId,
+				tool: e.tool,
+				args: clipText(JSON.stringify(e.args ?? null), 500),
+				request: e.args ?? {},
+			};
 			asked.set(e.callId, step);
 			agent.steps.push(step);
 		}

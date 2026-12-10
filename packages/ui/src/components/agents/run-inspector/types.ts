@@ -35,6 +35,9 @@ export interface Step {
 	ms?: number;
 	preview?: string;
 	card?: Card;
+	/** For `asked` steps: the approval to answer and the call's full arguments. */
+	approvalId?: string;
+	request?: unknown;
 	resolution?: "approved" | "rejected" | "expired";
 }
 
