@@ -64,3 +64,27 @@ export interface AgentActivity {
 	steps: Step[];
 	helpers: AgentActivity[];
 }
+
+/** A run as the runs list shows it (cloud `GET /runs`, desktop `runs_list`). */
+export interface RunSummary {
+	id: string;
+	trigger: "chat" | "email" | "approval" | "schedule" | "delegate";
+	model: string;
+	status: RunStatus;
+	usage: { input: number; output: number; costUsd: number };
+	startedAt: string;
+	endedAt?: string;
+	error?: string;
+	helpers: { id: string }[];
+}
+
+/**
+ * Where the screens get runs: the web app reads apps/cloud over HTTP, the desktop asks its Rust
+ * backend. Everything else about the screens is shared.
+ */
+export interface RunSource {
+	list(): Promise<RunSummary[]>;
+	activity(runId: string): Promise<AgentActivity>;
+	/** Answers an approval; returns the run to show next when it is not the current one. */
+	decide(approvalId: string, approve: boolean): Promise<{ next?: string }>;
+}

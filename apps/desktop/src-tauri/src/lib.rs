@@ -902,6 +902,8 @@ pub fn run(cli_args: CliArgs) {
             mcp::mcp_remove_server,
             mcp::mcp_set_enabled,
             mcp::mcp_server_tools,
+            agent::runlog::runs_list,
+            agent::runlog::run_activity,
             tts::tts_status,
             tts::tts_install,
             tts::tts_install_cancel,

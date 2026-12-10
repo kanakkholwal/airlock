@@ -9,6 +9,7 @@ pub mod config;
 pub mod files;
 pub mod permission;
 pub mod run;
+pub mod runlog;
 pub mod tools;
 
 use serde::Deserialize;
@@ -54,6 +55,7 @@ impl Approvals {
 
 pub fn manage(app: &AppHandle) {
     app.manage(Approvals::default());
+    runlog::manage(app);
 }
 
 #[tauri::command]

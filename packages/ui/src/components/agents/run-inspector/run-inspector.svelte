@@ -106,7 +106,12 @@ $effect(() => {
 						{#if agent.steps.length}
 							<Trace>
 								{#each agent.steps as step (step.seq)}
-									<RunInspectorStep {step} live={agent.status === "running"} {onDecide} />
+									<!-- Only a run still in progress can take an answer; a finished or interrupted one cannot. -->
+									<RunInspectorStep
+										{step}
+										live={agent.status === "running"}
+										onDecide={agent.status === "running" || agent.status === "waiting" ? onDecide : undefined}
+									/>
 								{/each}
 							</Trace>
 						{:else}

@@ -17,6 +17,8 @@ export type ChatMessage = {
   firstTokenMs?: number;
   /** Made in this session by sending or regenerating; messages loaded from history are not. */
   fresh?: boolean;
+  /** The run that wrote it (this session only; history does not store it yet). */
+  runId?: string;
 };
 
 export type EngineState = "unavailable" | "loading" | "ready" | "error";
@@ -27,6 +29,8 @@ export type Usage = {
   tokensPerSecond: number | null;
   promptTokens: number | null;
   completionTokens: number | null;
+  /** The recorded run, for the run inspector. */
+  runId?: string | null;
 };
 
 /** A step of the assistant using a tool, in the order it happens. */
@@ -397,6 +401,7 @@ class ChatSession {
       live.tokensPerSecond = result.tokensPerSecond ?? undefined;
       live.promptTokens = result.promptTokens ?? undefined;
       live.completionTokens = result.completionTokens ?? undefined;
+      live.runId = result.runId ?? undefined;
       live.status = "done";
     } catch (e) {
       if ((e as Error).name === "AbortError") {

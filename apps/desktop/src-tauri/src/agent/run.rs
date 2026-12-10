@@ -1,5 +1,6 @@
 use super::config;
 use super::permission::{self, Action, Decision, Rule};
+use super::runlog::Recorder;
 use super::tools::{self, Risk, ToolContext};
 use super::{Answer, Approvals};
 use crate::connect::http::ChatTarget;
@@ -8,6 +9,7 @@ use crate::llm::commands::{stream_completion, ChatEvent, StreamStats};
 use crate::mcp::{McpHub, McpTool};
 use airlock_harness::mcp::ServerKind;
 use airlock_harness::permissions::Effect;
+use airlock_harness::store::RunStatus;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -63,28 +65,46 @@ enum Callable<'a> {
     Mcp(&'a McpTool),
 }
 
-/// One call to judge and, if allowed, run.
+/// One call to judge and, if allowed, run, and the run it is recorded in.
 struct Call<'a> {
     id: &'a str,
     name: &'a str,
     title: &'a str,
+    step: u32,
+    run: &'a Recorder,
+}
+
+/// A built-in tool's risk in the shared vocabulary, so desktop runs read like cloud ones.
+fn builtin_effect(d: &tools::ToolDef) -> Effect {
+    match d.risk {
+        _ if d.reads_local => Effect::Private,
+        Risk::Read => Effect::Read,
+        Risk::Ask => Effect::Private,
+        Risk::Write => Effect::Write,
+    }
 }
 
 /// Turns a decision into a go or a reason not to, asking the person when the decision says so.
 /// "Always" is remembered as an allow rule for this tool.
+#[allow(clippy::too_many_arguments)]
 async fn approve(
     app: &AppHandle,
     config: &mut config::AgentConfig,
     call: &Call<'_>,
     risk: Risk,
     decision: Decision,
+    args: &Value,
     cancel: &AtomicBool,
     on_event: &Channel<ChatEvent>,
 ) -> Result<(), String> {
     match decision {
         Decision::Allow => Ok(()),
-        Decision::Deny(why) => Err(why),
+        Decision::Deny(why) => {
+            call.run.denied(call.name, &why);
+            Err(why)
+        }
         Decision::Ask => {
+            call.run.asked(call.id, call.name, args);
             let approvals = app.state::<Approvals>();
             let rx = approvals.ask(call.id);
             let _ = on_event.send(ChatEvent::ToolApproval {
@@ -95,6 +115,8 @@ async fn approve(
             });
             let answer = wait_for_answer(rx, cancel).await;
             approvals.forget(call.id);
+            call.run
+                .resolved(call.id, call.name, answer != Answer::Deny);
             match answer {
                 Answer::Deny => Err("The user declined, so it was not done.".to_string()),
                 Answer::Once => Ok(()),
@@ -150,9 +172,16 @@ async fn run_call(
         provider,
         reads_local,
     );
-    if let Err(why) = approve(app, config, call, risk, decision, cancel, on_event).await {
+    if let Err(why) = approve(app, config, call, risk, decision, &args, cancel, on_event).await {
         return (why, true);
     }
+    let effect = match callable {
+        Callable::Builtin(d) => builtin_effect(d),
+        Callable::Mcp(t) => t.effect,
+    };
+    call.run
+        .tool_start(call.id, call.name, effect, &args, call.step);
+    let started = std::time::Instant::now();
     let out = match callable {
         Callable::Builtin(d) => {
             let ctx = ToolContext {
@@ -164,21 +193,51 @@ async fn run_call(
         }
         Callable::Mcp(t) => app.state::<McpHub>().call(t, args).await,
     };
-    match out {
+    let ms = started.elapsed().as_millis() as u64;
+    let (text, is_error) = match out {
         Ok(text) => (tools::clip(text), false),
         Err(e) => (e, true),
-    }
+    };
+    call.run
+        .tool_end(call.id, call.name, !is_error, ms, &text, None);
+    (text, is_error)
 }
 
 /// Streams a reply and runs any tools the model asks for, then lets it continue, until it
-/// answers in plain text. Every step is sent to the screen as it happens.
+/// answers in plain text. Every step is sent to the screen as it happens and recorded as a run.
 pub async fn chat_loop(
+    app: &AppHandle,
+    target: &ChatTarget,
+    messages: Vec<Value>,
+    cancel: &AtomicBool,
+    on_event: &Channel<ChatEvent>,
+) -> Result<StreamStats, String> {
+    let model = target.model.clone().unwrap_or_else(|| "local".into());
+    let mut run = Recorder::start(app, &model);
+    let result = reply(app, target, messages, cancel, on_event, &mut run).await;
+    let status = match &result {
+        _ if cancel.load(Ordering::SeqCst) => RunStatus::Cancelled,
+        Ok((_, true)) => RunStatus::Turns,
+        Ok(_) => RunStatus::Done,
+        Err(_) => RunStatus::Failed,
+    };
+    let run_id = run.id().to_owned();
+    run.finish(status, result.as_ref().err().cloned());
+    result.map(|(stats, _)| StreamStats {
+        run_id: Some(run_id),
+        ..stats
+    })
+}
+
+/// The loop itself. Returns the last call's stats and whether it stopped at the step limit.
+async fn reply(
     app: &AppHandle,
     target: &ChatTarget,
     mut messages: Vec<Value>,
     cancel: &AtomicBool,
     on_event: &Channel<ChatEvent>,
-) -> Result<StreamStats, String> {
+    run: &mut Recorder,
+) -> Result<(StreamStats, bool), String> {
     let mut config = config::load(app);
     let provider = if target.local {
         Provider::Local
@@ -201,19 +260,29 @@ pub async fn chat_loop(
             body["tools"] = json!(specs);
         }
         let mut text = String::new();
+        let started = std::time::Instant::now();
+        let mut first_token: Option<u64> = None;
         let outcome = stream_completion(target, body, cancel, |e| {
+            first_token.get_or_insert_with(|| started.elapsed().as_millis() as u64);
             if let ChatEvent::Text { delta } = &e {
                 text.push_str(delta);
             }
             let _ = on_event.send(e);
         })
         .await?;
+        run.model_end(
+            step as u32,
+            started.elapsed().as_millis() as u64,
+            first_token,
+            outcome.prompt_tokens.unwrap_or(0),
+            outcome.completion_tokens.unwrap_or(0),
+        );
         stats = StreamStats {
             calls: vec![],
             ..outcome.clone()
         };
         if outcome.calls.is_empty() || cancel.load(Ordering::SeqCst) {
-            return Ok(stats);
+            return Ok((stats, false));
         }
 
         let calls: Vec<_> = outcome
@@ -268,6 +337,8 @@ pub async fn chat_loop(
                         id: &call.id,
                         name: &call.name,
                         title: &title,
+                        step: step as u32,
+                        run,
                     };
                     run_call(app, &mut config, provider, c, &this, args, cancel, on_event).await
                 }
@@ -279,7 +350,7 @@ pub async fn chat_loop(
             });
             messages.push(json!({ "role": "tool", "tool_call_id": call.id, "content": output }));
             if cancel.load(Ordering::SeqCst) {
-                return Ok(stats);
+                return Ok((stats, false));
             }
         }
     }
@@ -288,7 +359,7 @@ pub async fn chat_loop(
             "\n\nI stopped after several tool steps without a final answer. Ask again to continue."
                 .into(),
     });
-    Ok(stats)
+    Ok((stats, true))
 }
 
 #[cfg(test)]

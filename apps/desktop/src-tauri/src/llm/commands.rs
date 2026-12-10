@@ -53,6 +53,8 @@ pub enum ChatEvent {
         is_error: bool,
     },
     Done {
+        /// The run this reply was recorded as; open it in the run inspector.
+        run_id: Option<String>,
         tokens_per_second: Option<f64>,
         /// Tokens the model read for this reply, including any cached prefix.
         prompt_tokens: Option<u64>,
@@ -74,6 +76,8 @@ pub(crate) struct ToolCallReq {
 /// What the server reports once a stream ends, and any tool calls it asked for.
 #[derive(Debug, Default, Clone)]
 pub(crate) struct StreamStats {
+    /// The recorded run this reply belongs to, for its activity page.
+    pub run_id: Option<String>,
     pub tokens_per_second: Option<f64>,
     pub prompt_tokens: Option<u64>,
     pub completion_tokens: Option<u64>,
@@ -444,6 +448,7 @@ pub async fn chat_stream(
     match crate::agent::run::chat_loop(&app, &target, wire, &cancel.0, &on_event).await {
         Ok(stats) => {
             let _ = on_event.send(ChatEvent::Done {
+                run_id: stats.run_id.clone(),
                 tokens_per_second: stats.tokens_per_second,
                 prompt_tokens: stats.prompt_tokens,
                 completion_tokens: stats.completion_tokens,

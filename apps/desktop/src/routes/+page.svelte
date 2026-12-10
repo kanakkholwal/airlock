@@ -9,6 +9,8 @@
   import FirstRun from "#lib/components/app/first-run.svelte";
   import { llm } from "#lib/llm.svelte.js";
   import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { HistoryIcon } from "@solar-icons/svelte/linear";
   import PageHeader from "#lib/components/app/page-header.svelte";
   import {
     Attachment,
@@ -40,6 +42,15 @@
 
   const fileName = (path: string) => path.split(/[\\/]/).pop() ?? "image";
 </script>
+
+<!-- The reply's run in the inspector; only replies from this session know their run. -->
+{#snippet activityLink(runId: string | undefined)}
+  {#if runId}
+    <Button variant="ghost" size="icon-xs" href={`/runs/${encodeURIComponent(runId)}`} aria-label="See what it did" title="See what it did">
+      <HistoryIcon />
+    </Button>
+  {/if}
+{/snippet}
 
 {#if chat.messages.length === 0}
   <main class="mx-auto flex h-full w-full max-w-3xl flex-col justify-center gap-8 px-6 pb-24">
@@ -125,6 +136,7 @@
                             {#if i === chat.messages.length - 1}
                               <MessageActionsRegenerate onclick={() => chat.regenerate()} />
                             {/if}
+                            {@render activityLink(m.runId)}
                           </MessageActionsBar>
                         </MessageActions>
                       {/if}
@@ -149,6 +161,7 @@
                                 {#if i === chat.messages.length - 1}
                                   <MessageActionsRegenerate onclick={() => chat.regenerate()} />
                                 {/if}
+                                {@render activityLink(m.runId)}
                               </MessageActionsBar>
                             </MessageActions>
                             {#if m.tokensPerSecond}

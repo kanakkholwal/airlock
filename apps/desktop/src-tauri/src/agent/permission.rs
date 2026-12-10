@@ -100,6 +100,7 @@ fn matches(rule: &Rule, tool: &str, subject: &str) -> bool {
 
 /// The checks, in order: a deny rule, an ask rule, an allow rule (yours, then remembered
 /// grants), then what the tool's own risk and the mode say.
+#[cfg(test)]
 pub fn decide(
     mode: Mode,
     rules: &[Rule],

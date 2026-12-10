@@ -98,6 +98,7 @@ const transport: ChatTransport = async (history, onDelta, signal, onTool) => {
       usage.tokensPerSecond = e.tokens_per_second;
       usage.promptTokens = e.prompt_tokens;
       usage.completionTokens = e.completion_tokens;
+      usage.runId = e.run_id;
     } else if (e.type === "error") failure = e.message;
   };
   const onAbort = () => void commands.chatCancel();

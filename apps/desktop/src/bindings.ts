@@ -1233,6 +1233,28 @@ async agentTools() : Promise<ToolInfo[]> {
 async agentSearchFiles(query: string) : Promise<FileHit[]> {
     return await TAURI_INVOKE("agent_search_files", { query });
 },
+/**
+ * The newest runs with their helpers, as JSON in cloud's `GET /runs` shape.
+ */
+async runsList() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("runs_list") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * One run as the inspector's activity tree, as JSON in cloud's `GET /runs/:id/activity` shape.
+ */
+async runActivity(runId: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("run_activity", { runId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async ttsStatus() : Promise<Result<TtsStatus, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("tts_status") };
@@ -1965,7 +1987,7 @@ export type ChatEvent = { type: "text"; delta: string } | { type: "reasoning"; d
 /**
  * The call needs the person's yes before it runs.
  */
-{ type: "tool_approval"; call_id: string; name: string; title: string; risk: Risk } | { type: "tool_result"; call_id: string; output: string; is_error: boolean } | { type: "done"; tokens_per_second: number | null; prompt_tokens: number | null; completion_tokens: number | null } | { type: "error"; message: string }
+{ type: "tool_approval"; call_id: string; name: string; title: string; risk: Risk } | { type: "tool_result"; call_id: string; output: string; is_error: boolean } | { type: "done"; run_id: string | null; tokens_per_second: number | null; prompt_tokens: number | null; completion_tokens: number | null } | { type: "error"; message: string }
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.

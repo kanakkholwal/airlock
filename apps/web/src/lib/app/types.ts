@@ -21,15 +21,4 @@ export interface ChatTurn {
 	approvals?: { approvalId: string; tool: string; args: unknown; state: string }[];
 }
 
-/** A run as `GET /api/agents/:name/runs` lists it (apps/cloud RunRecord plus its helpers). */
-export interface RunSummary {
-  id: string;
-  trigger: "chat" | "email" | "approval" | "schedule" | "delegate";
-  model: string;
-  status: "running" | "done" | "waiting" | "failed" | "budget" | "turns" | "cancelled" | "skipped";
-  usage: { input: number; output: number; costUsd: number };
-  startedAt: string;
-  endedAt?: string;
-  error?: string;
-  helpers: { id: string }[];
-}
+export type { RunSummary } from "@airlock/ui/components/agents/run-inspector/index.js";
