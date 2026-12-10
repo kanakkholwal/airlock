@@ -26,6 +26,7 @@ function localEntry(env: Partial<Env>): CatalogEntry | null {
 		price: { in_per_mtok: 0, out_per_mtok: 0 },
 		paid_plan: false,
 		trains_on_data: false,
+		evaluated: false,
 		local: { memoryBytes: known?.profile.memory_bytes ?? 0 },
 		...(known ? { profile: { cost: known.profile.cost, smartness: known.profile.smartness, heaviness: known.profile.heaviness } } : {}),
 	};
@@ -38,8 +39,10 @@ export function createHub(env: Partial<Env>, cloud: (model: string, call: Call) 
 		local && env.LOCAL_LLM_URL
 			? createOpenAICompatible({ name: "local", baseURL: env.LOCAL_LLM_URL.replace(/\/+$/, ""), apiKey: env.LOCAL_LLM_KEY })
 			: null;
+	// Decision (product): paid-plan models fail on a free account, so they are hidden until WORKERS_PAID=true.
+	const cloudModels = env.WORKERS_PAID === "true" ? CATALOG : CATALOG.filter((e) => !e.paid_plan);
 	return {
-		catalog: local ? [...CATALOG, local] : CATALOG,
+		catalog: local ? [...cloudModels, local] : cloudModels,
 		has: (provider) => provider === "workers-ai" || provider === "gateway" || (provider === "local" && localProvider !== null),
 		build(entry, call) {
 			const { provider, model } = splitRef(entry.ref);

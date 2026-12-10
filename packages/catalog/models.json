@@ -23,7 +23,8 @@
         "cost": "medium",
         "smartness": "good",
         "heaviness": "remote"
-      }
+      },
+      "evaluated": true
     },
     {
       "ref": "workers-ai:@cf/meta/llama-4-scout-17b-16e-instruct",
@@ -47,7 +48,8 @@
         "cost": "low",
         "smartness": "good",
         "heaviness": "remote"
-      }
+      },
+      "evaluated": true
     },
     {
       "ref": "workers-ai:@cf/mistralai/mistral-small-3.1-24b-instruct",
@@ -56,7 +58,8 @@
       "max_context": 128000,
       "max_output": 4096,
       "caps": [
-        "tools"
+        "tools",
+        "vision"
       ],
       "speed": 4,
       "intelligence": 4,
@@ -66,6 +69,211 @@
       },
       "paid_plan": false,
       "trains_on_data": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "strong",
+        "heaviness": "remote"
+      },
+      "evaluated": true
+    },
+    {
+      "ref": "workers-ai:@cf/openai/gpt-oss-120b",
+      "name": "GPT-OSS 120B",
+      "context": 128000,
+      "max_context": 128000,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "reasoning"
+      ],
+      "speed": 3,
+      "intelligence": 5,
+      "price": {
+        "in_per_mtok": 0.35,
+        "out_per_mtok": 0.75
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "evaluated": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "strong",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/openai/gpt-oss-20b",
+      "name": "GPT-OSS 20B",
+      "context": 128000,
+      "max_context": 128000,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "reasoning"
+      ],
+      "speed": 4,
+      "intelligence": 4,
+      "price": {
+        "in_per_mtok": 0.2,
+        "out_per_mtok": 0.3
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "evaluated": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "strong",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/google/gemma-4-26b-a4b-it",
+      "name": "Gemma 4 26B A4B",
+      "context": 128000,
+      "max_context": 256000,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
+      "speed": 4,
+      "intelligence": 4,
+      "price": {
+        "in_per_mtok": 0.1,
+        "out_per_mtok": 0.3
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "evaluated": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "strong",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/qwen/qwen3.8-27b",
+      "name": "Qwen 3.8 27B",
+      "context": 128000,
+      "max_context": 262144,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
+      "speed": 3,
+      "intelligence": 5,
+      "price": {
+        "in_per_mtok": 0.45,
+        "out_per_mtok": 3.2
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "evaluated": false,
+      "profile": {
+        "cost": "high",
+        "smartness": "strong",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/zai-org/glm-4.7-flash",
+      "name": "GLM 4.7 Flash",
+      "context": 128000,
+      "max_context": 131072,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "reasoning"
+      ],
+      "speed": 5,
+      "intelligence": 3,
+      "price": {
+        "in_per_mtok": 0.0605,
+        "out_per_mtok": 0.4
+      },
+      "paid_plan": false,
+      "trains_on_data": false,
+      "evaluated": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "good",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/zai-org/glm-5.3",
+      "name": "GLM 5.3",
+      "context": 128000,
+      "max_context": 1048576,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "reasoning"
+      ],
+      "speed": 2,
+      "intelligence": 5,
+      "price": {
+        "in_per_mtok": 1.4,
+        "out_per_mtok": 4.4
+      },
+      "paid_plan": true,
+      "trains_on_data": false,
+      "evaluated": false,
+      "profile": {
+        "cost": "high",
+        "smartness": "strong",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "name": "DeepSeek V4.1 Flash",
+      "context": 128000,
+      "max_context": 1048576,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
+      "speed": 4,
+      "intelligence": 5,
+      "price": {
+        "in_per_mtok": 0.3,
+        "out_per_mtok": 1.2
+      },
+      "paid_plan": true,
+      "trains_on_data": false,
+      "evaluated": false,
+      "profile": {
+        "cost": "low",
+        "smartness": "strong",
+        "heaviness": "remote"
+      }
+    },
+    {
+      "ref": "workers-ai:@cf/thinkingmachines/inkling-2-small",
+      "name": "Inkling 2 Small",
+      "context": 128000,
+      "max_context": 1048576,
+      "max_output": 4096,
+      "caps": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
+      "speed": 4,
+      "intelligence": 4,
+      "price": {
+        "in_per_mtok": 0.3,
+        "out_per_mtok": 1
+      },
+      "paid_plan": true,
+      "trains_on_data": false,
+      "evaluated": false,
       "profile": {
         "cost": "low",
         "smartness": "strong",

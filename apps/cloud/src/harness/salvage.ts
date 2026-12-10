@@ -121,12 +121,12 @@ export function parseTextToolCalls(raw: string, tools: ReadonlySet<string>): Tex
 
 const toolNames = (opts: LanguageModelV4CallOptions) => new Set((opts.tools ?? []).flatMap((t) => (t.type === "function" ? [t.name] : [])));
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Where a printed tool call begins in `text`, or -1. Covers every form `parseTextToolCalls` reads. */
 function callStart(text: string, tools: ReadonlySet<string>): number {
 	if (!tools.size) return -1;
-	const names = [...tools].map(escape).join("|");
+	const names = [...tools].map(escapeRegex).join("|");
 	const start = new RegExp(
 		[
 			/<\|python_tag\|>/.source,

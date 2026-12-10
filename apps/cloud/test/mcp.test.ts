@@ -4,7 +4,7 @@ import { effectFromHints } from "../src/harness/permissions";
 import { AgentSpec } from "../src/harness/spec";
 import { harness } from "../src/plugins";
 import type { McpTools } from "../src/ports";
-import { call, entry, hub, memoryStore, mockModel, type Script, say } from "./fakes";
+import { call, entry, hub, logged, memoryStore, mockModel, type Script, say } from "./fakes";
 
 const calls: string[] = [];
 const mcp: McpTools = {
@@ -12,7 +12,7 @@ const mcp: McpTools = {
 		{ serverId: "docs", name: "search_docs", description: "Search docs", inputSchema: { type: "object", properties: { query: { type: "string" } } }, annotations: { readOnlyHint: true } },
 		{ serverId: "chat", name: "post_message", description: "Post a message", inputSchema: { type: "object", properties: { text: { type: "string" } } } },
 	],
-	call: async (serverId, name, args) => (calls.push(`${serverId}.${name}`), `result for ${JSON.stringify(args)}`),
+	call: async (serverId, name, args) => logged(calls, `${serverId}.${name}`, `result for ${JSON.stringify(args)}`),
 };
 
 function run(script: Script[], spec: Record<string, unknown>) {

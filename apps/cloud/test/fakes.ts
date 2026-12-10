@@ -7,6 +7,12 @@ import type { CatalogEntry } from "../src/contracts/model";
 import type { ModelHub } from "../src/harness/router";
 import type { ApprovalRecord, MemoryNote, MemoryStore, RunRecord, ThreadStore } from "../src/ports";
 
+/** Records `entry` in `log` and returns `value`: for fakes that must say they ran. */
+export function logged<T>(log: unknown[], entry: unknown, value: T): T {
+	log.push(entry);
+	return value;
+}
+
 export const entry = (ref: string, o: Partial<CatalogEntry> = {}): CatalogEntry => ({
 	ref,
 	name: ref,
@@ -19,6 +25,7 @@ export const entry = (ref: string, o: Partial<CatalogEntry> = {}): CatalogEntry 
 	price: { in_per_mtok: 1, out_per_mtok: 1 },
 	paid_plan: false,
 	trains_on_data: false,
+	evaluated: true,
 	...o,
 });
 

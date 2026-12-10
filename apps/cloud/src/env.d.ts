@@ -9,6 +9,8 @@ interface Env {
 	/** AI Gateway name. Unset means the account's `default` gateway, created on first use. */
 	AI_GATEWAY_ID?: string;
 	/** Your own model server, reachable from the internet (a tunnel), e.g. https://llm.example.com/v1. */
+	/** "true" on a Workers Paid account: unlocks catalog models marked `paid_plan`. */
+	WORKERS_PAID?: string;
 	LOCAL_LLM_URL?: string;
 	LOCAL_LLM_MODEL?: string;
 	LOCAL_LLM_KEY?: string;

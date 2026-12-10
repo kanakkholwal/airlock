@@ -13,6 +13,7 @@
   },
   "scripts": {
     "profile": "node scripts/profile.mjs",
-    "check": "node scripts/profile.mjs --check"
+    "check": "node scripts/profile.mjs --check",
+    "workers-ai": "node scripts/workers-ai.mjs"
   }
 }

@@ -3,6 +3,7 @@ import { runFinishActions } from "../src/adapters/finish";
 import { actionsFor, FinishAction, type FinishReport, signature } from "../src/harness/finish";
 import { AgentSpec } from "../src/harness/spec";
 import { TEMPLATES } from "../src/templates";
+import { logged } from "./fakes";
 
 const report: FinishReport = { event: "run.finished", agent: "briefing", runId: "r1", trigger: "schedule", status: "done", costUsd: 0.001, answer: "Today: A, B.", at: "2026-12-10T07:00:00Z" };
 
@@ -28,7 +29,7 @@ describe("finish actions", () => {
 	});
 	it("posts the report to a webhook with its signature", async () => {
 		const seen: { url: string; init: RequestInit }[] = [];
-		const f = (async (url: RequestInfo | URL, init?: RequestInit) => (seen.push({ url: String(url), init: init ?? {} }), new Response("ok"))) as typeof fetch;
+		const f = (async (url: RequestInfo | URL, init?: RequestInit) => logged(seen, { url: String(url), init: init ?? {} }, new Response("ok"))) as typeof fetch;
 		const action = FinishAction.parse({ type: "webhook", url: "https://hooks.example/airlock", secret: "k".repeat(16) });
 		const [out] = await runFinishActions({} as Env, "u1", [action], report, f);
 		expect(out).toMatchObject({ type: "webhook", target: "hooks.example", ok: true, status: 200 });
@@ -53,7 +54,7 @@ describe("finish actions", () => {
 		const sent: unknown[] = [];
 		const env = {
 			EMAIL_FROM: "agents@example.com",
-			EMAIL: { send: async (m: unknown) => (sent.push(m), { messageId: "m1" }) },
+			EMAIL: { send: async (m: unknown) => logged(sent, m, { messageId: "m1" }) },
 			DB: { prepare: () => ({ bind: () => ({ first: async () => ({ email: "me@example.com", name: "Me" }) }) }) },
 		} as unknown as Env;
 		const [out] = await runFinishActions(env, "u1", [FinishAction.parse({ type: "email", subject: "Your morning briefing" })], report);

@@ -1,21 +1,21 @@
 import { Agent, type Connection, type WSMessage } from "agents";
 import type { AgentEmail } from "agents/email";
-import PostalMime from "postal-mime";
-import { htmlToText } from "./adapters/web/providers";
 import { Hono } from "hono";
+import PostalMime from "postal-mime";
 import { z } from "zod";
+import { runFinishActions } from "./adapters/finish";
 import { modelsFor } from "./adapters/models";
 import { agentIndex, splitAgentKey } from "./adapters/store/agent-index";
 import { migrateMemory, sqlMemoryStore } from "./adapters/store/memory-store";
 import { migrate, type Sql, sqlRunLog, sqlThreadStore } from "./adapters/store/thread-store";
+import { htmlToText } from "./adapters/web/providers";
 import { isEphemeral, type RunEvent, type RunStatus, type Trigger } from "./contracts/events";
-import { runFinishActions } from "./adapters/finish";
-import { actionsFor, type FinishReport } from "./harness/finish";
 import type { StoredMessage } from "./contracts/message";
-import { expirePending, NotPendingError, resolveApproval, runAgent, type TurnDeps, type TurnResult } from "./harness/agent";
-import { AgentSpec } from "./harness/spec";
-import { MCP_CAPABILITY } from "./harness/agent";
+import { ZERO_USAGE } from "./contracts/model";
+import { expirePending, MCP_CAPABILITY, NotPendingError, resolveApproval, runAgent, type TurnDeps, type TurnResult } from "./harness/agent";
+import { actionsFor, type FinishReport } from "./harness/finish";
 import { effectFromHints } from "./harness/permissions";
+import { AgentSpec } from "./harness/spec";
 import { harness } from "./plugins";
 import type { McpTools, ThreadStore } from "./ports";
 import { type ChatTurn, toTurn, turns } from "./views";
@@ -65,6 +65,9 @@ class BusyError extends Error {
  * only a read copy (agents row, last message) for the list page, written after each run. One run at
  * a time per agent, so two tabs cannot interleave a thread.
  */
+const now = () => new Date().toISOString();
+const newId = () => crypto.randomUUID();
+
 export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 	initialState: { spec?: AgentSpec } = {};
 	/** In memory on purpose: after a restart nothing is running, and onStart marks stale runs failed. */
@@ -82,10 +85,20 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		return this.sql.bind(this) as Sql;
 	}
 
+	/** The owner and agent name this DO was addressed by. */
+	private get key() {
+		return splitAgentKey(this.name);
+	}
+
+	/** Stored messages as chat turns, with approval states filled in. */
+	private turnsOf(messages: StoredMessage[]): ChatTurn[] {
+		return turns(messages, sqlThreadStore(this.db).approvalStates(THREAD));
+	}
+
 	onStart(): void {
 		migrate(this.db);
 		this.fts = migrateMemory(this.db);
-		sqlRunLog(this.db).failInterrupted(new Date().toISOString());
+		sqlRunLog(this.db).failInterrupted(now());
 	}
 
 	/** Our own protocol only; the SDK's state sync would leak the spec into every socket. */
@@ -133,7 +146,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			},
 		};
 		return {
-			ownerId: splitAgentKey(this.name).userId,
+			ownerId: this.key.userId,
 			models: modelsFor(this.env),
 			gate: harness,
 			store: live,
@@ -142,16 +155,16 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			emit: (event) => {
 				if (isEphemeral(event)) return this.send({ type: "delta", event });
 				const seq = store.recordEvent(event);
-				this.send({ type: "event", seq, at: new Date().toISOString(), event });
+				this.send({ type: "event", seq, at: now(), event });
 			},
 			env: this.env,
-			newId: () => crypto.randomUUID(),
-			now: () => new Date().toISOString(),
+			newId,
+			now,
 		};
 	}
 
 	private memory() {
-		return sqlMemoryStore(this.db, this.fts, () => crypto.randomUUID(), () => new Date().toISOString());
+		return sqlMemoryStore(this.db, this.fts, newId, now);
 	}
 
 	/**
@@ -162,7 +175,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		if (!result) return;
 		const actions = actionsFor(spec.onFinish, trigger, result.status);
 		if (!actions.length) return;
-		const answer = turns(result.added, deps.store.approvalStates(THREAD)).at(-1)?.content ?? "";
+		const answer = this.turnsOf(result.added).at(-1)?.content ?? "";
 		const report: FinishReport = {
 			event: "run.finished",
 			agent: spec.name,
@@ -174,7 +187,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			at: deps.now(),
 			...(result.error ? { error: result.error } : {}),
 		};
-		const done = runFinishActions(this.env, splitAgentKey(this.name).userId, actions, report).then((outcomes) => {
+		const done = runFinishActions(this.env, this.key.userId, actions, report).then((outcomes) => {
 			for (const o of outcomes) {
 				deps.emit({
 					type: "action.finished",
@@ -192,10 +205,9 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 
 	/** Keeps the list page's last message current; the DO stays the owner of the thread. */
 	private async project(): Promise<void> {
-		const store = sqlThreadStore(this.db);
-		const [last] = turns(store.history(THREAD, 10), store.approvalStates(THREAD)).slice(-1);
+		const last = this.turnsOf(sqlThreadStore(this.db).history(THREAD, 10)).at(-1);
 		if (!last) return;
-		const { userId, name } = splitAgentKey(this.name);
+		const { userId, name } = this.key;
 		await agentIndex(this.env.DB).setLast(userId, name, last.content, last.createdAt);
 	}
 
@@ -211,22 +223,24 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		}
 	}
 
-	private chat(spec: AgentSpec, content: string, origin?: "email"): Promise<{ asked: ChatTurn | null; result: TurnResult }> {
+	/** Every run goes through here: one at a time, then the person's finish actions for its trigger. */
+	private run<T extends TurnResult | null>(spec: AgentSpec, trigger: Trigger, work: (deps: TurnDeps, signal: AbortSignal) => Promise<T>): Promise<T> {
 		return this.exclusive(async (deps, signal) => {
-			expirePending(deps, THREAD);
-			const user: StoredMessage = {
-				id: deps.newId(),
-				threadId: THREAD,
-				message: { role: "user", content },
-				createdAt: deps.now(),
-				...(origin ? { origin } : {}),
-			};
-			deps.store.append(user);
-			const trigger = origin === "email" ? "email" : "chat";
-			const result = await runAgent(deps, spec, THREAD, trigger, { signal });
+			const result = await work(deps, signal);
 			this.afterRun(deps, spec, result, trigger);
-			return { asked: toTurn(user), result };
+			return result;
 		});
+	}
+
+	private async chat(spec: AgentSpec, content: string, origin?: "email"): Promise<{ asked: ChatTurn | null; result: TurnResult }> {
+		const trigger = origin === "email" ? "email" : "chat";
+		const user: StoredMessage = { id: newId(), threadId: THREAD, message: { role: "user", content }, createdAt: now(), ...(origin ? { origin } : {}) };
+		const result = await this.run(spec, trigger, (deps, signal) => {
+			expirePending(deps, THREAD);
+			deps.store.append(user);
+			return runAgent(deps, spec, THREAD, trigger, { signal });
+		});
+		return { asked: toTurn(user), result };
 	}
 
 	/** Cron lives in the DO's own scheduler; one schedule per agent, replaced whenever the spec changes. */
@@ -243,9 +257,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		const deps = await this.deps();
 		const runId = deps.newId();
 		const at = deps.now();
-		const usage = { input: 0, output: 0, cachedInput: 0, reasoning: 0, costUsd: 0 };
-		deps.store.saveRun({ id: runId, threadId: THREAD, trigger: "schedule", model: "", status: "skipped", usage, startedAt: at, endedAt: at, error: reason });
-		deps.emit({ type: "run.end", runId, status: "skipped", usage, error: reason });
+		deps.store.saveRun({ id: runId, threadId: THREAD, trigger: "schedule", model: "", status: "skipped", usage: ZERO_USAGE, startedAt: at, endedAt: at, error: reason });
+		deps.emit({ type: "run.end", runId, status: "skipped", usage: ZERO_USAGE, error: reason });
 		return "skipped";
 	}
 
@@ -264,12 +277,10 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			await this.schedule(300, "onScheduledRun", { ...payload, again: true }, { retry: { maxAttempts: 1 } });
 			return "skipped";
 		}
-		const result = await this.exclusive(async (deps, signal) => {
+		const result = await this.run(spec, "schedule", (deps, signal) => {
 			const content = `Scheduled run at ${deps.now()} (UTC). Do your scheduled job now.`;
 			deps.store.append({ id: deps.newId(), threadId: THREAD, message: { role: "user", content }, origin: "schedule", createdAt: deps.now() });
-			const finished = await runAgent(deps, spec, THREAD, "schedule", { signal });
-			this.afterRun(deps, spec, finished, "schedule");
-			return finished;
+			return runAgent(deps, spec, THREAD, "schedule", { signal });
 		});
 		return result.status;
 	}
@@ -288,7 +299,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		let answer: string;
 		try {
 			const { result } = await this.chat(spec, `Email from you, subject "${subject}". Your answer is emailed back to me automatically, so just answer:\n\n${body}`, "email");
-			const last = turns(result.added, sqlThreadStore(this.db).approvalStates(THREAD)).at(-1);
+			const last = this.turnsOf(result.added).at(-1);
 			const waiting = "\n\nOpen Airlock to approve or reject it.";
 			answer = result.status === "waiting" ? `${last?.content ?? "I need your approval first."}${waiting}` : (last?.content ?? "Done.");
 		} catch (e) {
@@ -298,11 +309,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 	}
 
 	private approve(spec: AgentSpec, approvalId: string, approve: boolean): Promise<TurnResult | null> {
-		return this.exclusive(async (deps, signal) => {
-			const result = await resolveApproval(deps, spec, THREAD, approvalId, approve, signal);
-			this.afterRun(deps, spec, result, "approval");
-			return result;
-		});
+		return this.run(spec, "approval", (deps, signal) => resolveApproval(deps, spec, THREAD, approvalId, approve, signal));
 	}
 
 	private static failure(e: unknown): { error: string; status: 409 | 500 } {
@@ -350,7 +357,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		if (result?.status === "failed") {
 			return Response.json({ error: "The agent could not answer. Try again in a moment.", asked }, { status: 502 });
 		}
-		const added = result ? turns(result.added, sqlThreadStore(this.db).approvalStates(THREAD)) : [];
+		const added = result ? this.turnsOf(result.added) : [];
 		return Response.json({ asked, answer: added.at(-1) ?? null, added, status: result?.status ?? "waiting", runId: result?.runId });
 	}
 
@@ -382,8 +389,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			if (!next.success) return invalid(next.error);
 			this.setState({ spec: next.data });
 			await this.syncSchedule(next.data);
-			const { userId } = splitAgentKey(this.name);
-			await agentIndex(this.env.DB).update(userId, next.data);
+			await agentIndex(this.env.DB).update(this.key.userId, next.data);
 			return c.json(next.data);
 		});
 		app.delete("/", (c) => {
@@ -397,8 +403,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 
 		app.get("/", (c) => c.json({ spec: spec(), tools: harness.toolsFor(spec()).map((t) => t.name), running: this.active !== null }));
 		app.get("/messages", (c) => {
-			const store = sqlThreadStore(this.db);
-			return c.json({ messages: turns(store.history(THREAD, 200), store.approvalStates(THREAD)) });
+			return c.json({ messages: this.turnsOf(sqlThreadStore(this.db).history(THREAD, 200)) });
 		});
 		app.get("/runs", (c) => c.json({ runs: sqlRunLog(this.db).runs(), running: this.active !== null }));
 		// Run the scheduled job now, or once after `inSeconds` through the same alarm a cron uses.
@@ -427,7 +432,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		app.post("/mcp", async (c) => {
 			const parsed = await body(c.req.raw, McpServerRequest);
 			if (!parsed.success) return invalid(parsed.error);
-			const { name } = splitAgentKey(this.name);
+			const { name } = this.key;
 			try {
 				const added = await this.addMcpServer(parsed.data.name, parsed.data.url, {
 					// A readable id, so tool names read `mcp_github_create_issue`, not a random id.
@@ -489,7 +494,7 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		// The OAuth provider sends the person's browser back here after they sign in to an MCP server.
 		if (this.mcp.isCallbackRequest(request)) {
 			const result = await this.mcp.handleCallbackRequest(request);
-			const { name } = splitAgentKey(this.name);
+			const { name } = this.key;
 			const ok = (result as { authSuccess?: boolean }).authSuccess !== false;
 			return Response.redirect(`${this.env.BETTER_AUTH_URL}/app/chats/${encodeURIComponent(name)}?mcp=${ok ? "connected" : "failed"}`, 302);
 		}

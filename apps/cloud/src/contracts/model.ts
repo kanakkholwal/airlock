@@ -32,6 +32,8 @@ export const CatalogEntry = z.object({
 	price: z.object({ in_per_mtok: z.number().nonnegative(), out_per_mtok: z.number().nonnegative() }),
 	paid_plan: z.boolean(),
 	trains_on_data: z.boolean(),
+	/** Passed Airlock's evals (`pnpm eval`). Tier picks prefer these; others run when named or as fallbacks. */
+	evaluated: z.boolean().default(false),
 	local: z.object({ memoryBytes: z.number().nonnegative() }).optional(),
 	/** Labels for people, written by packages/catalog/scripts/profile.mjs. */
 	profile: z.object({ cost: z.string(), smartness: z.string(), heaviness: z.string() }).optional(),

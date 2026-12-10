@@ -1,4 +1,4 @@
-import { type Page, type SearchResult, type SitePage, type WebContext, WebError, type WebProvider } from "./types";
+import { type Page, type SitePage, type WebContext, WebError, type WebProvider } from "./types";
 
 const TIMEOUT_MS = 20_000;
 const MAX_PAGE_BYTES = 3_000_000;

@@ -17,19 +17,19 @@ import agents from "../src/plugins/agents";
 import { toTurn } from "../src/views";
 import localSource from "../../../packages/catalog/chat-models.json";
 import source from "../../../packages/catalog/models.json";
-import { call, entry, failing, hub, memoryStore, mockModel, type Script, say } from "./fakes";
+import { call, entry, failing, hub, logged, memoryStore, mockModel, type Script, say } from "./fakes";
 
 const ran: string[] = [];
 const tools: Plugin = (api) => {
-	api.registerTool({ name: "lookup", effect: "read", capability: "ai", description: "Look up", parameters: z.object({}), run: async () => (ran.push("lookup"), "found it") });
-	api.registerTool({ name: "send", capability: "ai", description: "Send", effect: "outbound", parameters: z.object({}), run: async () => (ran.push("send"), "sent") });
+	api.registerTool({ name: "lookup", effect: "read", capability: "ai", description: "Look up", parameters: z.object({}), run: async () => logged(ran, "lookup", "found it") });
+	api.registerTool({ name: "send", capability: "ai", description: "Send", effect: "outbound", parameters: z.object({}), run: async () => logged(ran, "send", "sent") });
 	api.registerTool({ name: "big", effect: "read", capability: "ai", description: "Big", parameters: z.object({}), run: async () => "x".repeat(20_000) });
 	api.registerTool({
 		name: "notify",
 		effect: "read", capability: "ai",
 		description: "Notify",
 		parameters: z.object({ to: z.email().optional() }),
-		run: async ({ ownerId }, { to }) => (ran.push(`notify:${to ?? ownerId ?? "owner"}`), "ok"),
+		run: async ({ ownerId }, { to }) => logged(ran, `notify:${to ?? ownerId ?? "owner"}`, "ok"),
 	});
 };
 const gate = createHarness([tools, agents]);
@@ -65,9 +65,16 @@ describe("catalog", () => {
 		const h = createHub({}, () => mockModel([]));
 		expect(resolve(h, { tier: "smart" }).primary.ref).toContain("mistral-small");
 		expect(resolve(h, { tier: "cheap" }).primary.ref).toContain("mistral-small");
-		expect(resolve(h, { tier: "smart", needs: ["vision"] }).primary.ref).toContain("llama-4-scout");
+		expect(resolve(h, { tier: "smart", needs: ["vision"] }).primary.ref).toContain("mistral-small");
 		expect(resolve(h, { tier: "smart", needs: ["json"] }).primary.ref).toContain("llama-3.3");
 		expect(CATALOG.every((e) => !e.local)).toBe(true);
+	});
+	it("tiers pick evaluated models; new ones run when named, and paid-plan ones only on a paid account", () => {
+		const free = createHub({}, () => mockModel([]));
+		expect(resolve(free, { tier: "smart", needs: ["reasoning"] }).primary.ref).toContain("gpt-oss-120b");
+		expect(resolve(free, { ref: "workers-ai:@cf/openai/gpt-oss-20b" }).primary.ref).toContain("gpt-oss-20b");
+		expect(free.catalog.some((e) => e.paid_plan)).toBe(false);
+		expect(createHub({ WORKERS_PAID: "true" }, () => mockModel([])).catalog.some((e) => e.paid_plan)).toBe(true);
 	});
 });
 

@@ -5,7 +5,7 @@ import { createHarness } from "../src/harness/harness";
 import { judge, type Effect, type Level } from "../src/harness/permissions";
 import { AgentSpec } from "../src/harness/spec";
 import agents from "../src/plugins/agents";
-import { call, entry, hub, memoryStore, mockModel, type Script, say } from "./fakes";
+import { call, entry, hub, logged, memoryStore, mockModel, type Script, say } from "./fakes";
 
 const web = { allow: [], block: [] };
 const kind = (level: Level, effect: Effect, setting?: "allow" | "ask" | "deny") => judge({ level, effect, web, ...(setting ? { setting } : {}) }).kind;
@@ -50,9 +50,9 @@ describe("permissions in a run", () => {
 				description: "Open a page",
 				parameters: z.object({ url: z.url() }),
 				target: ({ url }) => ({ url }),
-				run: async (_ctx, { url }) => (visited.push(url), "page"),
+				run: async (_ctx, { url }) => logged(visited, url, "page"),
 			});
-			api.registerTool({ name: "save", capability: "web", effect: "write", description: "Save", parameters: z.object({}), run: async () => (visited.push("save"), "saved") });
+			api.registerTool({ name: "save", capability: "web", effect: "write", description: "Save", parameters: z.object({}), run: async () => logged(visited, "save", "saved") });
 		},
 		agents,
 	]);

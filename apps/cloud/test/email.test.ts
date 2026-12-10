@@ -3,6 +3,7 @@ import { createHarness } from "../src/harness/harness";
 import { helperSpec } from "../src/harness/helpers";
 import { AgentSpec } from "../src/harness/spec";
 import email from "../src/plugins/email";
+import { logged } from "./fakes";
 
 const gate = createHarness([email]);
 const spec = AgentSpec.parse({ name: "mailer", instructions: "x", capabilities: ["email"] });
@@ -13,7 +14,7 @@ function env(send: (m: unknown) => Promise<{ messageId: string }>, from = "agent
 		sent,
 		env: {
 			EMAIL_FROM: from,
-			EMAIL: { send: async (m: unknown) => (sent.push(m), send(m)) },
+			EMAIL: { send: async (m: unknown) => logged(sent, m, await send(m)) },
 			DB: { prepare: () => ({ bind: () => ({ first: async () => ({ email: "me@example.com", name: "Me" }) }) }) },
 		} as unknown as Env,
 	};

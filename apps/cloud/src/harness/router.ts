@@ -39,13 +39,16 @@ const RANK: Record<Tier, (a: CatalogEntry, b: CatalogEntry) => number> = {
 	cheap: (a, b) => cost(a) - cost(b) || b.intelligence - a.intelligence || b.speed - a.speed,
 };
 
-/** Explicit ref first, else the best for the tier. Fallbacks: everything else that fits, in the same order. */
+/** A model the person chose to run themselves is trusted like one that passed the evals. */
+const trusted = (e: CatalogEntry) => e.evaluated || e.local !== undefined;
+
+/** Explicit ref first, else the best trusted model for the tier. Fallbacks: everything else that fits, in order. */
 export function resolve(hub: ModelHub, want: Want): Route {
 	const needs = want.needs ?? [];
 	const fits = hub.catalog
 		.filter((e) => hub.has(splitRef(e.ref).provider) && needs.every((n) => e.caps.includes(n)))
 		.sort(RANK[want.tier ?? "smart"]);
-	const primary = want.ref ? fits.find((e) => e.ref === want.ref) : fits[0];
+	const primary = want.ref ? fits.find((e) => e.ref === want.ref) : (fits.find(trusted) ?? fits[0]);
 	if (!primary) {
 		const what = needs.join(", ") || "chat";
 		throw new RouteError(want.ref ? `Model "${want.ref}" is not available here or cannot do: ${what}.` : `No model available that can do: ${what}.`);
