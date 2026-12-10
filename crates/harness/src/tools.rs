@@ -37,6 +37,14 @@ pub fn shared_tool(name: &str) -> Option<&'static ToolDef> {
     shared_tools().iter().find(|t| t.name == name)
 }
 
+impl ToolDef {
+    /// Arguments as the tool should get them (numbers sent as strings coerced, defaults filled), or
+    /// what is wrong with them, so a small model is told what to fix instead of getting a failure.
+    pub fn check_args(&self, args: Value) -> Result<Value, Vec<String>> {
+        crate::schema::check(&self.parameters, args)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -60,5 +68,21 @@ mod tests {
             shared_tool("web_search").map(|t| t.effect),
             Some(Effect::Web)
         );
+    }
+
+    #[test]
+    fn arguments_are_checked_against_the_shared_schema() {
+        let search = shared_tool("web_search").unwrap();
+        let ok = search.check_args(serde_json::json!({ "query": "d1", "limit": "5" }));
+        assert_eq!(
+            ok.unwrap(),
+            serde_json::json!({ "query": "d1", "limit": 5 })
+        );
+        assert!(search
+            .check_args(serde_json::json!({ "limit": 5 }))
+            .is_err());
+        assert!(search
+            .check_args(serde_json::json!({ "query": "d1", "limit": 50 }))
+            .is_err());
     }
 }

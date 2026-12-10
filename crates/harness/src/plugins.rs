@@ -99,6 +99,20 @@ impl Registry {
     }
 }
 
+impl PluginManifest {
+    /// An agent's settings for this plugin with defaults filled in, or why they are invalid. Same
+    /// rules as `harness.settingsIssues` in apps/cloud; `None` means the agent set nothing.
+    pub fn settings_for(&self, value: Option<&Value>) -> Result<Value, Vec<String>> {
+        match (&self.settings, value) {
+            (Some(schema), v) => {
+                crate::schema::check(schema, v.cloned().unwrap_or_else(crate::schema::empty))
+            }
+            (None, None) => Ok(crate::schema::empty()),
+            (None, Some(_)) => Err(vec![format!("plugin \"{}\" has no settings", self.id)]),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,6 +131,23 @@ mod tests {
         }
         let browser = Registry::manifest("browser").expect("browser plugin");
         assert_eq!(browser.settings.as_ref().unwrap()["type"], "object");
+    }
+
+    #[test]
+    fn settings_get_defaults_and_the_plugins_own_limits() {
+        let browser = Registry::manifest("browser").unwrap();
+        assert_eq!(
+            browser.settings_for(None).unwrap(),
+            serde_json::json!({ "searchResults": 5 })
+        );
+        let three = serde_json::json!({ "searchResults": 3 });
+        assert_eq!(browser.settings_for(Some(&three)).unwrap(), three);
+        assert!(browser
+            .settings_for(Some(&serde_json::json!({ "searchResults": 0 })))
+            .is_err());
+        let ai = Registry::manifest("ai").unwrap();
+        assert!(ai.settings_for(Some(&serde_json::json!({}))).is_err());
+        assert!(ai.settings_for(None).is_ok());
     }
 
     struct Ends(Mutex<Vec<String>>);
