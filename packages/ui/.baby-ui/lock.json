@@ -327,6 +327,36 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/code-block.json": {
+			"name": "code-block",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-10T18:18:21.590Z",
+			"itemHash": "ee41f3b6401bf3e0e4e8a8747c5995ace256b92e6b9861cd849b45c71a848273",
+			"files": {
+				"src/components/ui/code-block/code-block-actions.svelte": "7ef22e24a211bb67eae39a53b0a10b4d034657421a1e5bf699d22ebf6ea60e1c",
+				"src/components/ui/code-block/code-block-content.svelte": "11bc6bd2dda4e1d69d37d990c6acd3c563f894d9a17b5dfb53b9600a0265af16",
+				"src/components/ui/code-block/code-block-copy-button.svelte": "fb69b26d7d90215c67e91b66f836e31dd6a1af3ff214bd43e719cab77fff5ec8",
+				"src/components/ui/code-block/code-block-footer.svelte": "e49cb332e159b11cf9be1cc3d8afaedff549acedb2a50a773030b3800d298840",
+				"src/components/ui/code-block/code-block-header.svelte": "09f15111bfd5d8b4de4a397e167fc2e43023b2232f4d33cc7cf8f2e38b9c0778",
+				"src/components/ui/code-block/code-block-line.svelte": "3f89481bed46cffc3616dd779c03330a588722d4af1a9e3402427edd64b4e723",
+				"src/components/ui/code-block/code-block-title.svelte": "4e2b87881a8d70275b88cc7abf54e4c8458d73b9c010a3ed47d91a9bb2327c4f",
+				"src/components/ui/code-block/code-block.svelte": "a5f5f2daef66454c5bd39bea57d9d60433fb4f56f181afe783915d1bde20e962",
+				"src/components/ui/code-block/context.ts": "06f40f5cdc65cf14164a241a04722ad6b43a9af6cd6d22b94982ccb108f43ff2",
+				"src/components/ui/code-block/index.ts": "958bff7c73592a700f424dc5cfb1aed2b91e564140cc01be108f6bdfc1986271",
+				"src/components/ui/code-block/lines.ts": "6306eba857c794ffa8dbb5cf35365ccf1ea0c904e21d2b8bac54de750579a5c9",
+				"src/components/ui/code-block/variants.ts": "698ba469e9a1bea47df681b45062a08bb2f62ac8d3a8a0e92201125aba525ca0"
+			},
+			"dependencies": [
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/copy-button.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/collapsible.json": {
 			"name": "collapsible",
 			"type": "registry:ui",
@@ -540,11 +570,12 @@
 			"name": "copy-button",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.071Z",
+			"installedAt": "2026-12-10T18:18:21.592Z",
 			"itemHash": "8b716ef709bea9a7d00e212bd0e45c97e273641b36dbfdbf2526f308b3ea061d",
 			"files": {
 				"src/components/ui/copy-button/copy-button.svelte": "33f3777df5d4e7c310b141eb959e663c74367f3ff86fe8971e19f4c2418da777",
 				"src/components/ui/copy-button/index.ts": "83a92424206443e878c56223d827cfda70763570776bb7dcaa03401b1c537439",
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/copy-button/copy-button.svelte": "33f3777df5d4e7c310b141eb959e663c74367f3ff86fe8971e19f4c2418da777",
 				"src/lib/components/ui/copy-button/index.ts": "83a92424206443e878c56223d827cfda70763570776bb7dcaa03401b1c537439"
 			},

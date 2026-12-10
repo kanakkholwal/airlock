@@ -1,0 +1,59 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { titleOf, when } from "#lib/app/format.js";
+  import { type AgentActivity, cost, flatten, RunInspector, statusWord, tokens } from "@airlock/ui/components/agents/run-inspector/index.js";
+  import { Button } from "@airlock/ui/components/ui/button/index.js";
+  import { ArrowLeftIcon } from "@solar-icons/svelte/linear";
+
+  let { data } = $props();
+
+  let run = $state<AgentActivity | null>(null);
+  let error = $state<string>();
+  $effect.pre(() => {
+    run = data.run;
+  });
+
+  const title = $derived(titleOf(data.agent.name));
+  const runs = $derived(`/app/chats/${encodeURIComponent(data.agent.name)}/runs`);
+  const live = $derived(run ? flatten(run).some((r) => r.agent.status === "running") : false);
+  const helpers = $derived(run ? flatten(run).length - 1 : 0);
+  const summary = $derived(
+    run
+      ? [statusWord(run.status), run.startedAt ? when(run.startedAt) : "", tokens(run.stats.tokens), cost(run.usage?.costUsd), helpers ? `${helpers} helpers` : ""]
+          .filter(Boolean)
+          .join(" · ")
+      : "",
+  );
+
+  async function refresh() {
+    const path = `/api/agents/${encodeURIComponent(data.agent.name)}/runs/${encodeURIComponent(data.run.runId)}/activity`;
+    const res = await fetch(path).catch(() => null);
+    if (!res?.ok) {
+      error = "The connection dropped. Your run is safe; try again in a moment.";
+      return;
+    }
+    error = undefined;
+    run = (await res.json()) as AgentActivity;
+  }
+
+  // Decision (product): a live run refreshes every 2 seconds until nothing is working; a socket can replace this later.
+  $effect(() => {
+    if (!live) return;
+    const timer = setInterval(refresh, 2000);
+    return () => clearInterval(timer);
+  });
+</script>
+
+<svelte:head><title>Run · {title}</title></svelte:head>
+
+<header class="flex items-center gap-2 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+  <Button variant="ghost" size="icon" aria-label="Back to runs" onclick={() => goto(runs)}><ArrowLeftIcon size={20} /></Button>
+  <div class="min-w-0 flex-1">
+    <h2 class="truncate font-heading font-semibold text-sm leading-tight">{title}</h2>
+    <p class="truncate text-[0.6875rem] text-muted-foreground" aria-live="polite">{summary}</p>
+  </div>
+</header>
+
+<main class="mx-auto w-full max-w-3xl flex-1 overflow-y-auto px-4 pb-8">
+  <RunInspector {run} {error} onRetry={refresh} />
+</main>

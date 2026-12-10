@@ -106,6 +106,7 @@
       {/snippet}
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
+      <DropdownMenuItem onclick={() => goto(`/app/chats/${encodeURIComponent(data.agent.name)}/runs`)}>Runs and activity</DropdownMenuItem>
       <DropdownMenuItem onclick={() => (confirmRemove = true)}>Remove agent</DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
