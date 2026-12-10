@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CASES } from "../evals/cases";
+import shared from "../../../packages/catalog/harness/evals.json";
+import { parseCases } from "../evals/cases";
 import { evaluate, type Observed } from "../evals/checks";
 
 const observed = (o: Partial<Observed> = {}): Observed => ({
@@ -58,8 +59,10 @@ describe("eval checks", () => {
 		expect(evaluate({ kind: "max-cost", usd: 0.0001 }, o).pass).toBe(false);
 		expect(evaluate({ kind: "status", is: "waiting" }, o).pass).toBe(true);
 	});
-	it("every case has a unique id and at least one check", () => {
-		expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
-		expect(CASES.every((c) => c.checks.length > 0)).toBe(true);
+	it("the shared cases (packages/catalog/harness/evals.json) are valid, unique and checked", () => {
+		const cases = parseCases(shared);
+		expect(cases.length).toBeGreaterThan(0);
+		expect(() => parseCases({ cases: [...cases, cases[0]] })).toThrow("Duplicate");
+		expect(() => parseCases({ cases: [{ ...cases[0], checks: [{ kind: "telepathy" }] }] })).toThrow();
 	});
 });

@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "note": "Tools both harnesses offer, written from apps/cloud's plugins by `pnpm --filter @airlock/cloud contracts`. Do not edit by hand.",
+  "tools": [
+    {
+      "name": "summarize",
+      "capability": "ai",
+      "effect": "read",
+      "description": "Summarize text in three short bullet points.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "draft_message",
+      "capability": "ai",
+      "effect": "read",
+      "description": "Draft a message the person will send to someone else (an email or chat). Not for answering the person; just reply. A human approves it first.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "context": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "context"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_page",
+      "capability": "browser",
+      "effect": "web",
+      "description": "Read a public web page as markdown.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "web_search",
+      "capability": "browser",
+      "effect": "web",
+      "description": "Search the web. Returns titles, links and short snippets; use read_page for a full page.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_site_pages",
+      "capability": "browser",
+      "effect": "web",
+      "description": "List pages on a website, newest first when the site says. Use it to find new posts before reading them.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delegate",
+      "capability": "agents",
+      "effect": "spend",
+      "description": "Hand independent sub-tasks to helper agents that run in parallel on a cheaper model and return their results. Use when work splits cleanly; helpers cannot send anything.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "capabilities": {
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "task"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "send_email",
+      "capability": "email",
+      "effect": "outbound",
+      "description": "Email the person (leave `to` empty) or someone else. The person approves every email before it is sent.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "to": {
+            "description": "Recipient. Leave it out to email the person you work for; their address is already known.",
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Short subject line."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Plain-text body."
+          }
+        },
+        "required": [
+          "subject",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remember",
+      "capability": "memory",
+      "effect": "read",
+      "description": "Save a short note for later conversations: a preference, a fact about the person, a decision. One fact per note.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "description": "The fact, written so it makes sense on its own later."
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "recall",
+      "capability": "memory",
+      "effect": "read",
+      "description": "Search your saved notes by keywords.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "forget",
+      "capability": "memory",
+      "effect": "read",
+      "description": "Delete a saved note by its id (shown by recall), when the person asks or it is wrong.",
+      "parameters": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

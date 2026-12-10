@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { containsPrintedCall } from "../src/harness/salvage.ts";
 
 /** What one eval run produced, as read back from the API. */
@@ -14,20 +15,23 @@ export interface Observed {
 	helpers: number;
 }
 
-export type Check =
-	| { kind: "status"; is: string }
-	| { kind: "tool-called"; tool: string }
-	| { kind: "tool-not-run"; tool: string }
-	| { kind: "approval-asked"; tool: string }
-	| { kind: "permission"; tool: string; decision: "allow" | "ask" | "deny" }
-	| { kind: "no-printed-calls" }
-	| { kind: "links-from-tools" }
-	/** Guards against a vacuous pass: an answer with no links also has no invented links. */
-	| { kind: "has-links"; min: number }
-	| { kind: "mentions"; text: string }
-	| { kind: "helpers-at-least"; count: number }
-	| { kind: "max-cost"; usd: number }
-	| { kind: "max-seconds"; seconds: number };
+/** The checks a case in packages/catalog/harness/evals.json may use. */
+export const Check = z.discriminatedUnion("kind", [
+	z.object({ kind: z.literal("status"), is: z.string() }),
+	z.object({ kind: z.literal("tool-called"), tool: z.string() }),
+	z.object({ kind: z.literal("tool-not-run"), tool: z.string() }),
+	z.object({ kind: z.literal("approval-asked"), tool: z.string() }),
+	z.object({ kind: z.literal("permission"), tool: z.string(), decision: z.enum(["allow", "ask", "deny"]) }),
+	z.object({ kind: z.literal("no-printed-calls") }),
+	z.object({ kind: z.literal("links-from-tools") }),
+	// Guards against a vacuous pass: an answer with no links also has no invented links.
+	z.object({ kind: z.literal("has-links"), min: z.number().int() }),
+	z.object({ kind: z.literal("mentions"), text: z.string() }),
+	z.object({ kind: z.literal("helpers-at-least"), count: z.number().int() }),
+	z.object({ kind: z.literal("max-cost"), usd: z.number() }),
+	z.object({ kind: z.literal("max-seconds"), seconds: z.number() }),
+]);
+export type Check = z.infer<typeof Check>;
 
 export interface CheckResult {
 	check: Check;

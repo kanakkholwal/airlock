@@ -1,12 +1,13 @@
 // Live evals against a running dev server: `pnpm eval [--models ref,ref] [--cases id,id] [--repeat n] [--base url]`.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { CASES, type EvalCase } from "./cases.ts";
+import { type EvalCase, parseCases } from "./cases.ts";
 import { type CheckResult, evaluate, type Observed } from "./checks.ts";
 
 const arg = (name: string) => process.argv.find((_, i) => process.argv[i - 1] === `--${name}`);
 const BASE = arg("base") ?? "http://localhost:8787";
 const catalog = JSON.parse(readFileSync(new URL("../src/generated/models.json", import.meta.url), "utf8")) as { items: { ref: string }[] };
 const MODELS = arg("models")?.split(",") ?? catalog.items.map((m) => m.ref);
+const CASES = parseCases(JSON.parse(readFileSync(new URL("../../../packages/catalog/harness/evals.json", import.meta.url), "utf8")));
 const ONLY = arg("cases")?.split(",");
 const cases = ONLY ? CASES.filter((c) => ONLY.includes(c.id)) : CASES;
 // Models are not deterministic: one run per case is an anecdote, several give a pass rate.
