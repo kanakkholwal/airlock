@@ -387,10 +387,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 		app.put("/", async (c) => {
 			const parsed = await body(c.req.raw, AgentSpec);
 			if (!parsed.success) return invalid(parsed.error);
-			const unknown = harness.unknownCapabilities(parsed.data);
-			if (unknown.length) return c.json({ error: `Unknown capabilities: ${unknown.join(", ")}` }, 400);
-			const issues = harness.settingsIssues(parsed.data);
-			if (issues.length) return c.json({ error: issues.join(" ") }, 400);
+			const problem = harness.specProblem(parsed.data);
+			if (problem) return c.json({ error: problem }, 400);
 			this.setState({ spec: parsed.data });
 			await this.syncSchedule(parsed.data);
 			return c.json(parsed.data);
@@ -403,8 +401,8 @@ export class AgentRuntime extends Agent<Env, { spec?: AgentSpec }> {
 			if (!parsed.success) return invalid(parsed.error);
 			const next = AgentSpec.safeParse({ ...current, ...parsed.data, approval: { ...current.approval, ...parsed.data.approval } });
 			if (!next.success) return invalid(next.error);
-			const issues = harness.settingsIssues(next.data);
-			if (issues.length) return c.json({ error: issues.join(" ") }, 400);
+			const problem = harness.specProblem(next.data);
+			if (problem) return c.json({ error: problem }, 400);
 			this.setState({ spec: next.data });
 			await this.syncSchedule(next.data);
 			await agentIndex(this.env.DB).update(this.key.userId, next.data);

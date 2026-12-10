@@ -71,10 +71,8 @@ const agentStub = (c: Ctx, name: string) => getAgentByName(c.env.AgentRuntime, a
 app.post("/api/agents", async (c) => {
 	const parsed = AgentSpec.safeParse(await c.req.json().catch(() => null));
 	if (!parsed.success) return c.json({ error: z.prettifyError(parsed.error) }, 400);
-	const unknown = harness.unknownCapabilities(parsed.data);
-	if (unknown.length) return c.json({ error: `Unknown capabilities: ${unknown.join(", ")}` }, 400);
-	const issues = harness.settingsIssues(parsed.data);
-	if (issues.length) return c.json({ error: issues.join(" ") }, 400);
+	const problem = harness.specProblem(parsed.data);
+	if (problem) return c.json({ error: problem }, 400);
 	const index = agentIndex(c.env.DB);
 	const userId = c.get("userId");
 	if (await index.owns(userId, parsed.data.name)) return c.json({ error: `You already have an agent named "${parsed.data.name}".` }, 409);

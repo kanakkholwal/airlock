@@ -49,6 +49,8 @@ export interface Harness {
 	unknownCapabilities(spec: AgentSpec): string[];
 	/** Problems with `spec.plugins`: unknown plugin ids or settings their schema rejects. */
 	settingsIssues(spec: AgentSpec): string[];
+	/** Everything that stops a spec from being saved (unknown capabilities, bad plugin settings), as one message. */
+	specProblem(spec: AgentSpec): string | null;
 	/** The spec's tools as a model sees them: name, description, JSON Schema. */
 	toolDefs(spec: AgentSpec): ToolDef[];
 	/** The permission verdict for a call; pass `args` to include per-call checks (sites, recipients). */
@@ -130,6 +132,12 @@ export function createHarness(plugins: readonly (Plugin | PluginDef)[]): Harness
 				const parsed = plugin.settings.safeParse(value);
 				return parsed.success ? [] : [`Settings for "${id}": ${z.prettifyError(parsed.error)}`];
 			});
+		},
+		specProblem(spec) {
+			const unknown = this.unknownCapabilities(spec);
+			if (unknown.length) return `Unknown capabilities: ${unknown.join(", ")}`;
+			const issues = this.settingsIssues(spec);
+			return issues.length ? issues.join(" ") : null;
 		},
 		toolDefs(spec) {
 			return toolsFor(spec).map((t) => ({
