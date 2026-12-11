@@ -10,13 +10,11 @@
   import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
   import { Badge } from "@airlock/ui/components/ui/badge/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
-  import { CopyButton } from "@airlock/ui/components/ui/copy-button/index.js";
   import { Input } from "@airlock/ui/components/ui/input/index.js";
   import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
 
-  // Decision (product): Firecrawl Local is the default, so pages are read on this computer and
-  // only search queries leave it. Other providers are opt-in and need the person's own key.
-  const INSTALL = "cargo install firecrawl-local";
+  // Decision (product): Firecrawl Local is built in and the default, so pages are read on this
+  // computer and only search queries leave it. Other providers are opt-in with the person's key.
 
   onMount(() => {
     void web.load();
@@ -60,15 +58,9 @@
     <SettingRow
       icon={GlobalIcon}
       title="Firecrawl Local"
-      description={status.local_path
-        ? `Installed at ${status.local_path}. Pages are read on this computer; searches go to Firecrawl (1,000 free a month).`
-        : "Not installed. It reads pages on this computer; install it with the command, then reopen this page."}
+      description="Built in. Pages are read on this computer; searches go to Firecrawl (1,000 free a month)."
     >
-      {#if status.local_path}
-        <Badge size="sm" variant="secondary">{status.local_running ? "Running" : "Ready"}</Badge>
-      {:else}
-        <CopyButton text={INSTALL} label={INSTALL} />
-      {/if}
+      <Badge size="sm" variant="secondary">{status.local_running ? "Running" : "Starts when needed"}</Badge>
     </SettingRow>
     <SettingRow icon={MagnifierIcon} title="Search with" description="Where web searches go.">
       <Select items={searchOptions} bind:value={() => status.settings.search, (v) => void web.choose({ search: v })}>

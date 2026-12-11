@@ -5,7 +5,7 @@
     {
       "id": "firecrawl-local",
       "name": "Firecrawl Local",
-      "note": "Runs on this computer: pages are read locally. Search goes to Firecrawl's keyless search (1,000 free a month, rate limited). Install with `cargo install firecrawl-local`.",
+      "note": "Runs on this computer: pages are read locally. Search goes to Firecrawl's keyless search (1,000 free a month, rate limited).",
       "signup": "https://www.firecrawl.dev/changelog/firecrawl-local",
       "local": true,
       "keyless": true,

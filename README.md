@@ -37,4 +37,4 @@ The repository holds the desktop app in [`apps/desktop`](apps/desktop), the webs
 
 ## License
 
-MIT. See [LICENSE-HANDY-MIT](LICENSE-HANDY-MIT).
+The desktop app is AGPL-3.0 (see [apps/desktop/LICENSE](apps/desktop/LICENSE)): it builds in [Firecrawl Local](https://github.com/firecrawl/firecrawl/tree/main/apps/local), which is AGPL-3.0. Everything else is MIT. Code from Handy keeps its MIT notice in [LICENSE-HANDY-MIT](LICENSE-HANDY-MIT).

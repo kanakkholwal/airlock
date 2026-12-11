@@ -210,6 +210,11 @@ fn text_at(v: &Value, pointer: &str) -> Option<String> {
         .filter(|s| !s.trim().is_empty())
 }
 
+/// Page titles often keep the HTML's line breaks and indentation.
+fn one_line(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// Results from a search answer, at most `limit`.
 pub fn parse_search(
     p: &WebProvider,
@@ -234,6 +239,7 @@ pub fn parse_search(
                 .title
                 .as_deref()
                 .and_then(|t| text_at(r, t))
+                .map(|t| one_line(&t))
                 .unwrap_or_else(|| url.clone());
             let snippet = e
                 .snippet
@@ -276,7 +282,11 @@ pub fn parse_read(p: &WebProvider, url: &str, body: &str) -> Result<Page, WebErr
         .as_deref()
         .and_then(|m| text_at(&doc, m))
         .ok_or_else(|| bad("no page text"))?;
-    let title = e.title.as_deref().and_then(|t| text_at(&doc, t));
+    let title = e
+        .title
+        .as_deref()
+        .and_then(|t| text_at(&doc, t))
+        .map(|t| one_line(&t));
     Ok(Page {
         url: url.to_owned(),
         title,
@@ -404,12 +414,12 @@ mod tests {
         let page = parse_read(
             fc,
             "https://a.dev",
-            r#"{"success":true,"data":{"markdown":"Hi","metadata":{"title":"A"}}}"#,
+            r#"{"success":true,"data":{"markdown":"Hi","metadata":{"title":"\n   A  page\n"}}}"#,
         )
         .unwrap();
         assert_eq!(
             (page.title.as_deref(), page.markdown.as_str()),
-            (Some("A"), "Hi")
+            (Some("A page"), "Hi")
         );
         assert!(parse_read(fc, "u", "{}").is_err());
         assert!(

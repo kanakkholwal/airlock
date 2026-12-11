@@ -2621,9 +2621,9 @@ export type ProviderInfo = { id: string; name: string; note: string; signup: str
 export type WebSettings = { search: string; read: string }
 export type WebStatus = { settings: WebSettings; providers: ProviderInfo[]; 
 /**
- * Where `firecrawl-local` was found; none means it is not installed.
+ * Firecrawl Local is serving right now (it starts on the first web call).
  */
-local_path: string | null; local_running: boolean }
+local_running: boolean }
 
 export type Result<T, E> =
 	| { status: "ok"; data: T }

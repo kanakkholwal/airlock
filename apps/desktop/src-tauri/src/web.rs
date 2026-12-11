@@ -1,17 +1,21 @@
 //! Web search and page reading for the desktop agent: Firecrawl Local by default, or a linked
 //! Cloudflare account or keyed provider (packages/catalog/harness/web-providers.json).
-//! Decision (licence): Firecrawl Local is AGPL-3.0, so it runs as its own process over HTTP and
-//! is never linked into Airlock.
+//! Decision (licence, user 2026-12-11): the desktop app is AGPL-3.0, so Firecrawl Local (AGPL) is
+//! built in and serves on loopback inside this process; to drop it, remove the crate and `auto`.
 
 use airlock_harness::web::{self as shared, HttpRequest, WebProvider};
+use firecrawl_local::cloud::{Cloud, CloudMode, DEFAULT_API_URL};
+use firecrawl_local::guard::NetworkPolicy;
+use firecrawl_local::scrape::{BrowserMode, Engine, EngineConfig};
+use firecrawl_local::serve::{serve_on, ServeConfig};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::path::PathBuf;
-use std::process::Stdio;
+use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
-use tokio::process::{Child, Command};
-use tokio::sync::Mutex;
+use tokio::sync::{oneshot, Mutex};
+use tokio::task::JoinHandle;
 
 const LOCAL: &str = "firecrawl-local";
 const KEYRING_SERVICE: &str = "com.nexonauts.airlock";
@@ -51,18 +55,18 @@ pub struct ProviderInfo {
 pub struct WebStatus {
     pub settings: WebSettings,
     pub providers: Vec<ProviderInfo>,
-    /// Where `firecrawl-local` was found; none means it is not installed.
-    pub local_path: Option<String>,
+    /// Firecrawl Local is serving right now (it starts on the first web call).
     pub local_running: bool,
 }
 
 struct Running {
-    child: Child,
+    task: JoinHandle<Result<(), String>>,
+    stop: oneshot::Sender<()>,
     base: String,
     token: String,
 }
 
-/// The Firecrawl Local server this app started, if any.
+/// The built-in Firecrawl Local server, once something needed it.
 #[derive(Default)]
 pub struct LocalServer(Mutex<Option<Running>>);
 
@@ -95,84 +99,60 @@ fn key(id: &str) -> Option<String> {
         .filter(|k| !k.is_empty())
 }
 
-/// `firecrawl-local` on PATH or in Cargo's bin folder, where `cargo install` puts it.
-pub fn local_binary() -> Option<PathBuf> {
-    let name = if cfg!(windows) {
-        "firecrawl-local.exe"
-    } else {
-        "firecrawl-local"
-    };
-    let cargo_bin = std::env::var_os("CARGO_HOME")
-        .map(PathBuf::from)
-        .or_else(|| {
-            std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
-                .map(|h| PathBuf::from(h).join(".cargo"))
-        })
-        .map(|c| c.join("bin"));
-    std::env::var_os("PATH")
-        .map(|p| std::env::split_paths(&p).collect::<Vec<_>>())
-        .unwrap_or_default()
-        .into_iter()
-        .chain(cargo_bin)
-        .map(|dir| dir.join(name))
-        .find(|p| p.is_file())
-}
-
 impl LocalServer {
     /// The running server's address and token, starting it on first use.
     async fn ensure(&self) -> Result<(String, String), String> {
         let mut slot = self.0.lock().await;
-        if let Some(r) = slot.as_mut() {
-            if r.child.try_wait().ok().flatten().is_none() {
+        if let Some(r) = slot.as_ref() {
+            if !r.task.is_finished() {
                 return Ok((r.base.clone(), r.token.clone()));
             }
-            *slot = None;
         }
-        let exe = local_binary().ok_or("Firecrawl Local is not installed. Install it with `cargo install firecrawl-local`, or pick another web provider in Settings.")?;
-        let port = crate::llm::engine::free_port().map_err(|e| e.to_string())?;
+        let engine = Engine::new(EngineConfig {
+            policy: NetworkPolicy::PublicOnly,
+            user_agent: None,
+            browser: BrowserMode::Auto,
+        })?;
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .map_err(|e| e.to_string())?;
+        let addr = listener.local_addr().map_err(|e| e.to_string())?;
+        // Decision (privacy): only search goes to Firecrawl's cloud; a page that blocks a local
+        // read fails instead of being fetched by Firecrawl's servers.
+        // Built explicitly so the person's FIRECRAWL_* variables and CLI login are not picked up.
+        // Some networks get keyless search refused; a saved Firecrawl key fixes that.
+        let cloud = Cloud::new(
+            DEFAULT_API_URL.into(),
+            key("firecrawl"),
+            CloudMode::SearchOnly,
+        );
         let token = crate::llm::engine::new_api_key();
-        let mut cmd = Command::new(exe);
-        cmd.args([
-            "serve",
-            "--host",
-            "127.0.0.1",
-            "--port",
-            &port.to_string(),
-            "--token",
-            &token,
-        ])
-        // Decision (privacy): only search goes to Firecrawl's cloud; pages that block a local
-        // read fail instead of being fetched by Firecrawl's servers.
-        .env("FIRECRAWL_CLOUD", "search")
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .kill_on_drop(true);
-        #[cfg(windows)]
-        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
-        let child = cmd
-            .spawn()
-            .map_err(|e| format!("Firecrawl Local did not start: {e}"))?;
-        crate::job_object::bind(&child);
-        let base = format!("http://127.0.0.1:{port}");
-        let client = reqwest::Client::new();
-        for _ in 0..50 {
-            let ok = client
-                .get(format!("{base}/health"))
-                .send()
-                .await
-                .is_ok_and(|r| r.status().is_success());
-            if ok {
-                *slot = Some(Running {
-                    child,
-                    base: base.clone(),
-                    token: token.clone(),
-                });
-                return Ok((base, token));
-            }
-            tokio::time::sleep(Duration::from_millis(200)).await;
+        let cfg = ServeConfig {
+            addr,
+            token: Some(token.clone()),
+            allowed_hosts: vec![],
+            cloud,
+            use_client_key: false,
+        };
+        let (stop, stopped) = oneshot::channel();
+        let task = tokio::spawn(serve_on(listener, Arc::new(engine), cfg, async {
+            let _ = stopped.await;
+        }));
+        let base = format!("http://{addr}");
+        *slot = Some(Running {
+            task,
+            stop,
+            base: base.clone(),
+            token: token.clone(),
+        });
+        Ok((base, token))
+    }
+
+    /// Stops the server so the next call starts it with current settings (a new key).
+    async fn restart(&self) {
+        if let Some(r) = self.0.lock().await.take() {
+            let _ = r.stop.send(());
         }
-        Err("Firecrawl Local started but did not answer in 10 seconds.".into())
     }
 }
 
@@ -216,15 +196,22 @@ async fn resolve(
     Ok((p, key(&p.id), None))
 }
 
+/// Firecrawl refuses keyless search from some networks (VPNs, proxies) and its message points
+/// at its own CLI; point at Settings instead.
+fn search_error(p: &WebProvider, e: &str) -> String {
+    if p.local && e.starts_with("HTTP 40") {
+        return format!("{} search was refused without a key. Add a free Firecrawl key in Settings > Assistant > Web, or pick another search provider.", p.name);
+    }
+    format!("{} search failed: {e}", p.name)
+}
+
 /// Searches with the chosen provider; the text is what the model sees.
 pub async fn search(app: &AppHandle, query: &str, limit: u32) -> Result<String, String> {
     let choice = settings(app).search;
     let (p, key, base) = resolve(app, &choice).await?;
     let req = shared::search_request(p, query, limit, key.as_deref(), base.as_deref())
         .map_err(|e| e.to_string())?;
-    let body = send(req)
-        .await
-        .map_err(|e| format!("{} search failed: {e}", p.name))?;
+    let body = send(req).await.map_err(|e| search_error(p, &e))?;
     let results = shared::parse_search(p, &body, limit as usize).map_err(|e| e.to_string())?;
     if results.is_empty() {
         return Ok(format!("{} found nothing for that search.", p.name));
@@ -277,7 +264,6 @@ pub async fn web_status(
                 has_key: key(&p.id).is_some(),
             })
             .collect(),
-        local_path: local_binary().map(|p| p.to_string_lossy().into_owned()),
         local_running: running,
     })
 }
@@ -302,14 +288,22 @@ pub fn web_set_settings(app: AppHandle, settings: WebSettings) -> Result<WebSett
 /// Saves a provider's API key in the OS key store; an empty key removes it.
 #[tauri::command]
 #[specta::specta]
-pub fn web_set_key(id: String, key: Option<String>) -> Result<(), String> {
+pub async fn web_set_key(
+    server: State<'_, LocalServer>,
+    id: String,
+    key: Option<String>,
+) -> Result<(), String> {
     shared::provider(&id).ok_or("Unknown web provider.")?;
     let entry = key_entry(&id)?;
     match key.map(|k| k.trim().to_owned()).filter(|k| !k.is_empty()) {
-        Some(k) => entry.set_password(&k).map_err(|e| e.to_string()),
+        Some(k) => entry.set_password(&k).map_err(|e| e.to_string())?,
         None => {
             let _ = entry.delete_credential();
-            Ok(())
         }
     }
+    // Firecrawl Local's search uses the Firecrawl key; restart it so the change applies.
+    if id == "firecrawl" {
+        server.restart().await;
+    }
+    Ok(())
 }

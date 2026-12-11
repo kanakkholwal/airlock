@@ -4,7 +4,7 @@ version = "0.10.1"
 description = "Airlock"
 authors = ["Nexonauts"]
 edition = "2021"
-license = "MIT"
+license = "AGPL-3.0-only"
 default-run = "airlock"
 
 # Decision (architecture): Vulkan is an opt-in feature so a CPU-only build needs no Vulkan SDK.
@@ -77,6 +77,8 @@ airlock-harness = { path = "../../../crates/harness", features = ["sqlite"] }
 # MCP client: local servers over stdio and remote ones over streamable HTTP (same reqwest 0.13).
 rmcp = { version = "3.13", default-features = false, features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest", "which-command"] }
 url = "2"
+# Web reading on this computer, built in (AGPL-3.0, like this app); see src/web.rs.
+firecrawl-local = "0.1.1"
 futures-util = "0.3"
 rustfft = "6.4.0"
 strsim = "0.11.0"
