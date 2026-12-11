@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { DangerTriangleIcon, LayersMinimalisticIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconStack2 from "@tabler/icons-svelte-runes/icons/stack-2";
   import HuggingfaceIcon from "#lib/components/app/brand/huggingface-icon.svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { toast } from "svelte-sonner";
@@ -96,7 +97,7 @@
         disabled={!file || loading || busyElsewhere}
         onclick={get}
         items={[
-          { label: "Choose another file", icon: LayersMinimalisticIcon, onselect: () => (tab = "files"), disabled: files.length < 2 },
+          { label: "Choose another file", icon: IconStack2, onselect: () => (tab = "files"), disabled: files.length < 2 },
           { label: "Open on Hugging Face", icon: HuggingfaceIcon, onselect: () => void openUrl(hfUrl(m.id)) },
         ]}
       >
@@ -129,7 +130,7 @@
     <p class="text-xs text-muted-foreground">{fitNote[fit]} {formatBytes(free)} free now.</p>
   {/if}
   {#if explore.downloadError && !dl}
-    <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{explore.downloadError}</AlertDescription></Alert>
+    <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{explore.downloadError}</AlertDescription></Alert>
   {/if}
 </div>
 
@@ -148,14 +149,14 @@
       {#each [0, 1, 2, 3, 4, 5] as i (i)}<Skeleton class="h-28 rounded-xl" />{/each}
     </div>
   {:else if explore.repoError}
-    <Alert variant="destructive"><DangerTriangleIcon size={18} />
+    <Alert variant="destructive"><IconAlertTriangle size={18} />
       <AlertDescription>
         {explore.repoError}
         <Button size="sm" variant="secondary" class="mt-2 w-fit" onclick={() => explore.open(m)}>Try again</Button>
       </AlertDescription>
     </Alert>
   {:else if files.length === 0}
-    <Alert variant="warning"><DangerTriangleIcon size={18} /><AlertDescription>No single-file GGUF to download in this repo.</AlertDescription></Alert>
+    <Alert variant="warning"><IconAlertTriangle size={18} /><AlertDescription>No single-file GGUF to download in this repo.</AlertDescription></Alert>
   {:else}
     <div class="flex flex-col gap-4">
       <p class="text-sm text-muted-foreground text-pretty">Smaller files are faster and use less memory. Larger ones answer better.</p>
@@ -185,7 +186,7 @@
       {#if projector}
         <p class="text-xs text-muted-foreground">Includes the vision projector ({formatBytes(projector.size_bytes)}).</p>
       {:else if m.vision}
-        <Alert variant="warning"><DangerTriangleIcon size={18} /><AlertDescription>No projector file, so it will read text only.</AlertDescription></Alert>
+        <Alert variant="warning"><IconAlertTriangle size={18} /><AlertDescription>No projector file, so it will read text only.</AlertDescription></Alert>
       {/if}
       <FactList
         facts={[

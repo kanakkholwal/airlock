@@ -15,7 +15,10 @@
   import { EmptyDescription, EmptyHeader, EmptyTitle } from "@airlock/ui/components/ui/empty/index.js";
   import { shell } from "#lib/app/shell.svelte.js";
   import { MessageActions, MessageActionsBar, MessageActionsCopy } from "@airlock/ui/components/agents/message-actions/index.js";
-  import { HamburgerMenuIcon, HandShakeIcon, HistoryIcon, MenuDotsIcon } from "@solar-icons/svelte/linear";
+  import IconMenu2 from "@tabler/icons-svelte-runes/icons/menu-2";
+  import IconHeartHandshake from "@tabler/icons-svelte-runes/icons/heart-handshake";
+  import IconHistory from "@tabler/icons-svelte-runes/icons/history";
+  import IconDots from "@tabler/icons-svelte-runes/icons/dots";
 
   /* Decision (product): the conversation opens at the newest message, shows what the agent can
      use in one quiet line, and keeps the failed message in place with a retry, so nothing typed is lost. */
@@ -94,7 +97,7 @@
 <svelte:head><title>{title} · Airlock</title></svelte:head>
 
 <header class="flex items-center gap-2 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-  <Button type="button" variant="ghost" size="icon" class="md:hidden" aria-label="Open agents" onclick={() => (shell.menu = true)}><HamburgerMenuIcon size={20} /></Button>
+  <Button type="button" variant="ghost" size="icon" class="md:hidden" aria-label="Open agents" onclick={() => (shell.menu = true)}><IconMenu2 size={20} /></Button>
   <Avatar class="size-8 shrink-0"><AvatarFallback class="font-heading font-medium">{initials(data.agent.name)}</AvatarFallback></Avatar>
   <div class="min-w-0 flex-1">
     <h2 class="truncate font-heading font-semibold text-sm leading-tight">{title}</h2>
@@ -103,7 +106,7 @@
   <DropdownMenu>
     <DropdownMenuTrigger>
       {#snippet child({ props })}
-        <Button {...props} variant="ghost" size="icon" aria-label="Agent actions"><MenuDotsIcon size={20} /></Button>
+        <Button {...props} variant="ghost" size="icon" aria-label="Agent actions"><IconDots size={20} /></Button>
       {/snippet}
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
@@ -146,12 +149,12 @@
           {#if turn.role === "assistant" && turn.runId}
             {@const activity = `/app/chats/${encodeURIComponent(data.agent.name)}/runs/${encodeURIComponent(turn.runId)}`}
             {#if turn.approvals?.some((a) => a.state === "pending")}
-              <Button size="sm" class="self-start" href={activity}><HandShakeIcon size={16} />Review and approve</Button>
+              <Button size="sm" class="self-start" href={activity}><IconHeartHandshake size={16} />Review and approve</Button>
             {/if}
             <MessageActions>
               <MessageActionsBar>
                 <MessageActionsCopy text={turn.content} />
-                <Button variant="ghost" size="icon-xs" href={activity} aria-label="See what it did" title="See what it did"><HistoryIcon /></Button>
+                <Button variant="ghost" size="icon-xs" href={activity} aria-label="See what it did" title="See what it did"><IconHistory /></Button>
               </MessageActionsBar>
             </MessageActions>
           {/if}

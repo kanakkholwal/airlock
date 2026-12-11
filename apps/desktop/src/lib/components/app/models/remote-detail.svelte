@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CloudIcon, ShieldWarningIcon } from "@solar-icons/svelte/linear";
+  import IconCloud from "@tabler/icons-svelte-runes/icons/cloud";
+  import IconShieldExclamation from "@tabler/icons-svelte-runes/icons/shield-exclamation";
   import { goto } from "$app/navigation";
   import type { Connection, RemoteModel } from "../../../../bindings";
   import { brandFor } from "#lib/brands.js";
@@ -26,7 +27,7 @@
   }
 </script>
 
-<DetailHeader title={remoteName(m)} provider={providerBrand} icon={CloudIcon} copyText={m.id}>
+<DetailHeader title={remoteName(m)} provider={providerBrand} icon={IconCloud} copyText={m.id}>
   {#snippet byline()}
     <span class="truncate">{provider}, your linked account</span>
   {/snippet}
@@ -56,5 +57,5 @@
     <p class="max-w-prose text-sm text-muted-foreground text-pretty">Chat cannot use this model. Automations can, where a step needs {kindLabel[m.kind].toLowerCase()}.</p>
   {/if}
   <FactList facts={[{ label: "Model ID", value: m.id }, { label: "Task", value: m.task }]} />
-  <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldWarningIcon size={14} />Your messages to it go to {provider}.</p>
+  <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><IconShieldExclamation size={14} />Your messages to it go to {provider}.</p>
 </div>

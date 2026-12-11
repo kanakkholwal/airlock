@@ -4,7 +4,7 @@
   import { cloudRunSource } from "#lib/app/run-source.js";
   import { type AgentActivity, cost, flatten, RunScreen, statusWord, tokens } from "@airlock/ui/components/agents/run-inspector/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
-  import { ArrowLeftIcon } from "@solar-icons/svelte/linear";
+  import IconArrowLeft from "@tabler/icons-svelte-runes/icons/arrow-left";
 
   let { data } = $props();
 
@@ -24,7 +24,7 @@
 <svelte:head><title>Run · {title}</title></svelte:head>
 
 <header class="flex items-center gap-2 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-  <Button variant="ghost" size="icon" aria-label="Back to runs" onclick={() => goto(runs)}><ArrowLeftIcon size={20} /></Button>
+  <Button variant="ghost" size="icon" aria-label="Back to runs" onclick={() => goto(runs)}><IconArrowLeft size={20} /></Button>
   <div class="min-w-0 flex-1">
     <h2 class="truncate font-heading font-semibold text-sm leading-tight">{title}</h2>
     <p class="truncate text-[0.6875rem] text-muted-foreground" aria-live="polite">{summary}</p>

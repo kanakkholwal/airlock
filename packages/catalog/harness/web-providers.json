@@ -108,6 +108,16 @@
         },
         "markdown": "/markdown/data",
         "title": "/title"
+      },
+      "oauth": {
+        "client_id_env": "AIRLOCK_CONTEXT_DEV_CLIENT_ID",
+        "authorize_url": "https://www.context.dev/oauth2/authorize",
+        "token_url": "https://www.context.dev/oauth2/token",
+        "revoke_url": "https://www.context.dev/oauth2/revoke",
+        "scopes": [
+          "data:execute"
+        ],
+        "redirect_port": 53421
       }
     },
     {
@@ -201,7 +211,7 @@
       "id": "firecrawl",
       "name": "Firecrawl (cloud)",
       "note": "Web search (and page reading with JavaScript rendering) on Firecrawl's servers. Free plan available.",
-      "signup": "https://firecrawl.dev/",
+      "signup": "https://www.firecrawl.dev/referral?rid=Z67ZN2KY",
       "search": {
         "method": "POST",
         "url": "https://api.firecrawl.dev/v2/search",

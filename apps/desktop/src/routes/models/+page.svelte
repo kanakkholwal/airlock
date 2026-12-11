@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { AltArrowLeftIcon, BoxMinimalisticIcon, MonitorIcon } from "@solar-icons/svelte/linear";
+  import IconChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
+  import IconBox from "@tabler/icons-svelte-runes/icons/box";
+  import IconDeviceDesktop from "@tabler/icons-svelte-runes/icons/device-desktop";
   import { onMount } from "svelte";
   import { afterNavigate } from "$app/navigation";
   import { connections } from "#lib/connections.svelte.js";
@@ -100,7 +102,7 @@
 
   {#if !inTauri()}
     <div class="flex flex-1 items-center justify-center p-6">
-      <StateView icon={MonitorIcon} title="Open the Airlock app to manage models" variant="card" />
+      <StateView icon={IconDeviceDesktop} title="Open the Airlock app to manage models" variant="card" />
     </div>
   {:else}
     <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-3 px-3 pb-3 @3xl:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)]">
@@ -118,7 +120,7 @@
       <section class="min-h-0 flex-col overflow-hidden rounded-2xl bg-background dark:bg-card {picked ? 'flex' : 'hidden @3xl:flex'}" aria-label="Model details">
         {#if picked}
           <Button size="sm" variant="ghost" class="ms-4 mt-4 w-fit gap-1 @3xl:hidden" onclick={() => (b.selected = null)}>
-            <AltArrowLeftIcon size={16} />All models
+            <IconChevronLeft size={16} />All models
           </Button>
         {/if}
         {#if current}
@@ -130,7 +132,7 @@
           {/key}
         {:else if !loading}
           <div class="flex flex-1 items-center justify-center p-6">
-            <StateView icon={BoxMinimalisticIcon} title="Nothing to show" description="Change the filters on the left to see models." />
+            <StateView icon={IconBox} title="Nothing to show" description="Change the filters on the left to see models." />
           </div>
         {/if}
       </section>

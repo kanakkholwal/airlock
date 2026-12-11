@@ -1403,3 +1403,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
 	.text-shimmer { animation: none; background-image: none; color: var(--muted-foreground); }
 }
+
+/* Decision (product): Tabler icons at a 1.5 stroke (the library default is 2) read lighter and
+   match the text weight. Icons carry the `tabler-icon` class; filled ones have no stroke. */
+.tabler-icon {
+	stroke-width: 1.5;
+}

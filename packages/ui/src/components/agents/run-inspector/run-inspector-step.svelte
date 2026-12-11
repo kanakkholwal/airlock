@@ -1,17 +1,15 @@
 <script lang="ts">
-import {
-	DangerTriangleIcon,
-	FolderOpenIcon,
-	GlobalIcon,
-	HandShakeIcon,
-	LetterIcon,
-	MagnifierIcon,
-	NotebookIcon,
-	PenIcon,
-	SettingsIcon,
-	ShieldWarningIcon,
-	UsersGroupRoundedIcon,
-} from "@solar-icons/svelte/linear";
+import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+import IconFolderOpen from "@tabler/icons-svelte-runes/icons/folder-open";
+import IconWorld from "@tabler/icons-svelte-runes/icons/world";
+import IconHeartHandshake from "@tabler/icons-svelte-runes/icons/heart-handshake";
+import IconMail from "@tabler/icons-svelte-runes/icons/mail";
+import IconSearch from "@tabler/icons-svelte-runes/icons/search";
+import IconNotebook from "@tabler/icons-svelte-runes/icons/notebook";
+import IconPencil from "@tabler/icons-svelte-runes/icons/pencil";
+import IconSettings from "@tabler/icons-svelte-runes/icons/settings";
+import IconShieldExclamation from "@tabler/icons-svelte-runes/icons/shield-exclamation";
+import IconUsersGroup from "@tabler/icons-svelte-runes/icons/users-group";
 import {
 	ApprovalGate,
 	ApprovalGateActions,
@@ -41,23 +39,23 @@ let {
 	onDecide?: (approvalId: string, approve: boolean) => Promise<void>;
 } = $props();
 
-const ICONS: Record<StepKind, typeof GlobalIcon> = {
-	searched: MagnifierIcon,
-	read: GlobalIcon,
-	opened: FolderOpenIcon,
-	changed: PenIcon,
-	sent: LetterIcon,
-	delegated: UsersGroupRoundedIcon,
-	used: SettingsIcon,
-	asked: HandShakeIcon,
-	blocked: ShieldWarningIcon,
+const ICONS: Record<StepKind, typeof IconWorld> = {
+	searched: IconSearch,
+	read: IconWorld,
+	opened: IconFolderOpen,
+	changed: IconPencil,
+	sent: IconMail,
+	delegated: IconUsersGroup,
+	used: IconSettings,
+	asked: IconHeartHandshake,
+	blocked: IconShieldExclamation,
 };
 const RESOLUTION = { approved: "You approved it", rejected: "You declined it", expired: "Nobody answered in time" } as const;
 
 const failed = $derived(step.ok === false || step.kind === "blocked");
 // A tool call with no end yet is still running, but only while the run itself is live.
 const status = $derived(failed ? "error" : step.ok === undefined && live && step.kind !== "asked" ? "running" : undefined);
-const Icon = $derived(failed && step.kind !== "blocked" ? DangerTriangleIcon : ICONS[step.kind]);
+const Icon = $derived(failed && step.kind !== "blocked" ? IconAlertTriangle : ICONS[step.kind]);
 const detail = $derived(
 	[step.kind === "asked" ? (step.resolution ? RESOLUTION[step.resolution] : "Waiting for your answer") : step.tool, duration(step.ms)]
 		.filter(Boolean)
@@ -140,7 +138,7 @@ async function decide(approve: boolean) {
 				{:else if step.card?.kind === "message"}
 					<p class="text-sm"><span class="text-muted-foreground">To</span> {step.card.to} · {step.card.subject}</p>
 				{:else if step.card?.kind === "note"}
-					<p class="flex items-start gap-2 text-sm"><NotebookIcon size={16} class="mt-0.5 shrink-0 text-muted-foreground" />{step.card.text}</p>
+					<p class="flex items-start gap-2 text-sm"><IconNotebook size={16} class="mt-0.5 shrink-0 text-muted-foreground" />{step.card.text}</p>
 				{:else if step.card?.kind === "diff"}
 					<FileDiff filename={step.card.path} lines={diffLines(step.card.patch)} />
 				{/if}

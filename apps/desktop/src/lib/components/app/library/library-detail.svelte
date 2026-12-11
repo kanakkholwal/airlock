@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { CopyIcon, DangerTriangleIcon, LockKeyholeIcon, LockKeyholeUnlockedIcon, MagicWandIcon, StopIcon } from "@solar-icons/svelte/linear";
+  import IconCopy from "@tabler/icons-svelte-runes/icons/copy";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconLock from "@tabler/icons-svelte-runes/icons/lock";
+  import IconLockOpen from "@tabler/icons-svelte-runes/icons/lock-open";
+  import IconWand from "@tabler/icons-svelte-runes/icons/wand";
+  import IconPlayerStop from "@tabler/icons-svelte-runes/icons/player-stop";
   import type { Artifact, Job } from "../../../../bindings";
   import { formatDate } from "#lib/format.js";
   import { hasText, library } from "#lib/library.svelte.js";
@@ -48,16 +53,16 @@
   {#snippet byline()}<span class="truncate">{kindName(item.kind)} · {formatDate(item.created_ms)}</span>{/snippet}
   {#snippet actions()}
     {#if job}
-      <Button size="sm" variant="secondary" class="gap-1.5" onclick={() => library.cancel(job.id)}><StopIcon size={16} />Stop</Button>
+      <Button size="sm" variant="secondary" class="gap-1.5" onclick={() => library.cancel(job.id)}><IconPlayerStop size={16} />Stop</Button>
     {:else if canSummarize}
       <SplitAction
         onclick={() => library.summarize(item.id)}
-        items={text ? [{ label: copied ? "Copied" : "Copy text", icon: CopyIcon, onselect: copy }] : []}
+        items={text ? [{ label: copied ? "Copied" : "Copy text", icon: IconCopy, onselect: copy }] : []}
       >
-        <MagicWandIcon size={16} />Summarize
+        <IconWand size={16} />Summarize
       </SplitAction>
     {:else if text}
-      <Button size="sm" variant="secondary" class="gap-1.5" onclick={copy}><CopyIcon size={16} />{copied ? "Copied" : "Copy text"}</Button>
+      <Button size="sm" variant="secondary" class="gap-1.5" onclick={copy}><IconCopy size={16} />{copied ? "Copied" : "Copy text"}</Button>
     {/if}
   {/snippet}
 </DetailHeader>
@@ -66,9 +71,9 @@
   <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted px-3.5 py-2.5">
     <p class="flex min-w-0 items-center gap-2 text-sm">
       {#if item.privacy === "shareable"}
-        <LockKeyholeUnlockedIcon size={16} class="shrink-0 text-warning-strong" />Online models can be given this when you allow it.
+        <IconLockOpen size={16} class="shrink-0 text-warning-strong" />Online models can be given this when you allow it.
       {:else}
-        <LockKeyholeIcon size={16} class="shrink-0 text-muted-foreground" />Only local models can read this.
+        <IconLock size={16} class="shrink-0 text-muted-foreground" />Only local models can read this.
       {/if}
     </p>
     <ToggleGroup
@@ -90,7 +95,7 @@
   {:else if stopped}
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-destructive/8 px-3.5 py-2.5 text-sm">
       <span class="flex min-w-0 items-center gap-1.5 text-destructive-strong">
-        <DangerTriangleIcon size={16} class="shrink-0" />{stateLabel(stopped)}{stopped.error ? `: ${stopped.error}` : ""}
+        <IconAlertTriangle size={16} class="shrink-0" />{stateLabel(stopped)}{stopped.error ? `: ${stopped.error}` : ""}
       </span>
       <span class="flex gap-1">
         <Button size="sm" variant="secondary" onclick={() => library.retry(stopped.id)}>Try again</Button>

@@ -2,7 +2,9 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { DangerTriangleIcon, GhostIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconGhost from "@tabler/icons-svelte-runes/icons/ghost";
+
   import StateView from "#lib/components/app/state-view.svelte";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { unlockPage } from "#lib/unlock-ui.js";
@@ -18,7 +20,7 @@
 <main class="flex h-full items-center justify-center px-6">
   <div class="w-full max-w-md">
     <StateView
-      icon={missing ? GhostIcon : DangerTriangleIcon}
+      icon={missing ? IconGhost : IconAlertTriangle}
       tone={missing ? "neutral" : "destructive"}
       title={missing ? "That page does not exist" : "This screen hit a problem"}
       description={missing

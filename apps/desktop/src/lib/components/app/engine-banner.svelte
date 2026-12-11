@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { DangerTriangleIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+
   import { llm } from "#lib/llm.svelte.js";
   import { Alert, AlertDescription, AlertTitle } from "@airlock/ui/components/ui/alert/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
@@ -20,7 +21,7 @@
   </Alert>
 {:else if engine.state === "failed"}
   <Alert variant="destructive">
-    <DangerTriangleIcon size={18} />
+    <IconAlertTriangle size={18} />
     <AlertTitle>The model stopped</AlertTitle>
     <AlertDescription>
       {engine.reason}

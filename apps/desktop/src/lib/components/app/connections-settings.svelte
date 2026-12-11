@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { DangerTriangleIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
   import { connections } from "#lib/connections.svelte.js";
   import { web } from "#lib/web.svelte.js";
   import ConnectionCard from "#lib/components/app/connection-card.svelte";
@@ -36,7 +36,7 @@
       {linked} of {total} connected. Nothing is sent to one until the assistant or you use it.
     </p>
     {#if connections.error}
-      <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{connections.error}</AlertDescription></Alert>
+      <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{connections.error}</AlertDescription></Alert>
     {/if}
 
     <section class="flex flex-col gap-3">

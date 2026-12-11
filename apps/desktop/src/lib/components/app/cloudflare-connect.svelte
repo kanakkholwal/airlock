@@ -1,6 +1,7 @@
 <script lang="ts">
   import { openUrl } from "@tauri-apps/plugin-opener";
-  import { ArrowRightUpIcon, KeyMinimalisticIcon } from "@solar-icons/svelte/linear";
+  import IconArrowUpRight from "@tabler/icons-svelte-runes/icons/arrow-up-right";
+  import IconKey from "@tabler/icons-svelte-runes/icons/key";
   import { connections } from "#lib/connections.svelte.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { InputGroup, InputGroupAddon, InputGroupInput } from "@airlock/ui/components/ui/input-group/index.js";
@@ -48,7 +49,7 @@
   {#snippet tokenField()}
     <InputGroup>
       <InputGroupInput id="cf-token" type="password" placeholder="Paste a token" autocomplete="off" bind:value={token} />
-      <InputGroupAddon align="inline-end"><KeyMinimalisticIcon size={16} /></InputGroupAddon>
+      <InputGroupAddon align="inline-end"><IconKey size={16} /></InputGroupAddon>
     </InputGroup>
     {#if cloudflare?.token_url}
       <button
@@ -56,7 +57,7 @@
         class="inline-flex w-fit items-center gap-1 rounded text-xs text-primary hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         onclick={() => openUrl(cloudflare.token_url ?? "")}
       >
-        Create a token on Cloudflare <ArrowRightUpIcon size={12} />
+        Create a token on Cloudflare <IconArrowUpRight size={12} />
       </button>
     {/if}
   {/snippet}

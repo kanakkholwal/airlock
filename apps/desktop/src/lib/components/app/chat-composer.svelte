@@ -1,6 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { CloudIcon, CpuIcon, DangerTriangleIcon, FolderWithFilesIcon, GalleryIcon } from "@solar-icons/svelte/linear";
+  import IconCloud from "@tabler/icons-svelte-runes/icons/cloud";
+  import IconCpu from "@tabler/icons-svelte-runes/icons/cpu";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconFolders from "@tabler/icons-svelte-runes/icons/folders";
+  import IconPhoto from "@tabler/icons-svelte-runes/icons/photo";
   import type { Component } from "svelte";
   import CloudflareIcon from "#lib/components/app/brand/cloudflare-icon.svelte";
   import ModelSwitcher, { type SwitcherTab, type SwitcherValue } from "#lib/components/app/model-switcher.svelte";
@@ -60,7 +64,7 @@
     {
       id: "local",
       label: "This computer",
-      icon: CpuIcon,
+      icon: IconCpu,
       items: models.map((m) => ({ id: m.id, name: m.name, meta: formatBytes(m.size_bytes) })),
       empty: "No models downloaded yet.",
       action: { label: "Get more models", href: "/models" },
@@ -68,7 +72,7 @@
     ...chatAccounts.map((c) => ({
       id: c.id,
       label: connections.name(c),
-      icon: c.provider === "cloudflare" ? CloudflareIcon : CloudIcon,
+      icon: c.provider === "cloudflare" ? CloudflareIcon : IconCloud,
       loading: connections.busy === c.id,
       items: (connections.models[c.id] ?? []).filter((m) => connections.canChat(m)).map((m) => ({
         id: m.id,
@@ -289,10 +293,10 @@
       <ComposerFooterStart>
     <ComposerActions label="Add to message">
       <ComposerMenuItem onSelect={startMention} class="gap-3 py-2">
-        {@render menuRow(FolderWithFilesIcon, "From your library", "A recording, note, summary or file")}
+        {@render menuRow(IconFolders, "From your library", "A recording, note, summary or file")}
       </ComposerMenuItem>
       <ComposerMenuItem disabled={!llm.canSeeImages} onSelect={() => draft.pickImages()} class="gap-3 py-2">
-        {@render menuRow(GalleryIcon, "Attach an image", llm.canSeeImages ? "PNG, JPEG, GIF or WebP" : "Needs a model that reads images")}
+        {@render menuRow(IconPhoto, "Attach an image", llm.canSeeImages ? "PNG, JPEG, GIF or WebP" : "Needs a model that reads images")}
       </ComposerMenuItem>
     </ComposerActions>
       </ComposerFooterStart>
@@ -322,7 +326,7 @@
   {/if}
 
   {#each problems as problem (problem)}
-    <Alert variant="destructive"><DangerTriangleIcon size={18} />
+    <Alert variant="destructive"><IconAlertTriangle size={18} />
       <AlertDescription>{problem}</AlertDescription>
     </Alert>
   {/each}

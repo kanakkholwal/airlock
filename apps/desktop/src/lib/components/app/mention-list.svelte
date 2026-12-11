@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { AltArrowRightIcon, LockKeyholeUnlockedIcon, MagnifierIcon } from "@solar-icons/svelte/linear";
+  import IconChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right";
+  import IconLockOpen from "@tabler/icons-svelte-runes/icons/lock-open";
+  import IconSearch from "@tabler/icons-svelte-runes/icons/search";
   import { Badge } from "@airlock/ui/components/ui/badge/index.js";
   import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
   import type { Artifact } from "../../../bindings";
@@ -35,7 +37,7 @@
 >
   <p class="flex h-7 items-center px-2.5 text-xs font-medium text-muted-foreground">{heading ?? "From your library"}</p>
   {#if rows.length === 0}
-    <p class="flex items-center gap-2 px-2.5 py-2 text-sm text-muted-foreground"><MagnifierIcon size={14} />{empty}</p>
+    <p class="flex items-center gap-2 px-2.5 py-2 text-sm text-muted-foreground"><IconSearch size={14} />{empty}</p>
   {:else}
     <ScrollArea maxHeight="18rem" scrollbar="hover">
       <div class="flex flex-col gap-0.5">
@@ -55,7 +57,7 @@
             </span>
             {#if row.type === "group"}
               <span class="min-w-0 flex-1 text-sm font-medium">{row.label}</span>
-              <AltArrowRightIcon size={14} class="shrink-0 text-muted-foreground" />
+              <IconChevronRight size={14} class="shrink-0 text-muted-foreground" />
             {:else}
               <span class="flex min-w-0 flex-1 flex-col">
                 <span class="truncate text-sm font-medium">{row.item.title}</span>
@@ -63,7 +65,7 @@
               </span>
               <!-- Private is the default, so only a shareable item gets a mark, as in the library. -->
               {#if row.item.kind !== "file" && row.item.privacy === "shareable"}
-                <Badge size="sm" variant="warning" class="shrink-0"><LockKeyholeUnlockedIcon size={12} />Shareable</Badge>
+                <Badge size="sm" variant="warning" class="shrink-0"><IconLockOpen size={12} />Shareable</Badge>
               {/if}
             {/if}
           </button>

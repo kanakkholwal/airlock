@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from "@airlock/ui/components/ui/button/index.js";
-  import { HamburgerMenuIcon } from "@solar-icons/svelte/linear";
+  import IconMenu2 from "@tabler/icons-svelte-runes/icons/menu-2";
   import type { Snippet } from "svelte";
   import { shell } from "./shell.svelte";
 
@@ -9,6 +9,6 @@
 
 <!-- Below the desktop breakpoint the sidebar lives in a sheet; this bar is what opens it. -->
 <div class="flex items-center gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 md:hidden">
-  <Button type="button" variant="ghost" size="icon" aria-label="Open agents" onclick={() => (shell.menu = true)}><HamburgerMenuIcon size={20} /></Button>
+  <Button type="button" variant="ghost" size="icon" aria-label="Open agents" onclick={() => (shell.menu = true)}><IconMenu2 size={20} /></Button>
   {@render children?.()}
 </div>

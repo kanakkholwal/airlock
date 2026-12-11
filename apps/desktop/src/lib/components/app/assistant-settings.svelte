@@ -1,7 +1,12 @@
 <script lang="ts">
   import { open as pickFolder } from "@tauri-apps/plugin-dialog";
   import { onMount } from "svelte";
-  import { DangerTriangleIcon, FolderIcon, LockKeyholeIcon, TrashBin2Icon, WidgetIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconFolder from "@tabler/icons-svelte-runes/icons/folder";
+  import IconLock from "@tabler/icons-svelte-runes/icons/lock";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
+  import IconLayoutGrid from "@tabler/icons-svelte-runes/icons/layout-grid";
+
   import type { Mode, Risk } from "../../../bindings";
   import { agent } from "#lib/agent.svelte.js";
   import SettingRow from "#lib/components/app/setting-row.svelte";
@@ -41,15 +46,15 @@
   <SettingsSkeleton groups={2} rows={3} />
 {:else}
   {#if agent.error}
-    <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{agent.error}</AlertDescription></Alert>
+    <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{agent.error}</AlertDescription></Alert>
   {/if}
 
   <SettingsGroup
     id="assistant"
-    icon={LockKeyholeIcon}
+    icon={IconLock}
     title="Assistant"
   >
-    <SettingRow icon={WidgetIcon} title="Let the assistant use tools">
+    <SettingRow icon={IconLayoutGrid} title="Let the assistant use tools">
       <Switch aria-label="Let the assistant use tools" checked={config.enabled} onCheckedChange={(v) => agent.setEnabled(v)} />
     </SettingRow>
     <SettingRow title="When to ask" description={current?.hint}>
@@ -64,13 +69,13 @@
 
   <SettingsGroup
     id="assistant-folders"
-    icon={FolderIcon}
+    icon={IconFolder}
     title="Folders it can read" description="Files it can open."
   >
     {#each config.folders as folder (folder)}
       <SettingRow title={folder.split(/[\\/]/).pop() || folder} description={folder}>
         <Button size="sm" variant="ghost" class="gap-1.5" onclick={() => agent.removeFolder(folder)}>
-          <TrashBin2Icon size={16} />Remove
+          <IconTrash size={16} />Remove
         </Button>
       </SettingRow>
     {:else}
@@ -78,8 +83,8 @@
         <span></span>
       </SettingRow>
     {/each}
-    <SettingRow icon={FolderIcon} title="Share a folder">
-      <Button size="sm" variant="secondary" class="gap-1.5" onclick={addFolder}><FolderIcon size={16} />Add folder</Button>
+    <SettingRow icon={IconFolder} title="Share a folder">
+      <Button size="sm" variant="secondary" class="gap-1.5" onclick={addFolder}><IconFolder size={16} />Add folder</Button>
     </SettingRow>
   </SettingsGroup>
 
@@ -107,7 +112,7 @@
       {#each config.grants ?? [] as grant (grant.tool + (grant.pattern ?? ""))}
         <SettingRow title={grant.tool.replaceAll("_", " ")} description={grant.pattern ? `Only for ${grant.pattern}` : "Every time"}>
           <Button size="sm" variant="ghost" class="gap-1.5" onclick={() => agent.removeGrant(grant)}>
-            <TrashBin2Icon size={16} />Remove
+            <IconTrash size={16} />Remove
           </Button>
         </SettingRow>
       {/each}

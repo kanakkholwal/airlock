@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { CloudIcon, DocumentTextIcon, Microphone3Icon } from "@solar-icons/svelte/linear";
+  import IconCloud from "@tabler/icons-svelte-runes/icons/cloud";
+  import IconFileText from "@tabler/icons-svelte-runes/icons/file-text";
+  import IconMicrophone2 from "@tabler/icons-svelte-runes/icons/microphone-2";
   import type { Component } from "svelte";
   import { BRANDS, brandFor, type Brand } from "#lib/brands.js";
   import BrandMark from "#lib/components/app/brand/brand-mark.svelte";
@@ -34,7 +36,7 @@
       return {
         title: m.name,
         sub: join(formatBytes(m.size_bytes), m.needs_gb && `${m.needs_gb} GB memory`, m.vision && "reads images"),
-        mark: m.repo ? { src: explore.avatar(publisherOf(m.repo), false), brand: BRANDS.huggingface } : { icon: DocumentTextIcon },
+        mark: m.repo ? { src: explore.avatar(publisherOf(m.repo), false), brand: BRANDS.huggingface } : { icon: IconFileText },
         status: dl
           ? { text: pct(dl.downloaded, dl.total), variant: "info" }
           : loaded
@@ -60,7 +62,7 @@
       return {
         title: m.name,
         sub: join(formatBytes(m.size_mb * 1_048_576), languageSummary(m.supported_languages.length ? m.supported_languages : ["en"])),
-        mark: { icon: Microphone3Icon },
+        mark: { icon: IconMicrophone2 },
         status: p ? { text: pct(p.downloaded, p.total), variant: "info" } : speech.current === m.id ? { text: "In use", variant: "success" } : undefined,
       };
     }
@@ -69,7 +71,7 @@
     return {
       title: remoteName(m),
       sub: join(kindLabel[m.kind], m.context_window && `${formatCount(m.context_window)} tokens`),
-      mark: { brand: brandFor(e.connection.provider), icon: CloudIcon },
+      mark: { brand: brandFor(e.connection.provider), icon: IconCloud },
       status: inUse ? { text: "In use", variant: "success" } : m.needs_paid ? { text: "Paid", variant: "warning" } : undefined,
     };
   });

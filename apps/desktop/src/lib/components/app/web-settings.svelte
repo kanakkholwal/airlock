@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { DangerTriangleIcon, GlobalIcon, KeyMinimalisticIcon, MagnifierIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconWorld from "@tabler/icons-svelte-runes/icons/world";
+  import IconKey from "@tabler/icons-svelte-runes/icons/key";
+  import IconSearch from "@tabler/icons-svelte-runes/icons/search";
   import { connections } from "#lib/connections.svelte.js";
   import { web } from "#lib/web.svelte.js";
   import SettingRow from "#lib/components/app/setting-row.svelte";
@@ -42,14 +45,14 @@
   const labelOf = (options: { value: string; label: string }[], value: string) => options.find((o) => o.value === value)?.label ?? value;
 </script>
 
-<SettingsGroup id="web" icon={GlobalIcon} title="Web" description="How the assistant searches the web and reads pages.">
+<SettingsGroup id="web" icon={IconWorld} title="Web" description="How the assistant searches the web and reads pages.">
   {#if !status}
     <SettingsSkeleton groups={1} rows={3} />
   {:else}
     {#if web.error}
-      <Alert variant="destructive" dismissible><DangerTriangleIcon size={18} /><AlertDescription>{web.error}</AlertDescription></Alert>
+      <Alert variant="destructive" dismissible><IconAlertTriangle size={18} /><AlertDescription>{web.error}</AlertDescription></Alert>
     {/if}
-    <SettingRow icon={MagnifierIcon} title="Search with" description="Where web searches go.">
+    <SettingRow icon={IconSearch} title="Search with" description="Where web searches go.">
       <Select items={searchOptions} bind:value={() => status.settings.search, (v) => void web.choose({ search: v })}>
         <SelectTrigger class="w-56"><span class="truncate">{labelOf(searchOptions, status.settings.search)}</span></SelectTrigger>
         <SelectContent align="end">
@@ -57,7 +60,7 @@
         </SelectContent>
       </Select>
     </SettingRow>
-    <SettingRow icon={GlobalIcon} title="Read pages with" description="A linked Cloudflare account renders pages that need JavaScript.">
+    <SettingRow icon={IconWorld} title="Read pages with" description="A linked Cloudflare account renders pages that need JavaScript.">
       <Select items={readOptions} bind:value={() => status.settings.read, (v) => void web.choose({ read: v })}>
         <SelectTrigger class="w-56"><span class="truncate">{labelOf(readOptions, status.settings.read)}</span></SelectTrigger>
         <SelectContent align="end">
@@ -65,7 +68,7 @@
         </SelectContent>
       </Select>
     </SettingRow>
-    <SettingRow icon={KeyMinimalisticIcon} title="Keys and more tools" description="Add a key for Exa, context.dev, Firecrawl and others.">
+    <SettingRow icon={IconKey} title="Keys and more tools" description="Add a key for Exa, context.dev, Firecrawl and others.">
       <Button size="sm" variant="secondary" href="/settings?tab=connections">Open Connections</Button>
     </SettingRow>
   {/if}

@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { CloudIcon, LinkRoundIcon, RefreshIcon, TrashBin2Icon } from "@solar-icons/svelte/linear";
+  import IconCloud from "@tabler/icons-svelte-runes/icons/cloud";
+  import IconLink from "@tabler/icons-svelte-runes/icons/link";
+  import IconRefresh from "@tabler/icons-svelte-runes/icons/refresh";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
   import { goto } from "$app/navigation";
   import type { Connection, ProviderDef } from "../../../bindings";
   import { brandFor } from "#lib/brands.js";
@@ -36,7 +39,7 @@
 
 <article class="overflow-hidden rounded-2xl bg-muted/60 dark:bg-muted/40">
   <header class="flex items-center gap-3.5 px-4 py-4">
-    <span class="rounded-xl bg-background p-0.5 shadow-surface"><BrandMark brand={brandFor(p.id)} icon={CloudIcon} /></span>
+    <span class="rounded-xl bg-background p-0.5 shadow-surface"><BrandMark brand={brandFor(p.id)} icon={IconCloud} /></span>
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
         <h3 class="truncate text-sm font-semibold">{p.name}</h3>
@@ -62,11 +65,11 @@
               onclick={() => connections.probe(c.id)}
               menuLabel={`More for the ${p.name} account`}
               items={[
-                { label: "See its models", icon: LinkRoundIcon, onselect: () => void goto(`/models?account=${c.id}`) },
-                { label: "Unlink account", icon: TrashBin2Icon, destructive: true, onselect: () => ((removing = c), (confirmOpen = true)) },
+                { label: "See its models", icon: IconLink, onselect: () => void goto(`/models?account=${c.id}`) },
+                { label: "Unlink account", icon: IconTrash, destructive: true, onselect: () => ((removing = c), (confirmOpen = true)) },
               ]}
             >
-              <RefreshIcon size={16} />{connections.busy === c.id ? "Checking" : "Check again"}
+              <IconRefresh size={16} />{connections.busy === c.id ? "Checking" : "Check again"}
             </SplitAction>
           </div>
           {#if (c.capabilities ?? []).length > 0}

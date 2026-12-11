@@ -1,5 +1,5 @@
 <script lang="ts">
-import { HistoryIcon } from "@solar-icons/svelte/linear";
+import IconHistory from "@tabler/icons-svelte-runes/icons/history";
 import type { Snippet } from "svelte";
 import { Alert, AlertDescription, AlertTitle } from "../../ui/alert/index.js";
 import {
@@ -106,7 +106,7 @@ $effect.pre(() => {
 {:else if runs.length === 0}
 	<Empty class="pt-[10dvh]">
 		<EmptyHeader>
-			<EmptyMedia variant="icon"><HistoryIcon size={20} /></EmptyMedia>
+			<EmptyMedia variant="icon"><IconHistory size={20} /></EmptyMedia>
 			<EmptyTitle>No runs yet</EmptyTitle>
 			<EmptyDescription>Each time the agent works, the run shows here with every step it took.</EmptyDescription>
 		</EmptyHeader>

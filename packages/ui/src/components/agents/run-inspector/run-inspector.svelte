@@ -1,5 +1,6 @@
 <script lang="ts">
-import { DangerTriangleIcon, HistoryIcon } from "@solar-icons/svelte/linear";
+import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+import IconHistory from "@tabler/icons-svelte-runes/icons/history";
 import { Alert, AlertDescription, AlertTitle } from "../../ui/alert/index.js";
 import { Button } from "../../ui/button/index.js";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../../ui/empty/index.js";
@@ -62,7 +63,7 @@ $effect(() => {
 
 {#if error}
 	<Alert variant="destructive">
-		<DangerTriangleIcon size={18} />
+		<IconAlertTriangle size={18} />
 		<AlertTitle>Could not load this run</AlertTitle>
 		<AlertDescription>
 			<p>{error}</p>
@@ -81,7 +82,7 @@ $effect(() => {
 {:else if !run}
 	<Empty>
 		<EmptyHeader>
-			<EmptyMedia variant="icon"><HistoryIcon size={20} /></EmptyMedia>
+			<EmptyMedia variant="icon"><IconHistory size={20} /></EmptyMedia>
 			<EmptyTitle>No run to show</EmptyTitle>
 			<EmptyDescription>Runs appear here once the agent has worked on something. Send it a message or run its job.</EmptyDescription>
 		</EmptyHeader>

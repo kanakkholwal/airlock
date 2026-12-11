@@ -1,5 +1,6 @@
 <script lang="ts">
-import { ChartIcon, DangerTriangleIcon } from "@solar-icons/svelte/linear";
+import IconChartBar from "@tabler/icons-svelte-runes/icons/chart-bar";
+import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
 import {
 	StatCard,
 	StatCardChart,
@@ -100,7 +101,7 @@ const maxAgent = $derived(Math.max(1, ...agents.map((a) => a.input + a.output)))
 
 	{#if error}
 		<Alert variant="destructive">
-			<DangerTriangleIcon size={18} />
+			<IconAlertTriangle size={18} />
 			<AlertTitle>Could not load usage</AlertTitle>
 			<AlertDescription>
 				<p>{error}</p>
@@ -110,7 +111,7 @@ const maxAgent = $derived(Math.max(1, ...agents.map((a) => a.input + a.output)))
 	{:else if empty}
 		<Empty class="pt-[6dvh]">
 			<EmptyHeader>
-				<EmptyMedia variant="icon"><ChartIcon size={20} /></EmptyMedia>
+				<EmptyMedia variant="icon"><IconChartBar size={20} /></EmptyMedia>
 				<EmptyTitle>Nothing used in this period</EmptyTitle>
 				<EmptyDescription>Tokens, spending and what local models saved show up here once agents start working.</EmptyDescription>
 			</EmptyHeader>

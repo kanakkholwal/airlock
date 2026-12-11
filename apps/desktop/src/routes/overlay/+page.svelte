@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { DangerCircleIcon, MicrophoneIcon } from "@solar-icons/svelte/linear";
+  import IconAlertCircle from "@tabler/icons-svelte-runes/icons/alert-circle";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
+
   import { commands } from "../../bindings";
   import {
     RecordingPill,
@@ -132,7 +134,7 @@
 
 {#snippet listeningRow(showTimer: boolean)}
   <div class="sbase">
-    <MicrophoneIcon size={16} class="sicon {o.captureReady ? 'ready' : 'arming'}" />
+    <IconMicrophone size={16} class="sicon {o.captureReady ? 'ready' : 'arming'}" />
     <span class="slabel">{o.captureReady ? "Listening" : "Starting"}</span>
     <div class="smeter" aria-hidden="true"><i style="transform: scaleX({o.captureReady ? Math.max(0.04, level) : 0.04})"></i></div>
     <div class="sbase-r">
@@ -152,7 +154,7 @@
 
 {#snippet noticeRow()}
   <div class="sbase snotice">
-    <DangerCircleIcon size={16} class="nglyph" />
+    <IconAlertCircle size={16} class="nglyph" />
     <span class="nlabel">{noticeTitle}</span>
   </div>
 {/snippet}

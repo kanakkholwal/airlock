@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { DangerTriangleIcon, DocumentTextIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconFileText from "@tabler/icons-svelte-runes/icons/file-text";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { explore } from "#lib/explore.svelte.js";
   import { cleanReadme } from "#lib/readme-clean.js";
@@ -25,11 +26,11 @@
     <Skeleton class="mt-2 h-24 w-full rounded-xl" />
   </div>
 {:else if readme.state === "error"}
-  <StateView icon={DangerTriangleIcon} tone="warning" title="The README did not load" description={readme.message}>
+  <StateView icon={IconAlertTriangle} tone="warning" title="The README did not load" description={readme.message}>
     {#snippet actions()}<Button size="sm" variant="secondary" onclick={() => explore.loadReadme(repo)}>Try again</Button>{/snippet}
   </StateView>
 {:else if !text}
-  <StateView icon={DocumentTextIcon} title="No README" description="The publisher has not written one." />
+  <StateView icon={IconFileText} title="No README" description="The publisher has not written one." />
 {:else}
   <!-- Links open in the browser, never in the app window. -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

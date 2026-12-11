@@ -98,13 +98,19 @@ impl ProviderDef {
 const BUNDLED: &str = include_str!("../../../../../packages/catalog/providers.json");
 
 /// Values baked at build time from `apps/desktop/.env` (see build.rs). `option_env!` needs literal names.
-const BAKED_ENV: &[(&str, Option<&str>)] = &[(
-    "AIRLOCK_CLOUDFLARE_CLIENT_ID",
-    option_env!("AIRLOCK_CLOUDFLARE_CLIENT_ID"),
-)];
+const BAKED_ENV: &[(&str, Option<&str>)] = &[
+    (
+        "AIRLOCK_CLOUDFLARE_CLIENT_ID",
+        option_env!("AIRLOCK_CLOUDFLARE_CLIENT_ID"),
+    ),
+    (
+        "AIRLOCK_CONTEXT_DEV_CLIENT_ID",
+        option_env!("AIRLOCK_CONTEXT_DEV_CLIENT_ID"),
+    ),
+];
 
 /// Runtime env wins so a dev can override; the baked value is what shipped builds use.
-fn client_id_from_env(name: &str) -> String {
+pub(crate) fn client_id_from_env(name: &str) -> String {
     if name.is_empty() {
         return String::new();
     }
@@ -154,7 +160,10 @@ mod tests {
     fn templates_fill_the_api_and_account() {
         let p = find("cloudflare").expect("bundled");
         let base = p.fill(p.chat_base.as_deref().expect("chat base"), "abc");
-        assert_eq!(base, "https://api.cloudflare.com/client/v4/accounts/abc/ai/v1");
+        assert_eq!(
+            base,
+            "https://api.cloudflare.com/client/v4/accounts/abc/ai/v1"
+        );
     }
 
     #[test]

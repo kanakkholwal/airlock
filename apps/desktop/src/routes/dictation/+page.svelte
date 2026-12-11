@@ -1,6 +1,26 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { AltArrowLeftIcon, CheckCircleIcon, ClipboardIcon, DangerTriangleIcon, EraserIcon, HistoryIcon, InfoCircleIcon, KeyboardIcon, MagicWandIcon, Microphone3Icon, MicrophoneIcon, PlayCircleIcon, ScissorsIcon, SettingsMinimalisticIcon, ShieldCheckIcon, MusicNotesIcon, SoundwaveIcon, TextFieldIcon, UploadMinimalisticIcon, VolumeCrossIcon, WindowFrameIcon } from "@solar-icons/svelte/linear";
+  import IconChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
+  import IconCircleCheck from "@tabler/icons-svelte-runes/icons/circle-check";
+  import IconClipboard from "@tabler/icons-svelte-runes/icons/clipboard";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconEraser from "@tabler/icons-svelte-runes/icons/eraser";
+  import IconHistory from "@tabler/icons-svelte-runes/icons/history";
+  import IconInfoCircle from "@tabler/icons-svelte-runes/icons/info-circle";
+  import IconKeyboard from "@tabler/icons-svelte-runes/icons/keyboard";
+  import IconWand from "@tabler/icons-svelte-runes/icons/wand";
+  import IconMicrophone2 from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
+  import IconPlayerPlay from "@tabler/icons-svelte-runes/icons/player-play";
+  import IconScissors from "@tabler/icons-svelte-runes/icons/scissors";
+  import IconAdjustments from "@tabler/icons-svelte-runes/icons/adjustments";
+  import IconShieldCheck from "@tabler/icons-svelte-runes/icons/shield-check";
+  import IconMusic from "@tabler/icons-svelte-runes/icons/music";
+  import IconWaveSine from "@tabler/icons-svelte-runes/icons/wave-sine";
+  import IconListDetails from "@tabler/icons-svelte-runes/icons/list-details";
+  import IconUpload from "@tabler/icons-svelte-runes/icons/upload";
+  import IconVolumeOff from "@tabler/icons-svelte-runes/icons/volume-off";
+  import IconAppWindow from "@tabler/icons-svelte-runes/icons/app-window";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import {
@@ -40,10 +60,10 @@
   // later find what they said. Same list and pane as Settings: Overview holds setup and the try
   // box together (set up once, then try), History and Files are where words come back.
   const sections = [
-    { id: "overview", label: "Overview", hint: "Set up and try it", icon: MicrophoneIcon },
-    { id: "history", label: "History", hint: "Everything you said", icon: HistoryIcon },
-    { id: "files", label: "Transcribe a file", hint: "Audio or video to text", icon: UploadMinimalisticIcon },
-    { id: "options", label: "Options", hint: "Overlay, output and words", icon: SettingsMinimalisticIcon },
+    { id: "overview", label: "Overview", hint: "Set up and try it", icon: IconMicrophone },
+    { id: "history", label: "History", hint: "Everything you said", icon: IconHistory },
+    { id: "files", label: "Transcribe a file", hint: "Audio or video to text", icon: IconUpload },
+    { id: "options", label: "Options", hint: "Overlay, output and words", icon: IconAdjustments },
   ];
   const picked = $derived(sections.some((x) => x.id === page.url.searchParams.get("tab")));
   const current = $derived(sections.find((x) => x.id === page.url.searchParams.get("tab")) ?? sections[0]);
@@ -134,19 +154,19 @@
   <main class="flex max-w-3xl flex-col gap-8 px-6 pt-5 pb-8">
     <div class="flex flex-col gap-1">
       <Button size="sm" variant="ghost" class="-ms-2 mb-1 w-fit gap-1 @3xl:hidden" onclick={() => goto("/dictation", { replace: true })}>
-        <AltArrowLeftIcon size={16} />All sections
+        <IconChevronLeft size={16} />All sections
       </Button>
       <h2 class="text-lg font-semibold tracking-[-0.01em]">{current.label}</h2>
       <p class="text-sm text-muted-foreground">{current.hint}</p>
     </div>
 
     {#if !inTauri()}
-      <Alert variant="info"><InfoCircleIcon size={18} />
+      <Alert variant="info"><IconInfoCircle size={18} />
         <AlertDescription>Browser preview. Settings are not saved.</AlertDescription>
       </Alert>
     {/if}
     {#if dictation.error || speech.error}
-      <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{dictation.error ?? speech.error}</AlertDescription></Alert>
+      <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{dictation.error ?? speech.error}</AlertDescription></Alert>
     {/if}
 
     {#if inTauri() && (!dictation.loaded || !speech.loaded) && !dictation.error}
@@ -157,46 +177,46 @@
       {:else if tab === "files"}
         <FileTranscribe />
       {:else if tab === "options"}
-        <SettingsGroup icon={MicrophoneIcon} title="While you speak">
-          <SettingRow icon={WindowFrameIcon} title="Recording overlay">
+        <SettingsGroup icon={IconMicrophone} title="While you speak">
+          <SettingRow icon={IconAppWindow} title="Recording overlay">
             <Select items={overlays} bind:value={() => dictation.overlayStyle, (v) => dictation.setOverlayStyle(v as OverlayStyle)}>
               <SelectTrigger class="w-52"><span class="truncate">{overlays.find((o) => o.value === dictation.overlayStyle)?.label}</span></SelectTrigger>
               <SelectContent align="end">{#each overlays as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}</SelectContent>
             </Select>
           </SettingRow>
-          <SettingRow icon={WindowFrameIcon} title="Overlay position">
+          <SettingRow icon={IconAppWindow} title="Overlay position">
             <Select items={positions} bind:value={() => dictation.overlayPosition, (v) => dictation.setOverlayPosition(v as OverlayPosition)}>
               <SelectTrigger class="w-52"><span class="truncate">{positions.find((o) => o.value === dictation.overlayPosition)?.label}</span></SelectTrigger>
               <SelectContent align="end">{#each positions as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}</SelectContent>
             </Select>
           </SettingRow>
-          <SettingRow icon={VolumeCrossIcon} title="Mute other sound" description="So music does not reach the microphone.">
+          <SettingRow icon={IconVolumeOff} title="Mute other sound" description="So music does not reach the microphone.">
             <Switch aria-label="Mute other sound while dictating" checked={dictation.muteWhileRecording} onCheckedChange={(v) => dictation.setMute(v)} />
           </SettingRow>
-          <SettingRow icon={MagicWandIcon} title="Clean up with a model" description="Fixes punctuation and filler words.">
+          <SettingRow icon={IconWand} title="Clean up with a model" description="Fixes punctuation and filler words.">
             <Switch aria-label="Clean up with a model" checked={dictation.cleanupWithLlm} onCheckedChange={(v) => dictation.setCleanup(v)} />
           </SettingRow>
         </SettingsGroup>
 
-        <SettingsGroup icon={KeyboardIcon} title="Text output">
-          <SettingRow icon={KeyboardIcon} title="Press a key after inserting" description="Handy for chat boxes.">
+        <SettingsGroup icon={IconKeyboard} title="Text output">
+          <SettingRow icon={IconKeyboard} title="Press a key after inserting" description="Handy for chat boxes.">
             <Switch aria-label="Press a key after inserting" checked={dictation.autoSubmit} onCheckedChange={(v) => dictation.setAutoSubmit(v)} />
           </SettingRow>
           {#if dictation.autoSubmit}
-            <SettingRow icon={KeyboardIcon} title="Which key">
+            <SettingRow icon={IconKeyboard} title="Which key">
               <Select items={submitKeys} bind:value={() => dictation.autoSubmitKey, (v) => dictation.setAutoSubmitKey(v as AutoSubmitKey)}>
               <SelectTrigger class="w-40"><span class="truncate">{submitKeys.find((o) => o.value === dictation.autoSubmitKey)?.label}</span></SelectTrigger>
               <SelectContent align="end">{#each submitKeys as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}</SelectContent>
             </Select>
             </SettingRow>
           {/if}
-          <SettingRow icon={TextFieldIcon} title="Add a space after" description="So the next one does not run on.">
+          <SettingRow icon={IconListDetails} title="Add a space after" description="So the next one does not run on.">
             <Switch aria-label="Add a space after each dictation" checked={dictation.appendTrailingSpace} onCheckedChange={(v) => dictation.setTrailingSpace(v)} />
           </SettingRow>
         </SettingsGroup>
 
-        <SettingsGroup icon={SoundwaveIcon} title="Your words">
-          <SettingRow icon={EraserIcon} title="Remove filler words" description="Drops um, uh and the like.">
+        <SettingsGroup icon={IconWaveSine} title="Your words">
+          <SettingRow icon={IconEraser} title="Remove filler words" description="Drops um, uh and the like.">
             <Switch aria-label="Remove filler words" checked={dictation.fillerWords} onCheckedChange={(v) => dictation.setFillerWords(v)} />
           </SettingRow>
           <div class="flex flex-col gap-2 py-3">
@@ -217,22 +237,22 @@
           <CollapsibleContent>
             <div class="pt-3">
               <SettingsGroup title="Advanced" description="Leave on unless troubleshooting.">
-                  <SettingRow icon={KeyboardIcon} title="How to insert text" description="Try another if an app ignores the default.">
+                  <SettingRow icon={IconKeyboard} title="How to insert text" description="Try another if an app ignores the default.">
                     <Select items={pasteMethods} bind:value={() => dictation.pasteMethod, (v) => dictation.setPasteMethod(v as PasteMethod)}>
                       <SelectTrigger class="w-52"><span class="truncate">{pasteMethods.find((o) => o.value === dictation.pasteMethod)?.label}</span></SelectTrigger>
                       <SelectContent align="end">{#each pasteMethods as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}</SelectContent>
                     </Select>
                   </SettingRow>
-                  <SettingRow icon={ClipboardIcon} title="Clipboard" description="Keep your own clipboard after pasting.">
+                  <SettingRow icon={IconClipboard} title="Clipboard" description="Keep your own clipboard after pasting.">
                     <Select items={clipboardOptions} bind:value={() => dictation.clipboardHandling, (v) => dictation.setClipboardHandling(v as ClipboardHandling)}>
                       <SelectTrigger class="w-52"><span class="truncate">{clipboardOptions.find((o) => o.value === dictation.clipboardHandling)?.label}</span></SelectTrigger>
                       <SelectContent align="end">{#each clipboardOptions as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}</SelectContent>
                     </Select>
                   </SettingRow>
-                <SettingRow icon={MusicNotesIcon} title="Skip silence">
+                <SettingRow icon={IconMusic} title="Skip silence">
                   <Switch aria-label="Skip silence" checked={dictation.vad} onCheckedChange={(v) => dictation.setVad(v)} />
                 </SettingRow>
-                <SettingRow icon={ScissorsIcon} title="Split long recordings" description="Faster and more accurate.">
+                <SettingRow icon={IconScissors} title="Split long recordings" description="Faster and more accurate.">
                   <Switch aria-label="Split long recordings" checked={dictation.longFormChunking} onCheckedChange={(v) => dictation.setLongFormChunking(v)} />
                 </SettingRow>
               </SettingsGroup>
@@ -244,7 +264,7 @@
           <section class="flex flex-col gap-4 rounded-2xl bg-muted/60 p-5 dark:bg-muted/40">
             <header class="flex items-start gap-3">
               <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning/15 text-warning-strong">
-                <ShieldCheckIcon size={20} />
+                <IconShieldCheck size={20} />
               </span>
               <div class="min-w-0">
                 <h2 class="text-base">Allow Airlock to listen and type</h2>
@@ -261,7 +281,7 @@
                     <div class="text-sm text-muted-foreground">{p.detail}</div>
                   </div>
                   {#if speech.access[p.key]}
-                    <span class="flex items-center gap-1.5 text-sm text-success-strong"><CheckCircleIcon size={18} />Allowed</span>
+                    <span class="flex items-center gap-1.5 text-sm text-success-strong"><IconCircleCheck size={18} />Allowed</span>
                   {:else}
                     <Button size="sm" onclick={() => speech.allow(p.key)}>Allow</Button>
                   {/if}
@@ -275,7 +295,7 @@
           <section class="flex flex-col gap-4 rounded-2xl bg-muted/60 p-5 dark:bg-muted/40">
             <header class="flex items-start gap-3">
               <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <MicrophoneIcon size={20} />
+                <IconMicrophone size={20} />
               </span>
               <div class="min-w-0">
                 <h2 class="text-base">Set up dictation</h2>
@@ -325,15 +345,15 @@
           </section>
         {/if}
 
-        <SettingsGroup icon={SoundwaveIcon} title="Setup" description="Set once. Change any time.">
+        <SettingsGroup icon={IconWaveSine} title="Setup" description="Set once. Change any time.">
           <SettingRow
-            icon={SoundwaveIcon}
+            icon={IconWaveSine}
             title="Speech model"
             description={speech.models.find((m) => m.id === speech.current)?.name ?? "Choose one to start dictating."}
           >
             <Button size="sm" variant="secondary" href="/models?type=dictation">{speech.current ? "Change" : "Choose"}</Button>
           </SettingRow>
-          <SettingRow icon={Microphone3Icon} title="Microphone" description={speech.micBlocked ? "Blocked by Windows." : undefined}>
+          <SettingRow icon={IconMicrophone2} title="Microphone" description={speech.micBlocked ? "Blocked by Windows." : undefined}>
             <Select items={mics} bind:value={() => speech.mic, (v) => void speech.setMic(v as string)}>
               <SelectTrigger class="w-52"><span class="truncate">{mics.find((m) => m.value === speech.mic)?.label ?? speech.mic}</span></SelectTrigger>
               <SelectContent align="end">
@@ -343,7 +363,7 @@
           </SettingRow>
           {#if speech.micBlocked}
             <div class="pb-3">
-              <Alert variant="warning"><DangerTriangleIcon size={18} />
+              <Alert variant="warning"><IconAlertTriangle size={18} />
                 <AlertDescription>
                   Windows is blocking the microphone.
                   <span class="mt-2 flex gap-2">
@@ -354,10 +374,10 @@
               </Alert>
             </div>
           {/if}
-          <SettingRow icon={KeyboardIcon} title="Shortcut">
+          <SettingRow icon={IconKeyboard} title="Shortcut">
             <ShortcutRecorder label="Dictation shortcut" value={dictation.shortcut} defaultValue="ctrl+space" onValueChange={(v) => dictation.setShortcut(v)} />
           </SettingRow>
-          <SettingRow icon={PlayCircleIcon} title="Activation" description="How the shortcut starts and stops listening.">
+          <SettingRow icon={IconPlayerPlay} title="Activation" description="How the shortcut starts and stops listening.">
             <Select items={activations} bind:value={() => dictation.activation, (v) => dictation.setActivation(v as ShortcutActivation)}>
               <SelectTrigger class="w-52"><span class="truncate">{activations.find((a) => a.value === dictation.activation)?.label}</span></SelectTrigger>
               <SelectContent align="end">

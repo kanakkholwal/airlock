@@ -2,7 +2,11 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { AltArrowLeftIcon, DangerTriangleIcon, HistoryIcon, MenuDotsIcon, TrashBin2Icon } from "@solar-icons/svelte/linear";
+  import IconChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconHistory from "@tabler/icons-svelte-runes/icons/history";
+  import IconDots from "@tabler/icons-svelte-runes/icons/dots";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
   import { groupByRecency } from "#lib/chat-groups.js";
   import { inTauri } from "#lib/env.js";
   import { formatDate } from "#lib/format.js";
@@ -90,10 +94,10 @@
   </header>
 
   {#if !inTauri()}
-    <div class="flex flex-1 items-center justify-center p-6"><StateView icon={HistoryIcon} title="Open the Airlock app to see its activity" /></div>
+    <div class="flex flex-1 items-center justify-center p-6"><StateView icon={IconHistory} title="Open the Airlock app to see its activity" /></div>
   {:else if runs !== null && runs.length === 0}
     <div class="mx-3 mb-3 flex flex-1 items-center justify-center rounded-2xl bg-background p-6 dark:bg-card">
-      <StateView icon={HistoryIcon} size="lg" title="No activity yet" description="Each time the assistant works, the run shows here with every step it took: what it searched, read, opened and changed.">
+      <StateView icon={IconHistory} size="lg" title="No activity yet" description="Each time the assistant works, the run shows here with every step it took: what it searched, read, opened and changed.">
         {#snippet actions()}<Button href="/">Start a chat</Button>{/snippet}
       </StateView>
     </div>
@@ -111,23 +115,23 @@
           </ScrollArea>
           <DropdownMenu>
             <DropdownMenuTrigger>
-              {#snippet child({ props })}<Button {...props} size="icon-sm" variant="ghost" aria-label="More"><MenuDotsIcon size={16} /></Button>{/snippet}
+              {#snippet child({ props })}<Button {...props} size="icon-sm" variant="ghost" aria-label="More"><IconDots size={16} /></Button>{/snippet}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem destructive onclick={() => (confirmClear = true)}><TrashBin2Icon size={16} />Clear history</DropdownMenuItem>
+              <DropdownMenuItem destructive onclick={() => (confirmClear = true)}><IconTrash size={16} />Clear history</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
         <ScrollArea maxHeight="100%" scrollbar="hover" class="min-h-0 flex-1">
           <div class="flex flex-col gap-4 px-1 pb-4">
             {#if error}
-              <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{error} <Button size="sm" variant="secondary" class="mt-2" onclick={load}>Try again</Button></AlertDescription></Alert>
+              <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{error} <Button size="sm" variant="secondary" class="mt-2" onclick={load}>Try again</Button></AlertDescription></Alert>
             {:else if runs === null}
               <div class="flex flex-col gap-2" role="status" aria-label="Loading runs">
                 {#each [0, 1, 2, 3, 4] as i (i)}<Skeleton class="h-12 rounded-xl" />{/each}
               </div>
             {:else if visible.length === 0}
-              <StateView icon={HistoryIcon} size="sm" title="Nothing here" description="No runs match this filter.">
+              <StateView icon={IconHistory} size="sm" title="Nothing here" description="No runs match this filter.">
                 {#snippet actions()}<Button size="sm" variant="secondary" onclick={() => (filter = "all")}>Show all</Button>{/snippet}
               </StateView>
             {:else}
@@ -157,7 +161,7 @@
               <div class="flex flex-col gap-4 px-6 pt-5 pb-8">
                 <header class="flex flex-col gap-1">
                   <Button size="sm" variant="ghost" class="-ms-2 mb-1 w-fit gap-1 @3xl:hidden" onclick={() => goto("/runs", { replace: true })}>
-                    <AltArrowLeftIcon size={16} />All runs
+                    <IconChevronLeft size={16} />All runs
                   </Button>
                   <h2 class="text-lg font-semibold tracking-[-0.01em]">{TRIGGER[current.trigger]}, {formatDate(Date.parse(current.startedAt))}</h2>
                   <p class="text-sm text-muted-foreground tabular-nums" aria-live="polite">{summaryOf(shown)}</p>

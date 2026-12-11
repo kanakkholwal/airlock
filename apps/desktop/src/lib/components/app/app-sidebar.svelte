@@ -4,23 +4,21 @@
   import { page } from "$app/state";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { exit } from "@tauri-apps/plugin-process";
-  import {
-    BoltIcon,
-    ChartIcon,
-    ChatLineIcon,
-    FolderWithFilesIcon,
-    CpuIcon,
-    FolderOpenIcon,
-    GlobalIcon,
-    HistoryIcon,
-    MagnifierIcon,
-    MenuDotsIcon,
-    MicrophoneIcon,
-    PenNewSquareIcon,
-    PowerIcon,
-    SettingsIcon,
-    SidebarMinimalisticIcon,
-  } from "@solar-icons/svelte/linear";
+  import IconBolt from "@tabler/icons-svelte-runes/icons/bolt";
+  import IconChartBar from "@tabler/icons-svelte-runes/icons/chart-bar";
+  import IconMessage from "@tabler/icons-svelte-runes/icons/message";
+  import IconFolders from "@tabler/icons-svelte-runes/icons/folders";
+  import IconCpu from "@tabler/icons-svelte-runes/icons/cpu";
+  import IconFolderOpen from "@tabler/icons-svelte-runes/icons/folder-open";
+  import IconWorld from "@tabler/icons-svelte-runes/icons/world";
+  import IconHistory from "@tabler/icons-svelte-runes/icons/history";
+  import IconSearch from "@tabler/icons-svelte-runes/icons/search";
+  import IconDots from "@tabler/icons-svelte-runes/icons/dots";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
+  import IconEdit from "@tabler/icons-svelte-runes/icons/edit";
+  import IconPower from "@tabler/icons-svelte-runes/icons/power";
+  import IconSettings from "@tabler/icons-svelte-runes/icons/settings";
+  import IconLayoutSidebar from "@tabler/icons-svelte-runes/icons/layout-sidebar";
   import { commands } from "../../../bindings";
   import { APP_URL } from "#lib/app-info.js";
   import { chat } from "#lib/chat.svelte.js";
@@ -158,13 +156,13 @@
   </a>
 {/snippet}
 
-{#snippet dictationIcon()}<MicrophoneIcon size={18} />{/snippet}
-{#snippet libraryIcon()}<FolderWithFilesIcon size={18} />{/snippet}
-{#snippet automationsIcon()}<BoltIcon size={18} />{/snippet}
-{#snippet activityIcon()}<HistoryIcon size={18} />{/snippet}
-{#snippet usageIcon()}<ChartIcon size={18} />{/snippet}
-{#snippet modelsIcon()}<CpuIcon size={18} />{/snippet}
-{#snippet settingsIcon()}<SettingsIcon size={18} />{/snippet}
+{#snippet dictationIcon()}<IconMicrophone size={18} />{/snippet}
+{#snippet libraryIcon()}<IconFolders size={18} />{/snippet}
+{#snippet automationsIcon()}<IconBolt size={18} />{/snippet}
+{#snippet activityIcon()}<IconHistory size={18} />{/snippet}
+{#snippet usageIcon()}<IconChartBar size={18} />{/snippet}
+{#snippet modelsIcon()}<IconCpu size={18} />{/snippet}
+{#snippet settingsIcon()}<IconSettings size={18} />{/snippet}
 
 <aside
   aria-label="Airlock navigation"
@@ -175,7 +173,7 @@
     {#if !collapsed}
       <span class="min-w-0 flex-1 truncate font-heading text-base font-bold tracking-tight">Airlock</span>
       <Button variant="ghost" size="icon-sm" aria-label="Collapse sidebar" onclick={toggle}>
-        <SidebarMinimalisticIcon size={18} />
+        <IconLayoutSidebar size={18} />
       </Button>
     {/if}
   </div>
@@ -189,7 +187,7 @@
       title={collapsed ? "New chat" : undefined}
       onclick={newChat}
     >
-      <span class="flex size-5 shrink-0 items-center justify-center"><PenNewSquareIcon size={18} /></span>
+      <span class="flex size-5 shrink-0 items-center justify-center"><IconEdit size={18} /></span>
       {#if !collapsed}<span class="truncate">New chat</span>{/if}
     </button>
 
@@ -205,7 +203,7 @@
     </div>
     <div class="flex flex-col items-center gap-1 px-2 pb-3">
       <Button variant="ghost" size="icon-sm" aria-label="Expand sidebar" onclick={toggle}>
-        <SidebarMinimalisticIcon size={18} />
+        <IconLayoutSidebar size={18} />
       </Button>
       <span class="flex size-8 items-center justify-center" title={status.label} role="img" aria-label={status.label}>
         <span class="size-2 rounded-full {status.dot}"></span>
@@ -217,7 +215,7 @@
       <div class="flex h-8 items-center gap-1 ps-4 pe-2">
         {#if searching}
           <InputGroup size="sm" class="-ms-2 bg-foreground/[0.05] shadow-none hover:bg-foreground/[0.07] hover:shadow-none">
-            <InputGroupAddon><MagnifierIcon size={14} /></InputGroupAddon>
+            <InputGroupAddon><IconSearch size={14} /></InputGroupAddon>
             <InputGroupInput
               type="search"
               placeholder="Search chats"
@@ -237,7 +235,7 @@
           <h2 class="flex-1 text-xs font-medium text-muted-foreground">Chats</h2>
           {#if chat.conversations.length >= SEARCH_FROM}
             <Button variant="ghost" size="icon-xs" aria-label="Search chats" title="Search chats" onclick={() => (searching = true)}>
-              <MagnifierIcon size={14} />
+              <IconSearch size={14} />
             </Button>
           {/if}
         {/if}
@@ -254,12 +252,12 @@
             </div>
           {:else if chat.conversations.length === 0}
             <div class="mx-1 mt-1 flex flex-col items-start gap-2 rounded-xl bg-foreground/[0.04] p-3">
-              <span class="flex size-7 items-center justify-center rounded-lg bg-background text-muted-foreground dark:bg-card"><ChatLineIcon size={16} /></span>
+              <span class="flex size-7 items-center justify-center rounded-lg bg-background text-muted-foreground dark:bg-card"><IconMessage size={16} /></span>
               <div>
                 <p class="text-sm font-medium">No chats yet</p>
                 <p class="text-xs text-muted-foreground text-pretty">Everything you ask stays on this computer and lands here.</p>
               </div>
-              <Button size="sm" variant="secondary" class="gap-1.5" onclick={newChat}><PenNewSquareIcon size={14} />Start a chat</Button>
+              <Button size="sm" variant="secondary" class="gap-1.5" onclick={newChat}><IconEdit size={14} />Start a chat</Button>
             </div>
           {:else if groups.length === 0}
             <div class="flex flex-col items-start gap-1 px-2 pt-2">
@@ -302,7 +300,7 @@
                             <DropdownMenuTrigger>
                               {#snippet child({ props })}
                                 <Button {...props} variant="ghost" size="icon-sm" aria-label={`Actions for ${c.title}`}>
-                                  <MenuDotsIcon size={16} />
+                                  <IconDots size={16} />
                                 </Button>
                               {/snippet}
                             </DropdownMenuTrigger>
@@ -337,20 +335,20 @@
           <DropdownMenuTrigger>
             {#snippet child({ props })}
               <Button {...props} variant="ghost" size="icon-sm" aria-label="App menu">
-                <MenuDotsIcon size={18} />
+                <IconDots size={18} />
               </Button>
             {/snippet}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top">
             <DropdownMenuItem onclick={() => inTauri() && commands.openAppDataDir()}>
-              <FolderOpenIcon size={16} />Open data folder
+              <IconFolderOpen size={16} />Open data folder
             </DropdownMenuItem>
             <DropdownMenuItem onclick={() => inTauri() && openUrl(APP_URL)}>
-              <GlobalIcon size={16} />Website
+              <IconWorld size={16} />Website
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onclick={() => inTauri() && exit(0)}>
-              <PowerIcon size={16} />Quit Airlock
+              <IconPower size={16} />Quit Airlock
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

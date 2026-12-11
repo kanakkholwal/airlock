@@ -2,7 +2,8 @@
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { open as pickFiles } from "@tauri-apps/plugin-dialog";
   import { onMount } from "svelte";
-  import { DangerTriangleIcon, UploadMinimalisticIcon } from "@solar-icons/svelte/linear";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconUpload from "@tabler/icons-svelte-runes/icons/upload";
   import { inTauri } from "#lib/env.js";
   import { speech } from "#lib/speech.svelte.js";
   import {
@@ -61,7 +62,7 @@
 
 <div class="flex flex-col gap-4">
   {#if speech.needsSetup}
-    <Alert variant="warning"><DangerTriangleIcon size={18} />
+    <Alert variant="warning"><IconAlertTriangle size={18} />
       <AlertDescription>
         Set up a speech model first.
       </AlertDescription>
@@ -75,7 +76,7 @@
       : 'bg-muted/60 dark:bg-muted/40'}"
   >
     <span class="flex size-10 items-center justify-center rounded-xl {dragging ? 'bg-primary/15 text-primary' : 'bg-background text-muted-foreground dark:bg-card'}">
-      <UploadMinimalisticIcon size={20} />
+      <IconUpload size={20} />
     </span>
     <div>
       <p class="text-sm font-medium">{dragging ? "Release to transcribe" : "Drop audio or video files here"}</p>
@@ -86,7 +87,7 @@
 
   {#each speech.fileProblems as problem (problem.name)}
     <Alert variant="destructive">
-      <DangerTriangleIcon size={18} />
+      <IconAlertTriangle size={18} />
       <AlertDescription><span class="text-sm font-medium">{problem.name}:</span> {problem.error}</AlertDescription>
     </Alert>
   {/each}
@@ -107,7 +108,7 @@
 
   {#if speech.fileJobs.length === 0}
     <StateView
-      icon={UploadMinimalisticIcon}
+      icon={IconUpload}
       title="No files yet" description="Drop audio or video to transcribe it."
       size="sm"
     />

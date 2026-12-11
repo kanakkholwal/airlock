@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { CpuBoltIcon, DangerTriangleIcon, TrashBin2Icon } from "@solar-icons/svelte/linear";
+  import IconCpu2 from "@tabler/icons-svelte-runes/icons/cpu-2";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
   import type { Backend, EngineStatus } from "../../../bindings";
   import { inTauri } from "#lib/env.js";
   import { formatBytes } from "#lib/format.js";
@@ -35,14 +37,14 @@
 
 <SettingsGroup
   id="engine"
-  icon={CpuBoltIcon}
+  icon={IconCpu2}
   title="Engines"
   description={installed.length > 1 && llm.enginePref === "auto" ? "Automatic picks the fastest one installed." : "Runs local models on this computer."}
 >
   {#if !llm.loaded && inTauri()}
     <SettingsSkeleton groups={1} rows={2} />
   {:else if llm.engines.length === 0}
-    <StateView icon={CpuBoltIcon} tone="warning" title="No engine for this system" description="Airlock has no engine build for this system yet." />
+    <StateView icon={IconCpu2} tone="warning" title="No engine for this system" description="Airlock has no engine build for this system yet." />
   {:else}
     {#each llm.engines as e (e.backend)}
       {@const dl = llm.downloads[`engine:${e.backend}`]}
@@ -55,7 +57,7 @@
               <SplitAction
                 variant="secondary"
                 onclick={() => llm.setEnginePref(e.backend as Backend)}
-                items={[{ label: "Remove", icon: TrashBin2Icon, destructive: true, onselect: () => ((removing = e), (confirmOpen = true)) }]}
+                items={[{ label: "Remove", icon: IconTrash, destructive: true, onselect: () => ((removing = e), (confirmOpen = true)) }]}
               >Use this</SplitAction>
             {:else}
               <Button size="sm" variant="ghost" onclick={() => ((removing = e), (confirmOpen = true))}>Remove</Button>
@@ -80,7 +82,7 @@
 </SettingsGroup>
 
 {#if llm.engine.state === "failed"}
-  <Alert variant="destructive"><DangerTriangleIcon size={18} />
+  <Alert variant="destructive"><IconAlertTriangle size={18} />
     <AlertDescription>The engine stopped: {llm.engine.reason} Load the model again, or pick a different engine above.</AlertDescription>
   </Alert>
 {/if}

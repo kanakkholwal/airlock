@@ -1,18 +1,16 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import {
-    AddCircleIcon,
-    BoltIcon,
-    CalendarIcon,
-    CpuIcon,
-    ClockCircleIcon,
-    DangerTriangleIcon,
-    MoonIcon,
-    PenIcon,
-    PlayIcon,
-    RefreshIcon,
-    TrashBin2Icon,
-  } from "@solar-icons/svelte/linear";
+  import IconCirclePlus from "@tabler/icons-svelte-runes/icons/circle-plus";
+  import IconBolt from "@tabler/icons-svelte-runes/icons/bolt";
+  import IconCalendar from "@tabler/icons-svelte-runes/icons/calendar";
+  import IconCpu from "@tabler/icons-svelte-runes/icons/cpu";
+  import IconClock from "@tabler/icons-svelte-runes/icons/clock";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconMoon from "@tabler/icons-svelte-runes/icons/moon";
+  import IconPencil from "@tabler/icons-svelte-runes/icons/pencil";
+  import IconPlayerPlay from "@tabler/icons-svelte-runes/icons/player-play";
+  import IconRefresh from "@tabler/icons-svelte-runes/icons/refresh";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
   import type { Automation, ModelChoice, Recipe } from "../../bindings";
   import { connections } from "#lib/connections.svelte.js";
   import { llm } from "#lib/llm.svelte.js";
@@ -54,9 +52,9 @@
     { value: "skip", label: "Skip it" },
   ];
   const TEMPLATES = [
-    { name: "Nightly digest", about: "Summarize the notes and recordings you made today, ready for the morning.", freq: "daily" as Freq, time: "00:00", icon: MoonIcon },
-    { name: "Workday wrap-up", about: "A summary of what you dictated and saved, at the end of each workday.", freq: "weekdays" as Freq, time: "18:00", icon: CalendarIcon },
-    { name: "Hourly catch-up", about: "Keep summaries fresh while you work, one small pass every hour.", freq: "hourly" as Freq, time: "00:00", icon: RefreshIcon },
+    { name: "Nightly digest", about: "Summarize the notes and recordings you made today, ready for the morning.", freq: "daily" as Freq, time: "00:00", icon: IconMoon },
+    { name: "Workday wrap-up", about: "A summary of what you dictated and saved, at the end of each workday.", freq: "weekdays" as Freq, time: "18:00", icon: IconCalendar },
+    { name: "Hourly catch-up", about: "Keep summaries fresh while you work, one small pass every hour.", freq: "hourly" as Freq, time: "00:00", icon: IconRefresh },
   ];
 
   const zones = $derived([
@@ -179,7 +177,7 @@
   <header class="flex h-12 shrink-0 items-center justify-between gap-3 px-5">
     <h1 class="text-base font-semibold">Automations</h1>
     {#if inTauri() && automations.loaded}
-      <Button size="sm" class="gap-1.5" onclick={() => openNew()}><AddCircleIcon size={16} />New automation</Button>
+      <Button size="sm" class="gap-1.5" onclick={() => openNew()}><IconCirclePlus size={16} />New automation</Button>
     {/if}
   </header>
 
@@ -187,7 +185,7 @@
     <ScrollArea maxHeight="100%" scrollbar="hover" class="min-h-0 flex-1">
       <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 pt-6 pb-10">
         {#if !inTauri()}
-          <StateView icon={BoltIcon} title="Open the Airlock app to set up automations" />
+          <StateView icon={IconBolt} title="Open the Airlock app to set up automations" />
         {:else if !automations.loaded}
           <div class="grid gap-3 md:grid-cols-3" role="status" aria-label="Loading automations">
             {#each [0, 1, 2] as i (i)}<Skeleton class="h-40 rounded-2xl" />{/each}
@@ -210,21 +208,21 @@
                     <span class="text-sm font-semibold">{t.name}</span>
                     <span class="text-sm text-muted-foreground text-pretty">{t.about}</span>
                   </span>
-                  <span class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"><ClockCircleIcon size={14} />{scheduleOf(t)}</span>
+                  <span class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"><IconClock size={14} />{scheduleOf(t)}</span>
                 </button>
               {/each}
             </div>
           </section>
 
           {#if zoneError || automations.error}
-            <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{zoneError ?? automations.error}</AlertDescription></Alert>
+            <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{zoneError ?? automations.error}</AlertDescription></Alert>
           {/if}
 
           <section class="flex flex-col gap-3 border-t border-border pt-8">
             {#if automations.items.length === 0}
-              <StateView icon={ClockCircleIcon} title="No automations yet" description="Runs only while Airlock is open. Missed runs can catch up when it opens.">
+              <StateView icon={IconClock} title="No automations yet" description="Runs only while Airlock is open. Missed runs can catch up when it opens.">
                 {#snippet actions()}
-                  <Button variant="secondary" class="gap-1.5" onclick={() => openNew()}><AddCircleIcon size={16} />New automation</Button>
+                  <Button variant="secondary" class="gap-1.5" onclick={() => openNew()}><IconCirclePlus size={16} />New automation</Button>
                 {/snippet}
               </StateView>
             {:else}
@@ -236,7 +234,7 @@
                 {#each automations.items as a (a.id)}
                   {@const failed = automations.lastRun(a.id)?.status === "failed"}
                   <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5">
-                    <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground dark:bg-card"><BoltIcon size={18} /></span>
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground dark:bg-card"><IconBolt size={18} /></span>
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="truncate text-sm font-semibold">{a.name}</span>
@@ -255,11 +253,11 @@
                         onclick={() => automations.runNow(a.id)}
                         menuLabel={`More for ${a.name}`}
                         items={[
-                          { label: "Edit", icon: PenIcon, onselect: () => openEdit(a) },
-                          { label: "Delete", icon: TrashBin2Icon, destructive: true, onselect: () => ((deleting = a), (deleteOpen = true)) },
+                          { label: "Edit", icon: IconPencil, onselect: () => openEdit(a) },
+                          { label: "Delete", icon: IconTrash, destructive: true, onselect: () => ((deleting = a), (deleteOpen = true)) },
                         ]}
                       >
-                        <PlayIcon size={16} />{automations.running.includes(a.id) ? "Running" : "Run now"}
+                        <IconPlayerPlay size={16} />{automations.running.includes(a.id) ? "Running" : "Run now"}
                       </SplitAction>
                       <Switch aria-label={`Run ${a.name} on schedule`} checked={a.enabled} onCheckedChange={(v) => automations.setEnabled(a, v)} />
                     </div>
@@ -316,7 +314,7 @@
             <Select items={modelOptions} bind:value={model}>
               <SelectTrigger class="w-full">
                 <span class="flex min-w-0 items-center gap-2">
-                  {#if pickedModel?.brand}<BrandLogo brand={pickedModel.brand} size={14} />{:else}<CpuIcon size={14} class="shrink-0 text-muted-foreground" />{/if}
+                  {#if pickedModel?.brand}<BrandLogo brand={pickedModel.brand} size={14} />{:else}<IconCpu size={14} class="shrink-0 text-muted-foreground" />{/if}
                   <span class="truncate">{pickedModel?.label ?? "This computer"}</span>
                 </span>
               </SelectTrigger>
@@ -324,7 +322,7 @@
                 <!-- The provider shows as its logo, not as text after every name. -->
                 {#each modelOptions as o (o.value)}
                   <SelectItem value={o.value} label={o.label}>
-                    {#if o.brand}<BrandLogo brand={o.brand} size={14} />{:else}<CpuIcon size={14} class="shrink-0 text-muted-foreground" />{/if}
+                    {#if o.brand}<BrandLogo brand={o.brand} size={14} />{:else}<IconCpu size={14} class="shrink-0 text-muted-foreground" />{/if}
                     {o.label}
                   </SelectItem>
                 {/each}
@@ -376,7 +374,7 @@
         </Select>
       </div>
       {#if formError}
-        <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{formError}</AlertDescription></Alert>
+        <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{formError}</AlertDescription></Alert>
       {/if}
     </form>
     <DialogFooter class="flex flex-wrap items-center justify-between gap-3">

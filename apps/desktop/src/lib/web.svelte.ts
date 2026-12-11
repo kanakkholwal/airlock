@@ -29,6 +29,21 @@ class WebStore {
     await this.load();
   }
 
+  /** Which provider is signing in right now, so its row can show it is waiting on the browser. */
+  signingIn = $state<string | null>(null);
+
+  async signIn(id: string) {
+    this.signingIn = id;
+    this.error = null;
+    try {
+      const res = await commands.webSignIn(id);
+      if (res.status === "error") this.error = res.error;
+    } finally {
+      this.signingIn = null;
+    }
+    await this.load();
+  }
+
   /** An empty key removes the saved one. */
   async setKey(id: string, key: string) {
     const res = await commands.webSetKey(id, key.trim() || null);

@@ -3,6 +3,8 @@
 //! Decision (licence, user 2026-12-11): the desktop app is AGPL-3.0, so Firecrawl Local (AGPL) is
 //! built in and serves on loopback inside this process; to drop it, remove the crate and `auto`.
 
+use crate::connect::manifest::OAuthDef;
+use crate::connect::oauth::{self, Credential};
 use airlock_harness::web::{self as shared, HttpRequest, WebProvider};
 use firecrawl_local::cloud::{Cloud, CloudMode, DEFAULT_API_URL};
 use firecrawl_local::guard::NetworkPolicy;
@@ -50,6 +52,10 @@ pub struct ProviderInfo {
     pub can_search: bool,
     pub can_read: bool,
     pub has_key: bool,
+    /// This build can sign in to the provider in the browser instead of taking a pasted key.
+    pub can_sign_in: bool,
+    /// The saved credential came from a sign-in, not a pasted key.
+    pub signed_in: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Type)]
@@ -92,12 +98,60 @@ fn key_entry(id: &str) -> Result<keyring::Entry, String> {
     keyring::Entry::new(KEYRING_SERVICE, &format!("web:{id}")).map_err(|e| e.to_string())
 }
 
-fn key(id: &str) -> Option<String> {
+/// What is saved for a provider: a pasted key, or a sign-in's tokens (see `Credential`).
+fn stored(id: &str) -> Option<Credential> {
     key_entry(id)
         .ok()?
         .get_password()
         .ok()
         .filter(|k| !k.is_empty())
+        .map(|s| Credential::parse(&s))
+}
+
+fn key(id: &str) -> Option<String> {
+    stored(id).map(|c| c.bearer().expose().to_owned())
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as i64)
+}
+
+/// The provider's OAuth app, when this build has a client id for it.
+fn oauth_def(p: &WebProvider) -> Option<OAuthDef> {
+    let o = p.oauth.as_ref()?;
+    let client_id = crate::connect::manifest::client_id_from_env(&o.client_id_env);
+    (!client_id.is_empty()).then(|| OAuthDef {
+        client_id_env: o.client_id_env.clone(),
+        client_id,
+        authorize_url: o.authorize_url.clone(),
+        token_url: o.token_url.clone(),
+        revoke_url: o.revoke_url.clone(),
+        scopes: o.scopes.clone(),
+        redirect_port: o.redirect_port,
+    })
+}
+
+/// The key to send. A signed-in token close to expiry is refreshed and saved first, since
+/// providers such as context.dev rotate the refresh token on every use.
+async fn fresh_key(id: &str) -> Option<String> {
+    let current = stored(id)?;
+    let now = now_ms();
+    if current.needs_refresh(now) {
+        if let Some((p, def)) = shared::provider(id).and_then(|p| Some((p, oauth_def(p)?))) {
+            match oauth::refresh_with(&p.name, &def, &current, now).await {
+                Ok(next) => {
+                    if let (Ok(entry), Ok(text)) = (key_entry(id), serde_json::to_string(&next)) {
+                        let _ = entry.set_password(&text);
+                    }
+                    return Some(next.bearer().expose().to_owned());
+                }
+                Err(e) => log::warn!("Could not refresh the {} sign-in: {e}", p.name),
+            }
+        }
+    }
+    Some(current.bearer().expose().to_owned())
 }
 
 impl LocalServer {
@@ -194,7 +248,7 @@ async fn resolve(
         let (base, token) = app.state::<LocalServer>().ensure().await?;
         return Ok((p, Some(token), Some(base)));
     }
-    Ok((p, key(&p.id), None))
+    Ok((p, fresh_key(&p.id).await, None))
 }
 
 /// Decision (product): Firecrawl Local only reads pages (its keyless search was refused too
@@ -218,7 +272,7 @@ pub async fn search(app: &AppHandle, query: &str, limit: u32) -> Result<String, 
     // Old settings may still name Firecrawl Local for search; it no longer searches.
     let (p, key, base) = if choice == "auto" || choice == LOCAL {
         let p = auto_search()?;
-        (p, key(&p.id), None)
+        (p, fresh_key(&p.id).await, None)
     } else {
         resolve(app, &choice).await?
     };
@@ -283,6 +337,8 @@ pub async fn web_status(
                 can_search: p.search.is_some(),
                 can_read: p.read.is_some(),
                 has_key: key(&p.id).is_some(),
+                can_sign_in: oauth_def(p).is_some(),
+                signed_in: matches!(stored(&p.id), Some(Credential::OAuth { .. })),
             })
             .collect(),
         local_running: running,
@@ -306,6 +362,32 @@ pub fn web_set_settings(app: AppHandle, settings: WebSettings) -> Result<WebSett
     Ok(settings)
 }
 
+/// Signs in to a web tool in the browser (OAuth with PKCE on a loopback port) and keeps the
+/// tokens in the OS key store, in the slot a pasted key would use.
+#[tauri::command]
+#[specta::specta]
+pub async fn web_sign_in(app: AppHandle, id: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let p = shared::provider(&id).ok_or("Unknown web provider.")?;
+    let def = oauth_def(p).ok_or_else(|| {
+        format!(
+            "Sign-in with {} is not set up in this build. Paste a key instead.",
+            p.name
+        )
+    })?;
+    let credential = oauth::sign_in_with(&p.name, &def, now_ms(), |url| {
+        app.opener()
+            .open_url(url, None::<&str>)
+            .map_err(|e| format!("Could not open the browser: {e}"))
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    let text = serde_json::to_string(&credential).map_err(|e| e.to_string())?;
+    key_entry(&id)?
+        .set_password(&text)
+        .map_err(|e| e.to_string())
+}
+
 /// Saves a provider's API key in the OS key store; an empty key removes it.
 #[tauri::command]
 #[specta::specta]
@@ -319,6 +401,14 @@ pub async fn web_set_key(
     match key.map(|k| k.trim().to_owned()).filter(|k| !k.is_empty()) {
         Some(k) => entry.set_password(&k).map_err(|e| e.to_string())?,
         None => {
+            // A sign-in is revoked at the provider too, best effort, so the grant does not linger.
+            if let (Some(c @ Credential::OAuth { .. }), Some(p)) =
+                (stored(&id), shared::provider(&id))
+            {
+                if let Some(def) = oauth_def(p) {
+                    oauth::revoke_with(&p.name, &def, &c).await;
+                }
+            }
             let _ = entry.delete_credential();
         }
     }

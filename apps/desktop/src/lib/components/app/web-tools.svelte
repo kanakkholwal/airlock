@@ -1,7 +1,14 @@
 <script lang="ts">
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { onMount } from "svelte";
-  import { ArrowRightUpIcon, DangerTriangleIcon, GlobalIcon, KeyMinimalisticIcon, MagnifierIcon, TrashBin2Icon, DocumentTextIcon } from "@solar-icons/svelte/linear";
+  import IconArrowUpRight from "@tabler/icons-svelte-runes/icons/arrow-up-right";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconWorld from "@tabler/icons-svelte-runes/icons/world";
+  import IconKey from "@tabler/icons-svelte-runes/icons/key";
+  import IconLogin2 from "@tabler/icons-svelte-runes/icons/login-2";
+  import IconSearch from "@tabler/icons-svelte-runes/icons/search";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
+  import IconFileText from "@tabler/icons-svelte-runes/icons/file-text";
   import type { ProviderInfo } from "../../../bindings";
   import { brandFor } from "#lib/brands.js";
   import { web } from "#lib/web.svelte.js";
@@ -30,6 +37,7 @@
   };
   function line(p: ProviderInfo) {
     if (p.local) return status?.local_running ? "Built in, running now" : "Built in, starts when needed";
+    if (p.signed_in) return "Signed in";
     if (p.has_key) return "Key saved";
     return p.keyless ? "Works without a key" : "Needs a key";
   }
@@ -49,11 +57,11 @@
   <SettingsSkeleton groups={1} rows={4} />
 {:else}
   {#if web.error}
-    <Alert variant="destructive" dismissible><DangerTriangleIcon size={18} /><AlertDescription>{web.error}</AlertDescription></Alert>
+    <Alert variant="destructive" dismissible><IconAlertTriangle size={18} /><AlertDescription>{web.error}</AlertDescription></Alert>
   {/if}
   {#if !web.autoSearch && status.settings.search === "auto"}
     <p class="flex items-center gap-2 rounded-xl bg-warning/10 px-3.5 py-2.5 text-sm text-warning-strong">
-      <MagnifierIcon size={16} class="shrink-0" />The assistant cannot search the web yet. Add a key for Firecrawl or another search tool below.
+      <IconSearch size={16} class="shrink-0" />The assistant cannot search the web yet. Add a key for Firecrawl or another search tool below.
     </p>
   {/if}
   <ul class="divide-y divide-border overflow-hidden rounded-2xl bg-muted/60 dark:bg-muted/40">
@@ -62,7 +70,7 @@
       {@const read = p.can_read && !usedFor(p, "read")}
       <li class="flex flex-col gap-3 px-4 py-3.5">
         <div class="flex items-center gap-3.5">
-          <span class="rounded-xl bg-background p-0.5 shadow-surface"><BrandMark brand={brandFor(p.id)} icon={GlobalIcon} /></span>
+          <span class="rounded-xl bg-background p-0.5 shadow-surface"><BrandMark brand={brandFor(p.id)} icon={IconWorld} /></span>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="text-sm font-semibold">{p.name}</span>
@@ -73,21 +81,36 @@
               {line(p)}. {p.can_search && p.can_read ? "Search and page reading" : p.can_search ? "Search only" : "Page reading only"}.
             </p>
           </div>
-          {#if !ready(p)}
-            <Button size="sm" variant="secondary" class="gap-1.5" onclick={() => editKey(p)}><KeyMinimalisticIcon size={16} />Add key</Button>
+          {#if !ready(p) && p.can_sign_in}
+            <!-- Sign-in first where the provider offers it; a pasted key stays one click away. -->
+            <SplitAction
+              disabled={web.signingIn !== null}
+              onclick={() => web.signIn(p.id)}
+              menuLabel={`Other ways to connect ${p.name}`}
+              items={[
+                { label: "Paste a key instead", icon: IconKey, onselect: () => editKey(p) },
+                { label: "Create an account", icon: IconArrowUpRight, onselect: () => void openUrl(p.signup) },
+              ]}
+            >
+              <IconLogin2 size={16} />{web.signingIn === p.id ? "Waiting for the browser" : "Sign in"}
+            </SplitAction>
+          {:else if !ready(p)}
+            <Button size="sm" variant="secondary" class="gap-1.5" onclick={() => editKey(p)}><IconKey size={16} />Add key</Button>
           {:else if search || read}
             <SplitAction
               variant="secondary"
               onclick={() => choose(p, search ? "search" : "read")}
               menuLabel={`More for ${p.name}`}
               items={[
-                ...(search && read ? [{ label: "Use for reading pages", icon: DocumentTextIcon, onselect: () => choose(p, "read") }] : []),
-                ...(!p.local ? [{ label: p.has_key ? "Replace key" : "Add a key", icon: KeyMinimalisticIcon, onselect: () => editKey(p) }] : []),
-                ...(p.has_key ? [{ label: "Remove key", icon: TrashBin2Icon, destructive: true, onselect: () => web.setKey(p.id, "") }] : []),
+                ...(search && read ? [{ label: "Use for reading pages", icon: IconFileText, onselect: () => choose(p, "read") }] : []),
+                ...(!p.local && !p.signed_in ? [{ label: p.has_key ? "Replace key" : "Add a key", icon: IconKey, onselect: () => editKey(p) }] : []),
+                ...(p.has_key ? [{ label: p.signed_in ? "Sign out" : "Remove key", icon: IconTrash, destructive: true, onselect: () => web.setKey(p.id, "") }] : []),
               ]}
             >
-              {#if search}<MagnifierIcon size={16} />Use for search{:else}<DocumentTextIcon size={16} />Use for reading{/if}
+              {#if search}<IconSearch size={16} />Use for search{:else}<IconFileText size={16} />Use for reading{/if}
             </SplitAction>
+          {:else if p.signed_in}
+            <Button size="sm" variant="ghost" onclick={() => web.setKey(p.id, "")}>Sign out</Button>
           {:else if p.has_key}
             <Button size="sm" variant="ghost" onclick={() => editKey(p)}>Replace key</Button>
           {/if}
@@ -98,7 +121,7 @@
             <div class="flex items-center gap-2">
               <InputGroup class="flex-1">
                 <InputGroupInput type="password" placeholder={`${p.name} API key`} aria-label={`${p.name} API key`} autocomplete="off" bind:value={draft} />
-                <InputGroupAddon align="inline-end"><KeyMinimalisticIcon size={16} /></InputGroupAddon>
+                <InputGroupAddon align="inline-end"><IconKey size={16} /></InputGroupAddon>
               </InputGroup>
               <Button size="sm" disabled={!draft.trim()} onclick={() => save(p)}>Save</Button>
               <Button size="sm" variant="ghost" onclick={() => (open = null)}>Cancel</Button>
@@ -109,7 +132,7 @@
                 type="button"
                 class="inline-flex items-center gap-1 rounded text-primary hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 onclick={() => openUrl(p.signup)}
-              >Get a key <ArrowRightUpIcon size={12} /></button>
+              >Get a key <IconArrowUpRight size={12} /></button>
             </p>
           </div>
         {/if}

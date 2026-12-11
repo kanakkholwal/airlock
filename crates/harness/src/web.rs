@@ -40,6 +40,23 @@ pub struct WebProvider {
     pub keyless: bool,
     pub search: Option<Endpoint>,
     pub read: Option<Endpoint>,
+    /// Browser sign-in instead of a pasted key, for providers that offer OAuth with PKCE.
+    #[serde(default)]
+    pub oauth: Option<WebOAuth>,
+}
+
+/// An OAuth app for a web tool. The client id is not here: apps read it from `client_id_env`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct WebOAuth {
+    pub client_id_env: String,
+    pub authorize_url: String,
+    pub token_url: String,
+    #[serde(default)]
+    pub revoke_url: Option<String>,
+    #[serde(default)]
+    pub scopes: Vec<String>,
+    /// The loopback port the desktop listens on for the reply.
+    pub redirect_port: u16,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

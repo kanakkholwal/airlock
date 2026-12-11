@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { MicrophoneIcon, StarIcon, TrashBinMinimalisticIcon } from "@solar-icons/svelte/linear";
-  import { StarIcon as StarFilledIcon } from "@solar-icons/svelte/bold";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
+  import IconStar from "@tabler/icons-svelte-runes/icons/star";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
+  import IconStarFilled from "@tabler/icons-svelte-runes/icons/star-filled";
   import { speech } from "#lib/speech.svelte.js";
   import {
     TranscriptRow,
@@ -38,7 +40,7 @@
   </div>
 {:else if speech.history.length === 0}
   <StateView
-    icon={MicrophoneIcon}
+    icon={IconMicrophone}
     title="No dictations yet" description="Hold your shortcut and speak."
     variant="card"
   />
@@ -56,7 +58,7 @@
               aria-label={e.saved ? "Remove star" : "Star this dictation"}
               onclick={() => speech.toggleSaved(e.id)}
             >
-              {#if e.saved}<StarFilledIcon size={16} class="text-warning-strong" />{:else}<StarIcon size={16} />{/if}
+              {#if e.saved}<IconStarFilled size={16} class="text-warning-strong" />{:else}<IconStar size={16} />{/if}
             </Button>
             <TranscriptRowCopy text={textOf(e)} />
             <Button
@@ -68,7 +70,7 @@
                 deleteOpen = true;
               }}
             >
-              <TrashBinMinimalisticIcon size={16} />
+              <IconTrash size={16} />
             </Button>
           </TranscriptRowActions>
         </TranscriptRowHeader>

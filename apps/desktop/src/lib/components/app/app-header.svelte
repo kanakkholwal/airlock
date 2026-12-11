@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { MenuDotsIcon } from "@solar-icons/svelte/linear";
+  import IconDots from "@tabler/icons-svelte-runes/icons/dots";
+
   import LoadedModels from "#lib/components/app/loaded-models.svelte";
   import ChatStats from "#lib/components/app/chat-stats.svelte";
   import { HoverMarquee } from "@airlock/ui/components/text/hover-marquee/index.js";
@@ -60,7 +61,7 @@
         <DropdownMenuTrigger>
           {#snippet child({ props })}
             <Button {...props} variant="ghost" size="sm" aria-label="Chat actions">
-              <MenuDotsIcon size={18} />
+              <IconDots size={18} />
             </Button>
           {/snippet}
         </DropdownMenuTrigger>

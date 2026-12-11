@@ -15,7 +15,9 @@
 </script>
 
 <script lang="ts">
-  import { AltArrowDownIcon, AltArrowRightIcon, MagnifierIcon } from "@solar-icons/svelte/linear";
+  import IconChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down";
+  import IconChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right";
+  import IconSearch from "@tabler/icons-svelte-runes/icons/search";
   import { cn } from "@airlock/ui/lib/cn.js";
   import { Popover, PopoverContent, PopoverTrigger } from "@airlock/ui/components/ui/popover/index.js";
   import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
@@ -83,7 +85,7 @@
   >
     {#if selectedTab}<span class="shrink-0"><selectedTab.icon size={15} /></span>{/if}
     <span class="truncate">{selected?.name ?? "Choose a model"}</span>
-    <AltArrowDownIcon size={14} class="shrink-0" />
+    <IconChevronDown size={14} class="shrink-0" />
   </PopoverTrigger>
   <!-- Fixed width and a bounded height, so switching providers never makes the panel jump. -->
   <PopoverContent side="top" align="end" class="flex h-[min(22rem,60dvh)] min-h-56 w-[26rem] max-w-[calc(100vw-2rem)] gap-0 p-1.5">
@@ -116,7 +118,7 @@
             aria-label="Search models"
             class="w-28 min-w-0 bg-transparent text-end outline-none placeholder:text-muted-foreground"
           />
-          <MagnifierIcon size={14} class="shrink-0" />
+          <IconSearch size={14} class="shrink-0" />
         </label>
       </div>
 
@@ -167,7 +169,7 @@
           href={active.action.href}
           class="mt-1 flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
         >
-          {active.action.label}<AltArrowRightIcon size={13} />
+          {active.action.label}<IconChevronRight size={13} />
         </a>
       {/if}
     </div>

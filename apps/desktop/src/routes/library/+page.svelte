@@ -1,6 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { AltArrowLeftIcon, ChatLineIcon, DangerTriangleIcon, FolderWithFilesIcon, MagnifierIcon, MicrophoneIcon } from "@solar-icons/svelte/linear";
+  import IconChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
+  import IconMessage from "@tabler/icons-svelte-runes/icons/message";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconFolders from "@tabler/icons-svelte-runes/icons/folders";
+  import IconSearch from "@tabler/icons-svelte-runes/icons/search";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
   import { inTauri } from "#lib/env.js";
   import { groupByRecency } from "#lib/chat-groups.js";
   import { library, type Kind } from "#lib/library.svelte.js";
@@ -54,20 +59,20 @@
 
   {#if !inTauri()}
     <div class="flex flex-1 items-center justify-center p-6">
-      <StateView icon={FolderWithFilesIcon} title="Open the Airlock app to see your library" />
+      <StateView icon={IconFolders} title="Open the Airlock app to see your library" />
     </div>
   {:else if empty}
     <!-- Nothing to browse yet, so one centred invitation instead of two empty panes. -->
     <div class="mx-3 mb-3 flex flex-1 items-center justify-center rounded-2xl bg-background p-6 dark:bg-card">
       <StateView
-        icon={FolderWithFilesIcon}
+        icon={IconFolders}
         size="lg"
         title="Nothing kept yet"
         description="Dictations, transcribed files and notes the assistant saves land here. Everything starts private."
       >
         {#snippet actions()}
-          <Button href="/dictation" class="gap-1.5"><MicrophoneIcon size={16} />Dictate or transcribe</Button>
-          <Button variant="secondary" href="/" class="gap-1.5"><ChatLineIcon size={16} />Ask the assistant</Button>
+          <Button href="/dictation" class="gap-1.5"><IconMicrophone size={16} />Dictate or transcribe</Button>
+          <Button variant="secondary" href="/" class="gap-1.5"><IconMessage size={16} />Ask the assistant</Button>
         {/snippet}
       </StateView>
     </div>
@@ -76,7 +81,7 @@
       <aside class="min-h-0 flex-col pt-1 {picked ? 'hidden @3xl:flex' : 'flex'}" aria-label="Library items">
         <div class="flex flex-col gap-2 px-1 pb-3">
           <InputGroup>
-            <InputGroupAddon><MagnifierIcon size={16} /></InputGroupAddon>
+            <InputGroupAddon><IconSearch size={16} /></InputGroupAddon>
             <InputGroupInput
               type="search"
               placeholder="Search the library"
@@ -110,7 +115,7 @@
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="flex flex-col gap-4 px-1 pb-4" {onkeydown}>
             {#if library.error}
-              <Alert variant="destructive" dismissible><DangerTriangleIcon size={18} /><AlertDescription>{library.error}</AlertDescription></Alert>
+              <Alert variant="destructive" dismissible><IconAlertTriangle size={18} /><AlertDescription>{library.error}</AlertDescription></Alert>
             {/if}
             {#if !library.loaded}
               <div class="flex flex-col gap-1" role="status" aria-label="Loading library">
@@ -122,7 +127,7 @@
                 {/each}
               </div>
             {:else if library.items.length === 0}
-              <StateView icon={MagnifierIcon} size="sm" title="Nothing matches" description="Try another word or kind.">
+              <StateView icon={IconSearch} size="sm" title="Nothing matches" description="Try another word or kind.">
                 {#snippet actions()}
                   <Button
                     size="sm"
@@ -153,7 +158,7 @@
       <section class="min-h-0 flex-col overflow-hidden rounded-2xl bg-background dark:bg-card {picked ? 'flex' : 'hidden @3xl:flex'}" aria-label="Item">
         {#if picked}
           <Button size="sm" variant="ghost" class="ms-4 mt-4 w-fit gap-1 @3xl:hidden" onclick={() => (library.selected = null)}>
-            <AltArrowLeftIcon size={16} />All items
+            <IconChevronLeft size={16} />All items
           </Button>
         {/if}
         {#if current}
@@ -164,7 +169,7 @@
           {/key}
         {:else if library.loaded}
           <div class="flex flex-1 items-center justify-center p-6">
-            <StateView icon={FolderWithFilesIcon} title="Nothing to open" description="Change the search or kind on the left." />
+            <StateView icon={IconFolders} title="Nothing to open" description="Change the search or kind on the left." />
           </div>
         {/if}
       </section>

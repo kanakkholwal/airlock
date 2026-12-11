@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { ChatLineIcon, Microphone3Icon, SpeedometerLowIcon } from "@solar-icons/svelte/linear";
+  import IconMessage from "@tabler/icons-svelte-runes/icons/message";
+  import IconMicrophone2 from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import IconGauge from "@tabler/icons-svelte-runes/icons/gauge";
   import { commands, type SystemMemory } from "../../../bindings";
   import { llm } from "#lib/llm.svelte.js";
   import { speech } from "#lib/speech.svelte.js";
@@ -104,7 +106,7 @@
         {@const speed = m.measurement?.label}
         <div class="flex items-center gap-3 rounded-xl px-2.5 py-2">
           <span class="relative grid size-8 shrink-0 place-items-center rounded-lg bg-foreground/[0.05] text-muted-foreground">
-            {#if m.id === "speech"}<Microphone3Icon size={16} />{:else}<ChatLineIcon size={16} />{/if}
+            {#if m.id === "speech"}<IconMicrophone2 size={16} />{:else}<IconMessage size={16} />{/if}
             <span class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-popover {m.state === 'ready' ? 'bg-success' : m.state === 'loading' ? 'animate-pulse bg-warning' : 'bg-muted-foreground/40'}"></span>
           </span>
           <span class="flex min-w-0 flex-1 flex-col">
@@ -132,7 +134,7 @@
         disabled={llm.testingSpeed}
         onclick={() => llm.testSpeed()}
       >
-        <SpeedometerLowIcon size={14} />{llm.testingSpeed ? "Testing chat speed" : chatSpeed === null ? "Test chat speed" : "Test chat speed again"}
+        <IconGauge size={14} />{llm.testingSpeed ? "Testing chat speed" : chatSpeed === null ? "Test chat speed" : "Test chat speed again"}
       </button>
     {/if}
   </LoadedModelsContent>

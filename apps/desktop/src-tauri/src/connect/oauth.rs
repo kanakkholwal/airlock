@@ -190,7 +190,9 @@ async fn wait_for_code(listener: TcpListener, state: &str) -> Result<String, Con
             Callback::Ignore => continue,
             Callback::Code(code) => return Ok(code),
             Callback::Refused(why) => {
-                return Err(ConnectError::Invalid(format!("Sign-in was not completed: {why}")))
+                return Err(ConnectError::Invalid(format!(
+                    "Sign-in was not completed: {why}"
+                )))
             }
         }
     }
@@ -210,7 +212,7 @@ fn oauth_of(provider: &ProviderDef) -> Result<&OAuthDef, ConnectError> {
 }
 
 async fn token_request(
-    provider: &ProviderDef,
+    name: &str,
     def: &OAuthDef,
     form: &[(&str, &str)],
 ) -> Result<TokenResponse, ConnectError> {
@@ -219,7 +221,7 @@ async fn token_request(
         .post(&def.token_url)
         .timeout(Duration::from_secs(30))
         .form(form);
-    super::http::send(&provider.name, request)
+    super::http::send(name, request)
         .await?
         .json::<TokenResponse>()
         .await
@@ -233,7 +235,16 @@ pub async fn sign_in(
     now_ms: i64,
     open: impl FnOnce(&str) -> Result<(), String>,
 ) -> Result<Credential, ConnectError> {
-    let def = oauth_of(provider)?;
+    sign_in_with(&provider.name, oauth_of(provider)?, now_ms, open).await
+}
+
+/// The same browser sign-in for anything with an OAuth app, such as a web tool.
+pub async fn sign_in_with(
+    name: &str,
+    def: &OAuthDef,
+    now_ms: i64,
+    open: impl FnOnce(&str) -> Result<(), String>,
+) -> Result<Credential, ConnectError> {
     let listener = TcpListener::bind(("127.0.0.1", def.redirect_port))
         .await
         .map_err(|e| {
@@ -245,14 +256,17 @@ pub async fn sign_in(
     let pkce = new_pkce();
     let state = random_url_safe(24);
     open(&authorize_url(def, &pkce, &state)?).map_err(ConnectError::Invalid)?;
-    log::info!("Sign-in with {}: browser opened, waiting on port {}", provider.name, def.redirect_port);
+    log::info!(
+        "Sign-in with {name}: browser opened, waiting on port {}",
+        def.redirect_port
+    );
     let code = tokio::time::timeout(SIGN_IN_TIMEOUT, wait_for_code(listener, &state))
         .await
         .map_err(|_| ConnectError::Invalid("Sign-in timed out; try again".into()))??;
-    log::info!("Sign-in with {}: reply received, exchanging the code", provider.name);
+    log::info!("Sign-in with {name}: reply received, exchanging the code");
     let redirect = redirect_uri(def);
     let token = token_request(
-        provider,
+        name,
         def,
         &[
             ("grant_type", "authorization_code"),
@@ -263,7 +277,7 @@ pub async fn sign_in(
         ],
     )
     .await?;
-    log::info!("Sign-in with {}: token received", provider.name);
+    log::info!("Sign-in with {name}: token received");
     Ok(token.into_credential(now_ms, None))
 }
 
@@ -274,7 +288,15 @@ pub async fn refresh(
     credential: &Credential,
     now_ms: i64,
 ) -> Result<Credential, ConnectError> {
-    let def = oauth_of(provider)?;
+    refresh_with(&provider.name, oauth_of(provider)?, credential, now_ms).await
+}
+
+pub async fn refresh_with(
+    name: &str,
+    def: &OAuthDef,
+    credential: &Credential,
+    now_ms: i64,
+) -> Result<Credential, ConnectError> {
     let Credential::OAuth {
         refresh_token: Some(refresh),
         ..
@@ -283,7 +305,7 @@ pub async fn refresh(
         return Ok(credential.clone());
     };
     let token = token_request(
-        provider,
+        name,
         def,
         &[
             ("grant_type", "refresh_token"),
@@ -297,11 +319,20 @@ pub async fn refresh(
 
 /// Best effort: tells the provider to forget the grant when a connection is removed.
 pub async fn revoke(provider: &ProviderDef, credential: &Credential) {
-    let Ok(def) = oauth_of(provider) else {
-        return;
-    };
-    let (Some(url), Credential::OAuth { access_token, refresh_token, .. }) =
-        (&def.revoke_url, credential)
+    if let Ok(def) = oauth_of(provider) {
+        revoke_with(&provider.name, def, credential).await;
+    }
+}
+
+pub async fn revoke_with(name: &str, def: &OAuthDef, credential: &Credential) {
+    let (
+        Some(url),
+        Credential::OAuth {
+            access_token,
+            refresh_token,
+            ..
+        },
+    ) = (&def.revoke_url, credential)
     else {
         return;
     };
@@ -314,7 +345,7 @@ pub async fn revoke(provider: &ProviderDef, credential: &Credential) {
         .send()
         .await;
     if let Err(e) = sent {
-        log::warn!("Could not revoke the {} sign-in: {e}", provider.name);
+        log::warn!("Could not revoke the {name} sign-in: {e}");
     }
 }
 
@@ -327,13 +358,19 @@ mod tests {
     #[test]
     fn pkce_challenge_matches_the_rfc_example() {
         let verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
-        assert_eq!(challenge_for(verifier), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
+        assert_eq!(
+            challenge_for(verifier),
+            "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        );
     }
 
     #[test]
     fn a_callback_with_the_right_state_yields_the_code() {
         let line = "GET /oauth/callback?code=abc&state=s1 HTTP/1.1";
-        assert_eq!(parse_callback(line, STATE).ok(), Some(Callback::Code("abc".into())));
+        assert_eq!(
+            parse_callback(line, STATE).ok(),
+            Some(Callback::Code("abc".into()))
+        );
     }
 
     #[test]
@@ -351,12 +388,18 @@ mod tests {
     #[test]
     fn a_refusal_carries_the_reason() {
         let line = "GET /oauth/callback?error=access_denied&error_description=no&state=s1 HTTP/1.1";
-        assert_eq!(parse_callback(line, STATE).ok(), Some(Callback::Refused("no".into())));
+        assert_eq!(
+            parse_callback(line, STATE).ok(),
+            Some(Callback::Refused("no".into()))
+        );
     }
 
     #[test]
     fn bare_stored_tokens_read_as_api_tokens() {
-        assert!(matches!(Credential::parse("cfut_abc"), Credential::ApiToken { .. }));
+        assert!(matches!(
+            Credential::parse("cfut_abc"),
+            Credential::ApiToken { .. }
+        ));
     }
 
     #[test]

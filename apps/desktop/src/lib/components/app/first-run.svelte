@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { CheckCircleIcon, DangerTriangleIcon, Rocket2Icon } from "@solar-icons/svelte/linear";
+  import IconCircleCheck from "@tabler/icons-svelte-runes/icons/circle-check";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconRocket from "@tabler/icons-svelte-runes/icons/rocket";
+
   import { llm, type SetupStep } from "#lib/llm.svelte.js";
   import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
@@ -39,7 +42,7 @@
   <section class="flex flex-col gap-4 rounded-2xl bg-card p-5">
     <header class="flex items-start gap-3">
       <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        <Rocket2Icon size={20} />
+        <IconRocket size={20} />
       </span>
       <div class="min-w-0">
         <h2 class="text-base">Get Airlock ready</h2>
@@ -58,7 +61,7 @@
       </div>
       {#if llm.setup?.step === "failed"}
         <Alert variant="destructive">
-          <DangerTriangleIcon size={18} />
+          <IconAlertTriangle size={18} />
           <AlertDescription>
             {llm.setup.message} Your progress is kept, so trying again continues where it stopped.
           </AlertDescription>
@@ -71,7 +74,7 @@
           <li class="flex flex-col gap-2">
             <div class="flex items-center gap-2.5 text-sm {state === 'pending' ? 'text-muted-foreground' : ''}">
               {#if state === "done"}
-                <CheckCircleIcon size={18} class="text-success-strong" />
+                <IconCircleCheck size={18} class="text-success-strong" />
               {:else if state === "active"}
                 <Spinner size="sm" label={step.label} />
               {:else}

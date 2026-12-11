@@ -891,6 +891,7 @@ pub fn run(cli_args: CliArgs) {
             web::web_status,
             web::web_set_settings,
             web::web_set_key,
+            web::web_sign_in,
             agent::runlog::runs_list,
             agent::runlog::run_activity,
             agent::runlog::usage_summary,

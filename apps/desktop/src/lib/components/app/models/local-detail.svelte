@@ -8,7 +8,11 @@
 </script>
 
 <script lang="ts">
-  import { CpuBoltIcon, DangerTriangleIcon, DiplomaIcon, DocumentTextIcon, TrashBin2Icon } from "@solar-icons/svelte/linear";
+  import IconCpu2 from "@tabler/icons-svelte-runes/icons/cpu-2";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconLicense from "@tabler/icons-svelte-runes/icons/license";
+  import IconFileText from "@tabler/icons-svelte-runes/icons/file-text";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
   import HuggingfaceIcon from "#lib/components/app/brand/huggingface-icon.svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import type { ModelStatus } from "../../../../bindings";
@@ -73,8 +77,8 @@
 
   const menu = $derived([
     ...(m.repo ? [{ label: "Open on Hugging Face", icon: HuggingfaceIcon, onselect: () => void openUrl(`https://huggingface.co/${m.repo}`) }] : []),
-    ...(m.license_url ? [{ label: "View license", icon: DiplomaIcon, onselect: () => void openUrl(m.license_url!) }] : []),
-    ...(downloaded ? [{ label: "Delete from disk", icon: TrashBin2Icon, onselect: () => (confirmDelete = true), destructive: true }] : []),
+    ...(m.license_url ? [{ label: "View license", icon: IconLicense, onselect: () => void openUrl(m.license_url!) }] : []),
+    ...(downloaded ? [{ label: "Delete from disk", icon: IconTrash, onselect: () => (confirmDelete = true), destructive: true }] : []),
   ]);
 </script>
 
@@ -82,7 +86,7 @@
   title={m.name}
   provider={m.repo ? BRANDS.huggingface : undefined}
   avatar={m.repo ? explore.avatar(publisherOf(m.repo), false) : null}
-  icon={DocumentTextIcon}
+  icon={IconFileText}
   copyText={m.repo}
 >
   {#snippet byline()}
@@ -133,7 +137,7 @@
     <p class="text-xs text-muted-foreground tabular-nums">{formatBytes(m.file.downloaded)} of {formatBytes(m.size_bytes)} downloaded. Resume picks up where it stopped.</p>
   {/if}
   {#if downloaded && noEngine}
-    <Alert variant="warning"><CpuBoltIcon size={18} />
+    <Alert variant="warning"><IconCpu2 size={18} />
       <AlertDescription>
         Models need an engine to run.
         <Button size="sm" variant="secondary" href="/settings?tab=engine" class="mt-2 w-fit">Install an engine</Button>
@@ -141,12 +145,12 @@
     </Alert>
   {/if}
   {#if downloaded && engine.state === "failed"}
-    <Alert variant="destructive"><DangerTriangleIcon size={18} />
+    <Alert variant="destructive"><IconAlertTriangle size={18} />
       <AlertDescription>The engine stopped: {engine.reason} Load again, or pick another engine in Settings.</AlertDescription>
     </Alert>
   {/if}
   {#if check && !check.fits}
-    <Alert variant="warning"><DangerTriangleIcon size={18} />
+    <Alert variant="warning"><IconAlertTriangle size={18} />
       <AlertDescription>Needs {formatBytes(check.required_bytes)} of memory, {formatBytes(check.free_bytes)} free. Close other apps or pick a smaller model.</AlertDescription>
     </Alert>
   {/if}

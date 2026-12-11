@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { CloudPlusIcon, DangerTriangleIcon, ImportIcon, MagnifierIcon, TuningIcon } from "@solar-icons/svelte/linear";
+  import IconCloudPlus from "@tabler/icons-svelte-runes/icons/cloud-plus";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconFileImport from "@tabler/icons-svelte-runes/icons/file-import";
+  import IconSearch from "@tabler/icons-svelte-runes/icons/search";
+  import IconAdjustmentsHorizontal from "@tabler/icons-svelte-runes/icons/adjustments-horizontal";
   import { BRANDS, brandFor } from "#lib/brands.js";
   import BrandLogo from "#lib/components/app/brand/brand-logo.svelte";
   import { open as pickFile } from "@tauri-apps/plugin-dialog";
@@ -107,7 +111,7 @@
 
 <div class="flex flex-col gap-2 px-1 pb-3">
   <InputGroup>
-    <InputGroupAddon><MagnifierIcon size={16} /></InputGroupAddon>
+    <InputGroupAddon><IconSearch size={16} /></InputGroupAddon>
     <InputGroupInput
       bind:ref={searchEl}
       type="search"
@@ -130,7 +134,7 @@
         <PopoverTrigger>
           {#snippet child({ props })}
             <InputGroupButton {...props} size="icon-xs" class="relative" aria-label={activeFilters ? `Filters, ${activeFilters} on` : "Filters"} title="Filters">
-              <TuningIcon size={16} />
+              <IconAdjustmentsHorizontal size={16} />
               {#if activeFilters}<span aria-hidden="true" class="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary"></span>{/if}
             </InputGroupButton>
           {/snippet}
@@ -177,7 +181,7 @@
               </Select>
             </div>
           {/if}
-          <Button size="sm" variant="secondary" class="gap-1.5" onclick={importModel}><ImportIcon size={16} />Import a .gguf file</Button>
+          <Button size="sm" variant="secondary" class="gap-1.5" onclick={importModel}><IconFileImport size={16} />Import a .gguf file</Button>
         {:else}
           <div class="flex flex-col gap-2">
             <span class="text-xs font-medium text-muted-foreground">Type</span>
@@ -296,7 +300,7 @@
 
     {#if local && hfShown}
       {#if explore.error}
-        <StateView icon={DangerTriangleIcon} tone="warning" size="sm" title="Could not reach Hugging Face" description={explore.error}>
+        <StateView icon={IconAlertTriangle} tone="warning" size="sm" title="Could not reach Hugging Face" description={explore.error}>
           {#snippet actions()}<Button size="sm" variant="secondary" onclick={() => explore.search()}>Try again</Button>{/snippet}
         </StateView>
       {:else if explore.searching && explore.results.length === 0}
@@ -324,11 +328,11 @@
 
     {#if count === 0 && !(hfShown && (explore.searching || explore.error))}
       {#if b.downloadedOnly}
-        <StateView icon={ImportIcon} size="sm" title="Nothing downloaded yet" description="Pick a model to download, or import a .gguf file.">
+        <StateView icon={IconFileImport} size="sm" title="Nothing downloaded yet" description="Pick a model to download, or import a .gguf file.">
           {#snippet actions()}<Button size="sm" variant="secondary" onclick={() => (b.downloadedOnly = false)}>Show all models</Button>{/snippet}
         </StateView>
       {:else if query}
-        <StateView icon={MagnifierIcon} size="sm" title="No models match" description="Try another name, or clear the search.">
+        <StateView icon={IconSearch} size="sm" title="No models match" description="Try another name, or clear the search.">
           {#snippet actions()}<Button size="sm" variant="secondary" onclick={() => setQuery("")}>Clear search</Button>{/snippet}
         </StateView>
       {:else if !local && connections.list.length === 0}
@@ -341,7 +345,7 @@
           <Button size="sm" href="/settings?tab=connections">Link an account</Button>
         </div>
       {:else if !local}
-        <StateView icon={CloudPlusIcon} size="sm" title="No models of this type" description="Your accounts list none. Try all types.">
+        <StateView icon={IconCloudPlus} size="sm" title="No models of this type" description="Your accounts list none. Try all types.">
           {#snippet actions()}<Button size="sm" variant="secondary" onclick={() => (b.kind = "all")}>Show all types</Button>{/snippet}
         </StateView>
       {/if}

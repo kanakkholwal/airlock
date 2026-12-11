@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChartIcon } from "@solar-icons/svelte/linear";
+  import IconChartBar from "@tabler/icons-svelte-runes/icons/chart-bar";
   import { inTauri } from "#lib/env.js";
   import { desktopUsageSource } from "#lib/usage-source.js";
   import StateView from "#lib/components/app/state-view.svelte";
@@ -21,7 +21,7 @@
           Tokens the assistant used, what cloud models cost at their real price, and what running models on this computer saved.
         </p>
         {#if !inTauri()}
-          <StateView icon={ChartIcon} title="Open the Airlock app to see its usage" />
+          <StateView icon={IconChartBar} title="Open the Airlock app to see its usage" />
         {:else}
           <UsageScreen source={desktopUsageSource} />
         {/if}

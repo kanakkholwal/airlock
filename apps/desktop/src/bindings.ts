@@ -1234,6 +1234,18 @@ async webSetKey(id: string, key: string | null) : Promise<Result<null, string>> 
 }
 },
 /**
+ * Signs in to a web tool in the browser (OAuth with PKCE on a loopback port) and keeps the
+ * tokens in the OS key store, in the slot a pasted key would use.
+ */
+async webSignIn(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("web_sign_in", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * The newest runs with their helpers, as JSON in cloud's `GET /runs` shape.
  */
 async runsList() : Promise<Result<string, string>> {
@@ -2311,7 +2323,15 @@ oauth?: OAuthDef | null;
  * Models the provider only serves on a paid plan.
  */
 paid_models?: string[] }
-export type ProviderInfo = { id: string; name: string; note: string; signup: string; local: boolean; keyless: boolean; can_search: boolean; can_read: boolean; has_key: boolean }
+export type ProviderInfo = { id: string; name: string; note: string; signup: string; local: boolean; keyless: boolean; can_search: boolean; can_read: boolean; has_key: boolean; 
+/**
+ * This build can sign in to the provider in the browser instead of taking a pasted key.
+ */
+can_sign_in: boolean; 
+/**
+ * The saved credential came from a sign-in, not a pasted key.
+ */
+signed_in: boolean }
 export type Recipe = { steps: Step[] }
 /**
  * Recording phase events for windows that follow along (onboarding's Try it).

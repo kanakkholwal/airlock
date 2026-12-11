@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { LockKeyholeUnlockedIcon } from "@solar-icons/svelte/linear";
+  import IconLockOpen from "@tabler/icons-svelte-runes/icons/lock-open";
   import type { Artifact } from "../../../../bindings";
   import { library } from "#lib/library.svelte.js";
   import BrandMark from "#lib/components/app/brand/brand-mark.svelte";
@@ -31,7 +31,7 @@
     {#if job || item.privacy === "shareable"}
       <span class="mt-1 flex items-center gap-1.5">
         {#if job}<Badge size="sm" variant="info" class="tabular-nums">{job.step} {Math.round(job.percent)}%</Badge>{/if}
-        {#if item.privacy === "shareable"}<Badge size="sm" variant="warning"><LockKeyholeUnlockedIcon size={12} />Shareable</Badge>{/if}
+        {#if item.privacy === "shareable"}<Badge size="sm" variant="warning"><IconLockOpen size={12} />Shareable</Badge>{/if}
       </span>
     {/if}
   </span>

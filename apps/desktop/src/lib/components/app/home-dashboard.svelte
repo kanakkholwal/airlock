@@ -1,15 +1,13 @@
 <script lang="ts">
   import type { Component } from "svelte";
   import { onMount } from "svelte";
-  import {
-    AltArrowRightIcon,
-    BoltIcon,
-    CpuIcon,
-    FolderWithFilesIcon,
-    GlobalIcon,
-    MicrophoneIcon,
-    UploadMinimalisticIcon,
-  } from "@solar-icons/svelte/linear";
+  import IconChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right";
+  import IconBolt from "@tabler/icons-svelte-runes/icons/bolt";
+  import IconCpu from "@tabler/icons-svelte-runes/icons/cpu";
+  import IconFolders from "@tabler/icons-svelte-runes/icons/folders";
+  import IconWorld from "@tabler/icons-svelte-runes/icons/world";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
+  import IconUpload from "@tabler/icons-svelte-runes/icons/upload";
   import { automations } from "#lib/automations.svelte.js";
   import { inTauri } from "#lib/env.js";
   import { homeUsage, type HomeUsage } from "#lib/home-usage.js";
@@ -46,23 +44,23 @@
       href: "/dictation",
       title: "Dictate anywhere",
       detail: dictation.shortcut ? `Hold ${keys(dictation.shortcut)} in any app and speak.` : "Talk instead of typing, in any app.",
-      icon: MicrophoneIcon,
+      icon: IconMicrophone,
     },
-    { href: "/dictation?tab=files", title: "Transcribe a file", detail: "Audio or video to text, on this computer.", icon: UploadMinimalisticIcon },
+    { href: "/dictation?tab=files", title: "Transcribe a file", detail: "Audio or video to text, on this computer.", icon: IconUpload },
     {
       href: "/automations",
       title: "Automate a routine",
       detail: on > 0 ? `${on} running on a schedule.` : "Summaries and prompts on a schedule.",
-      icon: BoltIcon,
+      icon: IconBolt,
     },
-    { href: "/library", title: "Open your library", detail: "Notes, recordings and summaries. Private by default.", icon: FolderWithFilesIcon },
+    { href: "/library", title: "Open your library", detail: "Notes, recordings and summaries. Private by default.", icon: IconFolders },
     {
       href: "/models",
       title: "Try another model",
       detail: llm.downloaded.length > 0 ? `${llm.downloaded.length} on this computer. Find more on Hugging Face.` : "Pick one that fits this computer.",
-      icon: CpuIcon,
+      icon: IconCpu,
     },
-    { href: "/settings?tab=connections", title: "Add web tools", detail: "Let the assistant search the web and read pages.", icon: GlobalIcon },
+    { href: "/settings?tab=connections", title: "Add web tools", detail: "Let the assistant search the web and read pages.", icon: IconWorld },
   ]);
 </script>
 
@@ -93,7 +91,7 @@
         <a
           href="/usage"
           class="inline-flex items-center gap-0.5 rounded text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >See full usage <AltArrowRightIcon size={14} /></a>
+        >See full usage <IconChevronRight size={14} /></a>
       </header>
       <p class="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm tabular-nums">
         <span class="flex items-baseline gap-1.5">

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { MenuDotsIcon } from "@solar-icons/svelte/linear";
+  import IconDots from "@tabler/icons-svelte-runes/icons/dots";
+
   import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@airlock/ui/components/ui/dropdown-menu/index.js";
 
@@ -17,7 +18,7 @@
   <DropdownMenu>
     <DropdownMenuTrigger>
       {#snippet child({ props })}
-        <Button {...props} size="icon-sm" variant="ghost" aria-label={label}><MenuDotsIcon size={18} /></Button>
+        <Button {...props} size="icon-sm" variant="ghost" aria-label={label}><IconDots size={18} /></Button>
       {/snippet}
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">

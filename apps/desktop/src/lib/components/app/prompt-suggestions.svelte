@@ -1,14 +1,17 @@
 <script lang="ts">
-  import { DocumentTextIcon, LightbulbIcon, MicrophoneIcon, PenNewSquareIcon } from "@solar-icons/svelte/linear";
+  import IconFileText from "@tabler/icons-svelte-runes/icons/file-text";
+  import IconBulb from "@tabler/icons-svelte-runes/icons/bulb";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
+  import IconEdit from "@tabler/icons-svelte-runes/icons/edit";
   import { draft } from "#lib/draft.svelte.js";
 
   // Decision (product): the start screen offers a few ways in. Ones ending in @ open the mention
   // list at once, so "summarize a recording" is two clicks. They vanish as soon as you type.
   const ideas = [
-    { icon: MicrophoneIcon, label: "Summarize a recording", text: "Summarize @" },
-    { icon: DocumentTextIcon, label: "Explain a file", text: "Explain @" },
-    { icon: PenNewSquareIcon, label: "Draft a message", text: "Help me write a message to " },
-    { icon: LightbulbIcon, label: "Brainstorm ideas", text: "Give me ideas for " },
+    { icon: IconMicrophone, label: "Summarize a recording", text: "Summarize @" },
+    { icon: IconFileText, label: "Explain a file", text: "Explain @" },
+    { icon: IconEdit, label: "Draft a message", text: "Help me write a message to " },
+    { icon: IconBulb, label: "Brainstorm ideas", text: "Give me ideas for " },
   ];
 </script>
 

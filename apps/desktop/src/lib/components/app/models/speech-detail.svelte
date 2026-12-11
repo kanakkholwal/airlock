@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Microphone3Icon, TrashBin2Icon } from "@solar-icons/svelte/linear";
+  import IconMicrophone2 from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import IconTrash from "@tabler/icons-svelte-runes/icons/trash";
   import type { ModelInfo } from "../../../../bindings";
   import { formatBytes } from "#lib/format.js";
   import { languageName, languageSummary } from "#lib/languages.js";
@@ -24,7 +25,7 @@
   const shownLangs = $derived(langs.slice(0, 12).map(languageName).join(", ") + (langs.length > 12 ? ` and ${langs.length - 12} more` : ""));
 </script>
 
-<DetailHeader title={m.name} icon={Microphone3Icon}>
+<DetailHeader title={m.name} icon={IconMicrophone2}>
   {#snippet byline()}Dictation, runs on this computer{/snippet}
   {#snippet badges()}
     {#if inUse}<Badge size="sm" variant="success">In use</Badge>{/if}
@@ -38,7 +39,7 @@
       {#if inUse}
         <ModelMenu items={[{ label: "Delete from disk", onselect: () => (confirmDelete = true) }]} />
       {:else}
-        <SplitAction onclick={() => speech.use(m.id)} items={[{ label: "Delete from disk", icon: TrashBin2Icon, onselect: () => (confirmDelete = true), destructive: true }]}>Use for dictation</SplitAction>
+        <SplitAction onclick={() => speech.use(m.id)} items={[{ label: "Delete from disk", icon: IconTrash, onselect: () => (confirmDelete = true), destructive: true }]}>Use for dictation</SplitAction>
       {/if}
     {:else}
       <Button size="sm" onclick={() => speech.download(m.id)}>{m.partial_size > 0 ? "Resume download" : "Download"}</Button>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChartSquareIcon } from "@solar-icons/svelte/linear";
+  import IconChartDonut from "@tabler/icons-svelte-runes/icons/chart-donut";
   import { chat } from "#lib/chat.svelte.js";
   import { llm } from "#lib/llm.svelte.js";
   import { formatTokens } from "@airlock/ui/components/agents/context-meter/index.js";
@@ -34,7 +34,7 @@
         aria-label="Context and speed"
         class="gap-1.5 {percent !== null && percent >= 70 ? 'text-warning-strong' : 'text-muted-foreground'}"
       >
-        <ChartSquareIcon size={16} />
+        <IconChartDonut size={16} />
         <span class="tabular-nums">{percent === null ? "Context" : `${percent}%`}</span>
       </Button>
     {/snippet}

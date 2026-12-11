@@ -342,7 +342,7 @@ const firecrawl: WebProvider = {
 	name: "Firecrawl",
 	note: "Search and scraping with JavaScript rendering. Needs FIRECRAWL_API_KEY.",
 	key: "FIRECRAWL_API_KEY",
-	signup: "https://firecrawl.dev/",
+	signup: "https://www.firecrawl.dev/referral?rid=Z67ZN2KY",
 	ready: (ctx) => Boolean(ctx.env.FIRECRAWL_API_KEY),
 	async search(ctx, query, limit) {
 		type R = { data?: { web?: { title?: string; url: string; description?: string }[] } };

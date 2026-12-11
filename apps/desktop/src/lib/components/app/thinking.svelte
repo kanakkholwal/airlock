@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AltArrowRightIcon } from "@solar-icons/svelte/linear";
+  import IconChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right";
   import { onMount, tick } from "svelte";
 
   // Decision (product): thinking reads as a quiet line, not a box. While the model thinks it
@@ -53,7 +53,7 @@
         <span class="relative size-1.5 rounded-full bg-primary"></span>
       </span>
     {:else if hasText}
-      <AltArrowRightIcon size={14} class="transition-transform duration-200 {open ? 'rotate-90' : ''}" />
+      <IconChevronRight size={14} class="transition-transform duration-200 {open ? 'rotate-90' : ''}" />
     {/if}
     <span class={thinking ? "shimmer font-medium" : ""}>{label}</span>
     {#if thinking && shown > 0}<span class="tabular-nums opacity-70">{shown}s</span>{/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { MenuDotsIcon } from "@solar-icons/svelte/linear";
+  import IconDots from "@tabler/icons-svelte-runes/icons/dots";
+
   import { onMount } from "svelte";
   import { cn } from "@airlock/ui/lib/cn.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
@@ -129,7 +130,7 @@
         <span class="hidden sm:contents">{@render github()}</span>
         <Button variant="dark" href={RELEASES} class="hidden rounded-full! px-5 sm:inline-flex">Download</Button>
         <Button variant="ghost" size="icon-sm" class="lg:hidden" aria-label="Open menu" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>
-          <MenuDotsIcon size={20} />
+          <IconDots size={20} />
         </Button>
       </div>
     </div>

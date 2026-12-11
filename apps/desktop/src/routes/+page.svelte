@@ -10,7 +10,7 @@
   import { llm } from "#lib/llm.svelte.js";
   import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
-  import { HistoryIcon } from "@solar-icons/svelte/linear";
+  import IconHistory from "@tabler/icons-svelte-runes/icons/history";
   import HomeDashboard from "#lib/components/app/home-dashboard.svelte";
   import PageScroll from "#lib/components/app/page-scroll.svelte";
   import PageHeader from "#lib/components/app/page-header.svelte";
@@ -49,7 +49,7 @@
 {#snippet activityLink(runId: string | undefined)}
   {#if runId}
     <Button variant="ghost" size="icon-xs" href={`/runs/${encodeURIComponent(runId)}`} aria-label="See what it did" title="See what it did">
-      <HistoryIcon />
+      <IconHistory />
     </Button>
   {/if}
 {/snippet}

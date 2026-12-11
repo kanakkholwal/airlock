@@ -1,18 +1,17 @@
 <script lang="ts">
-  import {
-    ChatLineIcon,
-    ClipboardIcon,
-    ClockCircleIcon,
-    CpuIcon,
-    DocumentTextIcon,
-    FolderOpenIcon,
-    GalleryIcon,
-    KeyboardIcon,
-    LockKeyholeIcon,
-    MagicWandIcon,
-    ShieldCheckIcon,
-    VolumeLoudIcon,
-  } from "@solar-icons/svelte/linear";
+  import IconMessage from "@tabler/icons-svelte-runes/icons/message";
+  import IconClipboard from "@tabler/icons-svelte-runes/icons/clipboard";
+  import IconClock from "@tabler/icons-svelte-runes/icons/clock";
+  import IconCpu from "@tabler/icons-svelte-runes/icons/cpu";
+  import IconFileText from "@tabler/icons-svelte-runes/icons/file-text";
+  import IconFolderOpen from "@tabler/icons-svelte-runes/icons/folder-open";
+  import IconPhoto from "@tabler/icons-svelte-runes/icons/photo";
+  import IconKeyboard from "@tabler/icons-svelte-runes/icons/keyboard";
+  import IconLock from "@tabler/icons-svelte-runes/icons/lock";
+  import IconWand from "@tabler/icons-svelte-runes/icons/wand";
+  import IconShieldCheck from "@tabler/icons-svelte-runes/icons/shield-check";
+  import IconVolume from "@tabler/icons-svelte-runes/icons/volume";
+
   import type { Component } from "svelte";
   import {
     OrbitHero,
@@ -40,20 +39,20 @@
     {
       label: "Studio",
       outer: [
-        { label: "Chat", icon: ChatLineIcon },
-        { label: "Dictation", icon: KeyboardIcon },
-        { label: "Transcribe", icon: DocumentTextIcon },
-        { label: "Read aloud", icon: VolumeLoudIcon },
-        { label: "Images", icon: GalleryIcon },
-        { label: "Library", icon: FolderOpenIcon },
-        { label: "Assistant", icon: MagicWandIcon },
-        { label: "Subtitles", icon: ClockCircleIcon },
+        { label: "Chat", icon: IconMessage },
+        { label: "Dictation", icon: IconKeyboard },
+        { label: "Transcribe", icon: IconFileText },
+        { label: "Read aloud", icon: IconVolume },
+        { label: "Images", icon: IconPhoto },
+        { label: "Library", icon: IconFolderOpen },
+        { label: "Assistant", icon: IconWand },
+        { label: "Subtitles", icon: IconClock },
       ],
       inner: [
-        { label: "Private", icon: LockKeyholeIcon },
-        { label: "Open code", icon: ShieldCheckIcon },
-        { label: "Your GPU", icon: CpuIcon },
-        { label: "Logged", icon: ClipboardIcon },
+        { label: "Private", icon: IconLock },
+        { label: "Open code", icon: IconShieldCheck },
+        { label: "Your GPU", icon: IconCpu },
+        { label: "Logged", icon: IconClipboard },
       ],
     },
   ];

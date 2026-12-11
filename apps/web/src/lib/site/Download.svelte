@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { DownloadMinimalisticIcon } from "@solar-icons/svelte/linear";
+  import IconDownload from "@tabler/icons-svelte-runes/icons/download";
+
   import {
     CtaBanner,
     CtaBannerActions,
@@ -39,7 +40,7 @@
       <CtaBannerTitle id="download-title" class="text-foreground!">Free. A few minutes to set up</CtaBannerTitle>
       <CtaBannerActions>
         <Button size="lg" href={RELEASES} variant="dark" class="gap-2 rounded-full!">
-          <DownloadMinimalisticIcon size={18} />Download for Windows
+          <IconDownload size={18} />Download for Windows
         </Button>
       </CtaBannerActions>
       <CtaBannerNote class="text-muted-foreground!">Windows first. macOS and Linux are coming.</CtaBannerNote>

@@ -5,7 +5,24 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { AltArrowLeftIcon, ChatRoundLineIcon, CloudIcon, CpuBoltIcon, CpuIcon, DangerTriangleIcon, EyeClosedIcon, FolderIcon, InfoCircleIcon, MicrophoneIcon, MonitorIcon, MoonIcon, PaletteIcon, PowerIcon, SettingsIcon, ShieldCheckIcon, Sun2Icon, WidgetIcon } from "@solar-icons/svelte/linear";
+  import IconChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
+  import IconMessageCircle from "@tabler/icons-svelte-runes/icons/message-circle";
+  import IconCloud from "@tabler/icons-svelte-runes/icons/cloud";
+  import IconCpu2 from "@tabler/icons-svelte-runes/icons/cpu-2";
+  import IconCpu from "@tabler/icons-svelte-runes/icons/cpu";
+  import IconAlertTriangle from "@tabler/icons-svelte-runes/icons/alert-triangle";
+  import IconEyeClosed from "@tabler/icons-svelte-runes/icons/eye-closed";
+  import IconFolder from "@tabler/icons-svelte-runes/icons/folder";
+  import IconInfoCircle from "@tabler/icons-svelte-runes/icons/info-circle";
+  import IconMicrophone from "@tabler/icons-svelte-runes/icons/microphone";
+  import IconDeviceDesktop from "@tabler/icons-svelte-runes/icons/device-desktop";
+  import IconMoon from "@tabler/icons-svelte-runes/icons/moon";
+  import IconPalette from "@tabler/icons-svelte-runes/icons/palette";
+  import IconPower from "@tabler/icons-svelte-runes/icons/power";
+  import IconSettings from "@tabler/icons-svelte-runes/icons/settings";
+  import IconShieldCheck from "@tabler/icons-svelte-runes/icons/shield-check";
+  import IconSun from "@tabler/icons-svelte-runes/icons/sun";
+  import IconLayoutGrid from "@tabler/icons-svelte-runes/icons/layout-grid";
   import { commands, type Theme } from "../../bindings";
   import { APP_URL } from "#lib/app-info.js";
   import { inTauri } from "#lib/env.js";
@@ -51,12 +68,12 @@
   // Decision (product): same list and pane as Models, so the app has one way to browse. Each
   // section says in a few words what it holds, so nobody opens all six to find one switch.
   const sections = [
-    { id: "general", label: "General", hint: "Theme, startup and memory", icon: SettingsIcon },
-    { id: "assistant", label: "Assistant", hint: "How it answers and searches", icon: ChatRoundLineIcon },
-    { id: "engine", label: "Engine", hint: "How local models run", icon: CpuBoltIcon },
-    { id: "connections", label: "Connections", hint: "Cloud accounts", icon: CloudIcon },
-    { id: "privacy", label: "Privacy", hint: "What leaves this computer", icon: ShieldCheckIcon },
-    { id: "storage", label: "Storage", hint: "Where files are kept", icon: FolderIcon },
+    { id: "general", label: "General", hint: "Theme, startup and memory", icon: IconSettings },
+    { id: "assistant", label: "Assistant", hint: "How it answers and searches", icon: IconMessageCircle },
+    { id: "engine", label: "Engine", hint: "How local models run", icon: IconCpu2 },
+    { id: "connections", label: "Connections", hint: "Cloud accounts", icon: IconCloud },
+    { id: "privacy", label: "Privacy", hint: "What leaves this computer", icon: IconShieldCheck },
+    { id: "storage", label: "Storage", hint: "Where files are kept", icon: IconFolder },
   ];
   const picked = $derived(sections.some((x) => x.id === page.url.searchParams.get("tab")));
   const current = $derived(sections.find((x) => x.id === tab) ?? sections[0]);
@@ -144,14 +161,14 @@
   <main class="flex max-w-3xl flex-col gap-8 px-6 pt-5 pb-8">
     <div class="flex flex-col gap-1">
       <Button size="sm" variant="ghost" class="-ms-2 mb-1 w-fit gap-1 @3xl:hidden" onclick={() => goto("/settings", { replace: true })}>
-        <AltArrowLeftIcon size={16} />All settings
+        <IconChevronLeft size={16} />All settings
       </Button>
       <h2 class="text-lg font-semibold tracking-[-0.01em]">{current.label}</h2>
       <p class="text-sm text-muted-foreground">{current.hint}</p>
     </div>
 
     {#if !inTauri()}
-      <Alert variant="info"><InfoCircleIcon size={18} />
+      <Alert variant="info"><IconInfoCircle size={18} />
         <AlertDescription>
           Browser preview. Settings are not saved.
         </AlertDescription>
@@ -159,7 +176,7 @@
     {/if}
 
     {#if general.error}
-      <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{general.error}</AlertDescription></Alert>
+      <Alert variant="destructive"><IconAlertTriangle size={18} /><AlertDescription>{general.error}</AlertDescription></Alert>
     {/if}
 
     {#if !general.loaded}
@@ -167,8 +184,8 @@
     {:else}
 
           {#if tab === "general"}
-<SettingsGroup id="general" icon={PaletteIcon} title="Appearance and startup">
-            <SettingRow icon={PaletteIcon} title="Theme">
+<SettingsGroup id="general" icon={IconPalette} title="Appearance and startup">
+            <SettingRow icon={IconPalette} title="Theme">
               <ToggleGroup
                 label="Theme"
                 value={general.theme}
@@ -176,18 +193,18 @@
                   if (typeof v === "string" && v) withThemeReveal(() => void general.setTheme(v as Theme));
                 }}
               >
-                <ToggleGroupItem value="system" aria-label="System"><MonitorIcon size={16} /></ToggleGroupItem>
-                <ToggleGroupItem value="light" aria-label="Light"><Sun2Icon size={16} /></ToggleGroupItem>
-                <ToggleGroupItem value="dark" aria-label="Dark"><MoonIcon size={16} /></ToggleGroupItem>
+                <ToggleGroupItem value="system" aria-label="System"><IconDeviceDesktop size={16} /></ToggleGroupItem>
+                <ToggleGroupItem value="light" aria-label="Light"><IconSun size={16} /></ToggleGroupItem>
+                <ToggleGroupItem value="dark" aria-label="Dark"><IconMoon size={16} /></ToggleGroupItem>
               </ToggleGroup>
             </SettingRow>
-            <SettingRow icon={PowerIcon} title="Start at login" description="So dictation is always ready.">
+            <SettingRow icon={IconPower} title="Start at login" description="So dictation is always ready.">
               <Switch aria-label="Start at login" checked={general.autostart} onCheckedChange={(v) => general.setAutostart(v)} />
             </SettingRow>
-            <SettingRow icon={EyeClosedIcon} title="Start hidden">
+            <SettingRow icon={IconEyeClosed} title="Start hidden">
               <Switch aria-label="Start hidden" checked={general.startHidden} onCheckedChange={(v) => general.setStartHidden(v)} />
             </SettingRow>
-            <SettingRow icon={WidgetIcon} title="Tray icon">
+            <SettingRow icon={IconLayoutGrid} title="Tray icon">
               <Switch aria-label="Tray icon" checked={general.showTray} onCheckedChange={(v) => general.setShowTray(v)} />
             </SettingRow>
           </SettingsGroup>
@@ -196,10 +213,10 @@
 {#if tab === "general"}
 <SettingsGroup
   id="memory"
-  icon={CpuIcon}
+  icon={IconCpu}
   title="Memory" description="Shared by chat and dictation."
 >
-  <SettingRow icon={CpuIcon} title="Free chat model memory" description="It reloads on your next message.">
+  <SettingRow icon={IconCpu} title="Free chat model memory" description="It reloads on your next message.">
     <Select
       items={idleOptions}
       bind:value={() => String(memory.idleMinutes), (v) => void memory.setResidency(Number(v), memory.unloadWhenHidden)}
@@ -212,14 +229,14 @@
       </SelectContent>
     </Select>
   </SettingRow>
-  <SettingRow icon={CpuIcon} title="Unload when the window is hidden" description="After 30 seconds hidden.">
+  <SettingRow icon={IconCpu} title="Unload when the window is hidden" description="After 30 seconds hidden.">
     <Switch
       aria-label="Unload when the window is hidden"
       checked={memory.unloadWhenHidden}
       onCheckedChange={(v) => memory.setResidency(memory.idleMinutes, v)}
     />
   </SettingRow>
-  <SettingRow icon={MicrophoneIcon} title="Free speech model memory" description="It reloads on your next dictation.">
+  <SettingRow icon={IconMicrophone} title="Free speech model memory" description="It reloads on your next dictation.">
     <Select
       items={speechUnloadOptions}
       bind:value={() => memory.speechUnload, (v) => void memory.setSpeechUnload(v as ModelUnloadTimeout)}
@@ -292,7 +309,7 @@
               <SettingRow title={row.title} description={row.path}>
                 <div class="flex gap-2">
                   <Button size="sm" variant="secondary" onclick={() => chooseFolder(row.kind)}>
-                    <FolderIcon size={16} />Change
+                    <IconFolder size={16} />Change
                   </Button>
                   {#if row.custom}
                     <Button size="sm" variant="ghost" onclick={() => llm.setFolder(row.kind, null)}>Reset</Button>
@@ -304,14 +321,14 @@
                 <span></span>
               </SettingRow>
             {/each}
-            <SettingRow icon={FolderIcon} title="Open data folder" description="Chats, files and settings.">
+            <SettingRow icon={IconFolder} title="Open data folder" description="Chats, files and settings.">
               <Button size="sm" variant="secondary" onclick={() => commands.openAppDataDir()}>Open</Button>
             </SettingRow>
           </SettingsGroup>
 
           {/if}
 {#if tab === "general"}
-<SettingsGroup id="about" icon={InfoCircleIcon} title="About">
+<SettingsGroup id="about" icon={IconInfoCircle} title="About">
             <SettingRow title="Airlock">
               <Badge variant="secondary">{version ? `v${version}` : "Preview"}</Badge>
             </SettingRow>

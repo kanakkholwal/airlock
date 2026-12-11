@@ -1,13 +1,12 @@
-import {
-  ClipboardIcon,
-  CpuIcon,
-  DownloadMinimalisticIcon,
-  EyeIcon,
-  GlobalIcon,
-  LockKeyholeIcon,
-  MagicWandIcon,
-  ShieldCheckIcon,
-} from "@solar-icons/svelte/linear";
+import IconClipboard from "@tabler/icons-svelte-runes/icons/clipboard";
+import IconCpu from "@tabler/icons-svelte-runes/icons/cpu";
+import IconDownload from "@tabler/icons-svelte-runes/icons/download";
+import IconEye from "@tabler/icons-svelte-runes/icons/eye";
+import IconWorld from "@tabler/icons-svelte-runes/icons/world";
+import IconLock from "@tabler/icons-svelte-runes/icons/lock";
+import IconWand from "@tabler/icons-svelte-runes/icons/wand";
+import IconShieldCheck from "@tabler/icons-svelte-runes/icons/shield-check";
+
 import type { Component } from "svelte";
 
 // Decision (product): the page reads from this data. A new tool, question, picture or link is a
@@ -51,10 +50,10 @@ export const menus: Menu[] = [
       href: "#privacy",
     },
     items: [
-      { label: "Stays here", desc: "Chats, images, voice", href: "#privacy", icon: LockKeyholeIcon },
-      { label: "Only on request", desc: "Downloads you start", href: "#privacy", icon: GlobalIcon },
-      { label: "Logged", desc: "Every request, written down", href: "#privacy", icon: ClipboardIcon },
-      { label: "Open code", desc: "Read it on GitHub", href: REPO, icon: ShieldCheckIcon },
+      { label: "Stays here", desc: "Chats, images, voice", href: "#privacy", icon: IconLock },
+      { label: "Only on request", desc: "Downloads you start", href: "#privacy", icon: IconWorld },
+      { label: "Logged", desc: "Every request, written down", href: "#privacy", icon: IconClipboard },
+      { label: "Open code", desc: "Read it on GitHub", href: REPO, icon: IconShieldCheck },
     ],
   },
   {
@@ -66,10 +65,10 @@ export const menus: Menu[] = [
       href: "#models",
     },
     items: [
-      { label: "Starter models", desc: "Small and fast", href: "#models", icon: CpuIcon },
-      { label: "Any GGUF", desc: "From Hugging Face", href: "#models", icon: DownloadMinimalisticIcon },
-      { label: "Vision models", desc: "Read pictures too", href: "#models", icon: EyeIcon },
-      { label: "More later", desc: "Video and others", href: "#models", icon: MagicWandIcon },
+      { label: "Starter models", desc: "Small and fast", href: "#models", icon: IconCpu },
+      { label: "Any GGUF", desc: "From Hugging Face", href: "#models", icon: IconDownload },
+      { label: "Vision models", desc: "Read pictures too", href: "#models", icon: IconEye },
+      { label: "More later", desc: "Video and others", href: "#models", icon: IconWand },
     ],
   },
 ];

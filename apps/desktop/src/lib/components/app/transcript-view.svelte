@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { ClockCircleIcon, CopyIcon } from "@solar-icons/svelte/linear";
+  import IconClock from "@tabler/icons-svelte-runes/icons/clock";
+  import IconCopy from "@tabler/icons-svelte-runes/icons/copy";
+
   import type { HistoryEntry } from "../../../bindings";
   import { speech } from "#lib/speech.svelte.js";
   import { stamp, timestamped, toSrt, toVtt } from "#lib/transcript.js";
@@ -44,12 +46,12 @@
         }}
       >
         <ToggleGroupItem value="text">Text</ToggleGroupItem>
-        <ToggleGroupItem value="timed" class="gap-1.5"><ClockCircleIcon size={14} />Timestamps</ToggleGroupItem>
+        <ToggleGroupItem value="timed" class="gap-1.5"><IconClock size={14} />Timestamps</ToggleGroupItem>
       </ToggleGroup>
       <DropdownMenu>
         <DropdownMenuTrigger>
           {#snippet child({ props })}
-            <Button {...props} variant="ghost" size="sm" class="gap-1.5"><CopyIcon size={16} />Copy as</Button>
+            <Button {...props} variant="ghost" size="sm" class="gap-1.5"><IconCopy size={16} />Copy as</Button>
           {/snippet}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
