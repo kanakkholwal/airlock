@@ -95,7 +95,7 @@ pub const TOOLS: &[ToolDef] = &[
     },
     ToolDef {
         name: "search_library",
-        description: "Search the user's library of recordings, transcribed files, notes, summaries and images by words in the title or start of the text. Returns ids with short previews only. To read one in full, use read_item with its id.",
+        description: "Search the user's library of recordings, transcribed files, notes and summaries by words in the title or start of the text. Returns ids with short previews only. To read one in full, use read_item with its id.",
         risk: Risk::Read,
         needs_folder: false,
         parameters: || {
@@ -103,7 +103,7 @@ pub const TOOLS: &[ToolDef] = &[
                 "type": "object",
                 "properties": {
                     "query": { "type": "string", "description": "Words to look for. Leave empty to list the newest." },
-                    "kind": { "type": "string", "enum": ["recording", "transcript", "note", "summary", "image"], "description": "Only this kind." },
+                    "kind": { "type": "string", "enum": ["recording", "transcript", "note", "summary"], "description": "Only this kind." },
                     "limit": { "type": "integer", "description": "How many results, at most 10." }
                 }
             })

@@ -1,11 +1,9 @@
 <script lang="ts">
-  import { convertFileSrc } from "@tauri-apps/api/core";
   import { onMount } from "svelte";
   import {
     DangerTriangleIcon,
     DocumentTextIcon,
     FolderWithFilesIcon,
-    GalleryIcon,
     LockKeyholeIcon,
     LockKeyholeUnlockedIcon,
     MagicWandIcon,
@@ -41,14 +39,12 @@
     { value: "transcript", label: "Files" },
     { value: "note", label: "Notes" },
     { value: "summary", label: "Summaries" },
-    { value: "image", label: "Images" },
   ];
   const icons = {
     recording: MicrophoneIcon,
     transcript: DocumentTextIcon,
     note: NotesIcon,
     summary: TextFieldIcon,
-    image: GalleryIcon,
   } as const;
 
   let viewing = $state<{ item: Artifact; text: string } | null>(null);
@@ -107,7 +103,7 @@
           title={library.query || library.kind ? "Nothing matches" : "Your library is empty"}
           description={library.query || library.kind
             ? "Try a different word or another tab."
-            : "Dictate something, transcribe a file, make an image or let the assistant save a note. It shows up here."}
+            : "Dictate something, transcribe a file or let the assistant save a note. It shows up here."}
         />
       {:else}
         <ul class="flex flex-col gap-3">
@@ -117,13 +113,9 @@
             {@const stopped = library.lastJobFor(item.id)}
             <li class="flex flex-col gap-3 rounded-2xl bg-card p-4 transition-colors duration-150 hover:bg-muted/60 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
               <div class="flex items-start gap-3">
-                {#if item.kind === "image" && item.path}
-                  <img src={convertFileSrc(item.path)} alt="" class="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
-                {:else}
-                  <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                    <Icon size={18} />
-                  </span>
-                {/if}
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                  <Icon size={18} />
+                </span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-sm font-medium">{item.title}</p>
                   <p class="line-clamp-2 text-sm text-muted-foreground text-pretty">{item.preview}</p>

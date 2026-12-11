@@ -57,7 +57,7 @@
     { title: "Model search", detail: "Hugging Face, when you search. Your words are sent.", badge: "On request" },
     { title: "Model downloads", detail: "Hugging Face, when you press Download.", badge: "On request" },
     { title: "Engine downloads", detail: "GitHub, when you press Install.", badge: "On request" },
-    { title: "Chats, images and voice", detail: "Stays on this computer.", badge: "Never leaves" },
+    { title: "Chats, notes and recordings", detail: "Stays on this computer.", badge: "Never leaves" },
     {
       title: "Linked accounts",
       detail: "Cloudflare, only when you choose one of its models or an automation step uses it. Private library items are never sent.",

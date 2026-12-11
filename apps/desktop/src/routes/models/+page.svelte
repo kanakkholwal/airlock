@@ -9,8 +9,6 @@
   import LinkedModels from "#lib/components/app/linked-models.svelte";
   import { connections } from "#lib/connections.svelte.js";
   import SpeechModels from "#lib/components/app/speech-models.svelte";
-  import VoiceGeneration from "#lib/components/app/voice-generation.svelte";
-  import VoiceModels from "#lib/components/app/voice-models.svelte";
   import EngineTuning from "#lib/components/app/engine-tuning.svelte";
   import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
   import { ChatLineIcon, CpuBoltIcon, CpuIcon, DocumentTextIcon, DownloadMinimalisticIcon, DangerTriangleIcon, EyeIcon, MonitorIcon } from "@solar-icons/svelte/linear";
@@ -99,7 +97,6 @@
     <TabsList>
       <TabsTrigger value="chat">Chat</TabsTrigger>
       <TabsTrigger value="speech">Speech</TabsTrigger>
-      <TabsTrigger value="voice">Voice</TabsTrigger>
       <TabsTrigger value="explore">Explore</TabsTrigger>
       {#each connections.list as c (c.id)}
         <TabsTrigger value={c.id}>{c.label}</TabsTrigger>
@@ -114,14 +111,6 @@
       </p>
       <SpeechModels />
     </section>
-  {:else if tab === "voice"}
-    <div class="flex flex-col gap-8">
-      <VoiceGeneration />
-      <section class="flex flex-col gap-3">
-        <h2 class="px-1 text-sm font-medium text-muted-foreground">Read aloud</h2>
-        <VoiceModels />
-      </section>
-    </div>
   {:else if tab === "explore"}
     <ExploreModels />
   {:else if connections.list.some((c) => c.id === tab)}

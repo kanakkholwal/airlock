@@ -51,10 +51,6 @@ pub(crate) fn extract(archive: &Path, dest: &Path) -> Result<(), String> {
             .map_err(|e| e.to_string())?
             .extract(dest)
             .map_err(|e| e.to_string())
-    } else if name.ends_with(".tar.bz2") {
-        tar::Archive::new(bzip2::read::BzDecoder::new(file))
-            .unpack(dest)
-            .map_err(|e| e.to_string())
     } else {
         tar::Archive::new(flate2::read::GzDecoder::new(file))
             .unpack(dest)

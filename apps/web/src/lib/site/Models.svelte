@@ -1,7 +1,5 @@
 <script lang="ts">
   import chat from "@airlock/catalog/chat-models";
-  import images from "@airlock/catalog/image-models";
-  import voices from "@airlock/catalog/voices";
   import { Marker } from "@airlock/ui/components/text/marker/index.js";
   import Buddies from "./Buddies.svelte";
 
@@ -28,16 +26,6 @@
           smarts: rated.intelligence,
         };
       }),
-    },
-    {
-      job: "Images",
-      items: images.items
-        .filter((m) => m.recommended)
-        .map((m) => ({ name: m.name, size: size(m.files.reduce((n, f) => n + f.size_bytes, 0)) })),
-    },
-    {
-      job: "Voice",
-      items: voices.items.map((v) => ({ name: `${v.name}, ${v.voices.length} voices`, size: size(v.archive.size) })),
     },
     { job: "Dictation", items: [{ name: "Parakeet speech to text" }] },
   ];

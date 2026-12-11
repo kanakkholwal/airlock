@@ -1013,87 +1013,6 @@ async speedTestChat() : Promise<Result<SpeedResult[], string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async imageEngines() : Promise<Result<ImageEngineStatus[], string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_engines") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageInstallEngine(backend: Backend, onEvent: TAURI_CHANNEL<DownloadEvent>) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_install_engine", { backend, onEvent }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageRemoveEngine(backend: Backend) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_remove_engine", { backend }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageModels() : Promise<Result<ImageModelStatus[], string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_models") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageDownload(id: string, onEvent: TAURI_CHANNEL<DownloadEvent>) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_download", { id, onEvent }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageDownloadCancel(id: string) : Promise<void> {
-    await TAURI_INVOKE("image_download_cancel", { id });
-},
-/**
- * Removes this model's files, keeping any part another downloaded model still uses.
- */
-async imageDeleteModel(id: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_delete_model", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageGenerate(req: GenerateRequest, onEvent: TAURI_CHANNEL<ImageEvent>) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_generate", { req, onEvent }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageCancel() : Promise<void> {
-    await TAURI_INVOKE("image_cancel");
-},
-async imageList() : Promise<Result<ImageInfo[], string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_list") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async imageDelete(id: string) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("image_delete", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async libraryRefresh() : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("library_refresh") };
@@ -1233,6 +1152,47 @@ async agentTools() : Promise<ToolInfo[]> {
 async agentSearchFiles(query: string) : Promise<FileHit[]> {
     return await TAURI_INVOKE("agent_search_files", { query });
 },
+async mcpServers() : Promise<McpServer[]> {
+    return await TAURI_INVOKE("mcp_servers");
+},
+/**
+ * Adds or replaces a server. `token`, for HTTP servers, goes to the OS key store only.
+ */
+async mcpAddServer(name: string, transport: Transport, token: string | null) : Promise<Result<McpServer, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("mcp_add_server", { name, transport, token }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async mcpRemoveServer(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("mcp_remove_server", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async mcpSetEnabled(id: string, enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("mcp_set_enabled", { id, enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Connects (if needed) and lists a server's tools, for the settings screen's "test" button.
+ */
+async mcpServerTools(id: string) : Promise<Result<McpToolInfo[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("mcp_server_tools", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * The newest runs with their helpers, as JSON in cloud's `GET /runs` shape.
  */
@@ -1283,79 +1243,6 @@ async usageClear() : Promise<Result<null, string>> {
 async runsClear() : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("runs_clear") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async ttsStatus() : Promise<Result<TtsStatus, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("tts_status") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async ttsInstall(onEvent: TAURI_CHANNEL<DownloadEvent>) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("tts_install", { onEvent }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async ttsInstallCancel() : Promise<void> {
-    await TAURI_INVOKE("tts_install_cancel");
-},
-async ttsRemove() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("tts_remove") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async ttsSynthesize(req: SpeakRequest) : Promise<Result<SpeechClip, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("tts_synthesize", { req }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Starts the model's server, unloading chat first. Returns the status once it answers.
- */
-async voiceGenLoad(id: string) : Promise<Result<VoiceGenStatus, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_gen_load", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async voiceGenStatus() : Promise<Result<VoiceGenStatus, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_gen_status") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async voiceGenUnload() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_gen_unload") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Speaks `req.text` and returns the clip. The model must be loaded first.
- */
-async voiceGenSay(req: VoiceGenRequest) : Promise<Result<SpeechClip, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("voice_gen_say", { req }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2054,7 +1941,6 @@ export type FileHit = { path: string; name: string;
  */
 folder: string }
 export type FileState = { state: "not_downloaded" } | { state: "partial"; downloaded: number } | { state: "downloaded" }
-export type GenerateRequest = { prompt: string; model: string; width: number; height: number; steps: number | null; seed: number | null }
 export type GpuDeviceOption = { id: string; name: string; total_vram_mb: number }
 export type HfFile = { name: string; size_bytes: number; 
 /**
@@ -2086,26 +1972,6 @@ language_source: LanguageSource | null;
  */
 segments: TimedSegment[] | null }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
-export type ImageEngineStatus = { backend: Backend; label: string; size_bytes: number; installed: boolean; recommended: boolean }
-export type ImageEvent = 
-/**
- * Waiting for a chat reply to finish before starting.
- */
-{ type: "queued" } | 
-/**
- * The chat model is being unloaded and the engine started.
- */
-{ type: "starting" } | { type: "progress"; step: number; total: number } | 
-/**
- * One real line from the engine's own log, so the screen shows what it is doing.
- */
-{ type: "log"; line: string } | { type: "done"; image: ImageInfo } | { type: "cancelled" } | { type: "error"; message: string }
-export type ImageInfo = { id: string; path: string; prompt: string; model: string; width: number; height: number; steps: number; seed: number; created_ms: number }
-export type ImageModelStatus = { id: string; name: string; description: string; size_bytes: number; 
-/**
- * Bytes still to download, shared parts already on disk excluded.
- */
-missing_bytes: number; license: string; recommended: boolean; downloaded: boolean }
 /**
  * Result of changing keyboard implementation
  */
@@ -2196,6 +2062,16 @@ export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
  * A macOS privacy permission Airlock asks for during onboarding.
  */
 export type MacPermission = "accessibility" | "microphone"
+export type McpServer = { 
+/**
+ * Short and readable: it becomes part of tool names (`mcp_<id>_<tool>`).
+ */
+id: string; name: string; transport: Transport; enabled: boolean }
+export type McpToolInfo = { 
+/**
+ * The name the model sees.
+ */
+name: string; tool: string; description: string; effect: string }
 export type MemoryCheck = { required_bytes: number; free_bytes: number; fits: boolean }
 export type Message = { id: number; conversation_id: number; role: Role; parts: Part[]; created_at: number; usage: Usage | null }
 /**
@@ -2510,8 +2386,6 @@ export type ShortcutActivation =
 "hold_or_toggle"
 export type ShortcutBinding = { id: string; name: string; description: string; default_binding: string; current_binding: string }
 export type SoundTheme = "marimba" | "pop" | "custom"
-export type SpeakRequest = { text: string; voice: number; speed: number }
-export type SpeechClip = { path: string; seconds: number }
 export type SpeedResult = { target: string; backend: string; value: number; unit: string }
 /**
  * One step. Each step gets the previous step's output as its input.
@@ -2631,16 +2505,15 @@ export type TranscriptionOutcome =
  * Transcribing or pasting failed.
  */
 "failed"
-export type TtsStatus = { 
+export type Transport = 
 /**
- * The voice model in use, so screens can name it (and later offer a choice).
+ * A program this computer runs, speaking MCP over stdin and stdout.
  */
-model_id: string; model_name: string; license: string; supported: boolean; engine_installed: boolean; model_downloaded: boolean; ready: boolean; 
+{ type: "stdio"; command: string; args: string[] } | 
 /**
- * Bytes still to download for the voice pack.
+ * An MCP server over streamable HTTP. A token, if any, is kept in the OS key store.
  */
-missing_bytes: number; total_bytes: number; default_voice: number; voices: TtsVoice[] }
-export type TtsVoice = { id: number; name: string; accent: string; gender: string }
+{ type: "http"; url: string }
 /**
  * Launch settings shared by every llama.cpp engine; `None` means "let llama.cpp decide".
  * Decision (product): only knobs that change speed or memory in a way a user can reason about.
@@ -2675,26 +2548,12 @@ export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "x
  * What the engine reported for one reply. Saved with the message so a chat reopened later shows
  * the same context figures it had when it was written.
  */
-export type Usage = { prompt_tokens: number | null; completion_tokens: number | null; tokens_per_second: number | null; first_token_ms: number | null; run_id?: string | null }
+export type Usage = { prompt_tokens: number | null; completion_tokens: number | null; tokens_per_second: number | null; first_token_ms: number | null; 
+/**
+ * The recorded run (runs.db) this reply belongs to; older replies have none.
+ */
+run_id?: string | null }
 export type VadBackend = "silero" | "earshot"
-export type VoiceGenRequest = { id: string; text: string; voice: string | null; language: string | null; speed: number | null; seed: number | null; temperature: number | null; 
-/**
- * A written description of the voice to create (models with `design`).
- */
-design: string | null; 
-/**
- * A clip of the voice to copy (models with `clone`).
- */
-reference_path: string | null; reference_text: string | null; flow_steps: number | null; cfg_scale: number | null }
-export type VoiceGenStatus = { 
-/**
- * The speech model in memory, if any.
- */
-loaded: string | null; 
-/**
- * Preset voices the loaded model reports.
- */
-voices: string[] }
 /**
  * A preset voice a speech model ships with.
  */

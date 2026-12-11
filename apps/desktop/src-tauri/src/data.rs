@@ -15,10 +15,7 @@ use tauri::AppHandle;
 const SCHEMA: u32 = 1;
 
 pub const CHAT_MODELS: &str = include_str!("../../../../packages/catalog/chat-models.json");
-pub const SPEECH_MODELS: &str = include_str!("../../../../packages/catalog/speech-models.json");
-pub const IMAGE_MODELS: &str = include_str!("../../../../packages/catalog/image-models.json");
 pub const ENGINES: &str = include_str!("../../../../packages/catalog/engines.json");
-pub const VOICES: &str = include_str!("../../../../packages/catalog/voices.json");
 
 static USER_DIR: OnceLock<PathBuf> = OnceLock::new();
 
@@ -205,7 +202,7 @@ mod tests {
                 }
             }
         }
-        for text in [CHAT_MODELS, IMAGE_MODELS, VOICES] {
+        for text in [CHAT_MODELS] {
             let doc: serde_json::Value = serde_json::from_str(text).unwrap();
             assert_eq!(doc["schema"], SCHEMA);
             assert!(!doc["items"].as_array().unwrap().is_empty());

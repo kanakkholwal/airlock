@@ -7,7 +7,6 @@
   import { inTauri } from "#lib/env.js";
   import { llm } from "#lib/llm.svelte.js";
   import { memory } from "#lib/memory-settings.svelte.js";
-  import { speaker } from "#lib/speak.svelte.js";
   import { speech } from "#lib/speech.svelte.js";
   import { installUiUnlock, unlockPage } from "#lib/unlock-ui.js";
   import AppHeader from "#lib/components/app/app-header.svelte";
@@ -36,7 +35,6 @@
       void general.load();
       // The shortcut and paste engine must start with the app, not when a page opens.
       void speech.init();
-      speaker.init();
       void memory.load();
       // Tell the engine when the window is hidden, so the chat model can free its memory sooner.
       if (inTauri()) {

@@ -15,7 +15,6 @@ mod mcp;
 use dictation::{actions, overlay, secure_input, shortcut, transcription_coordinator};
 pub mod engine_supervisor;
 mod helpers;
-mod image;
 mod job_object;
 mod lanes;
 mod language_detection;
@@ -32,9 +31,7 @@ mod signal_handle;
 mod system_languages;
 mod tray;
 mod tray_i18n;
-mod tts;
 mod utils;
-mod voicegen;
 pub mod webkit_renderer;
 
 pub use cli::CliArgs;
@@ -237,9 +234,6 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     automation::manage(app_handle);
     llm::commands::manage(app_handle);
     llm::models::manage(app_handle);
-    image::manage(app_handle);
-    tts::manage(app_handle);
-    voicegen::manage(app_handle);
     if let Err(e) = chat::commands::manage(app_handle) {
         log::error!("Chat database unavailable: {e}");
     }
@@ -865,17 +859,6 @@ pub fn run(cli_args: CliArgs) {
             llm::commands::chat_title,
             llm::attachments::chat_attach_image,
             llm::commands::speed_test_chat,
-            image::engine::image_engines,
-            image::engine::image_install_engine,
-            image::engine::image_remove_engine,
-            image::models::image_models,
-            image::models::image_download,
-            image::models::image_download_cancel,
-            image::models::image_delete_model,
-            image::generate::image_generate,
-            image::generate::image_cancel,
-            image::generate::image_list,
-            image::generate::image_delete,
             library::library_refresh,
             library::library_list,
             library::library_set_privacy,
@@ -907,15 +890,6 @@ pub fn run(cli_args: CliArgs) {
             agent::runlog::usage_summary,
             agent::runlog::usage_clear,
             agent::runlog::runs_clear,
-            tts::tts_status,
-            tts::tts_install,
-            tts::tts_install_cancel,
-            tts::tts_remove,
-            tts::tts_synthesize,
-            voicegen::voice_gen_load,
-            voicegen::voice_gen_status,
-            voicegen::voice_gen_unload,
-            voicegen::voice_gen_say,
             commands::check_apple_intelligence_available,
             commands::initialize_enigo,
             commands::initialize_shortcuts,

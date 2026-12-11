@@ -1023,40 +1023,6 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
-		"https://baby-ui.pages.dev/svelte/r/image-gallery.json": {
-			"name": "image-gallery",
-			"type": "registry:ui",
-			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.074Z",
-			"itemHash": "60638c50161f7e10424d6e812478f74e3cd9e1768c2c031ec7fdd0964036aa7a",
-			"files": {
-				"src/components/ui/image-gallery/context.ts": "eb6b7c2519341e9df82d6603d8300dfddfc8f07e9ebe73b0a7e679ad04f22f9e",
-				"src/components/ui/image-gallery/image-gallery-empty.svelte": "774d43aca3f780a920b3ed84bd7dede0b28a0ca5b6875b2f51085fcabf19536d",
-				"src/components/ui/image-gallery/image-gallery-grid.svelte": "3acba16d75e6eaa0085b37e242d9ea220d96711444c0d2fda983cca81671ac9d",
-				"src/components/ui/image-gallery/image-gallery-info.svelte": "4e6ba6ff16abf713e089bd85c5638e0dac77245a46bd9482164e8c1f41990859",
-				"src/components/ui/image-gallery/image-gallery-item.svelte": "c0c0691053a2d80084e7ce0d7975745801c72753b0fb7f100755e9ce86924ead",
-				"src/components/ui/image-gallery/image-gallery.svelte": "6c7eacb74d5ad5db3040007be44c0894b5c5cad952cccbe459327d919bc96877",
-				"src/components/ui/image-gallery/index.ts": "9a325ef8905cc8a2f10105e98ede40306fc26f40d138508adaee0fa4a0b17e5b",
-				"src/components/ui/image-gallery/variants.ts": "5b200103a13c3f8afa3d723eb7bfd9936b50f454d4baf94fe619fc2c2b487c1b",
-				"src/lib/components/ui/image-gallery/context.ts": "eb6b7c2519341e9df82d6603d8300dfddfc8f07e9ebe73b0a7e679ad04f22f9e",
-				"src/lib/components/ui/image-gallery/image-gallery-empty.svelte": "774d43aca3f780a920b3ed84bd7dede0b28a0ca5b6875b2f51085fcabf19536d",
-				"src/lib/components/ui/image-gallery/image-gallery-grid.svelte": "3acba16d75e6eaa0085b37e242d9ea220d96711444c0d2fda983cca81671ac9d",
-				"src/lib/components/ui/image-gallery/image-gallery-info.svelte": "4e6ba6ff16abf713e089bd85c5638e0dac77245a46bd9482164e8c1f41990859",
-				"src/lib/components/ui/image-gallery/image-gallery-item.svelte": "c0c0691053a2d80084e7ce0d7975745801c72753b0fb7f100755e9ce86924ead",
-				"src/lib/components/ui/image-gallery/image-gallery.svelte": "6c7eacb74d5ad5db3040007be44c0894b5c5cad952cccbe459327d919bc96877",
-				"src/lib/components/ui/image-gallery/index.ts": "9a325ef8905cc8a2f10105e98ede40306fc26f40d138508adaee0fa4a0b17e5b",
-				"src/lib/components/ui/image-gallery/variants.ts": "5b200103a13c3f8afa3d723eb7bfd9936b50f454d4baf94fe619fc2c2b487c1b"
-			},
-			"dependencies": [
-				"clsx",
-				"tailwind-merge",
-				"tailwind-variants"
-			],
-			"registryDependencies": [
-				"https://baby-ui.pages.dev/svelte/r/empty.json",
-				"https://baby-ui.pages.dev/svelte/r/tokens.json"
-			]
-		},
 		"https://baby-ui.pages.dev/svelte/r/image-generation.json": {
 			"name": "image-generation",
 			"type": "registry:ui",
@@ -1092,48 +1058,6 @@
 				"src/lib/components/agents/image-generation/variants.ts": "138624c44005c7f752c962b2bdf78daeef87acfb20d530ea7067506fbb6d6404"
 			},
 			"dependencies": [
-				"clsx",
-				"tailwind-merge",
-				"tailwind-variants"
-			],
-			"registryDependencies": [
-				"https://baby-ui.pages.dev/svelte/r/button.json",
-				"https://baby-ui.pages.dev/svelte/r/tokens.json"
-			]
-		},
-		"https://baby-ui.pages.dev/svelte/r/image-viewer.json": {
-			"name": "image-viewer",
-			"type": "registry:ui",
-			"framework": "svelte",
-			"installedAt": "2026-11-21T18:03:29.115Z",
-			"itemHash": "c848010406e21e67edd487dae5f12aa43a31e4432bbaaba482a50479f680d0ed",
-			"files": {
-				"src/lib/components/ui/image-viewer/context.svelte.ts": "17e927bac0d58e7a71e739f3466457bcdf927889568bbe7d8bc19feddb91004d",
-				"src/lib/components/ui/image-viewer/icons.ts": "b726a940c25befd7276aff4a3cf566608abf8235cb71c2e6f42eaa4d4c124d5b",
-				"src/lib/components/ui/image-viewer/image-viewer-body.svelte": "d4cea80e6eb4b1794589d1175e32f3b3b88b836d36674725d770208ebe61840c",
-				"src/lib/components/ui/image-viewer/image-viewer-close.svelte": "f39cc1e30378046b47131bdae8dd3c0c21cd37d9c4757e8a0b73e8520aa48245",
-				"src/lib/components/ui/image-viewer/image-viewer-content.svelte": "a0194c957e70d0d4a82711677ce58e8d94494796020fb4a877a52bd2582edc2c",
-				"src/lib/components/ui/image-viewer/image-viewer-control.svelte": "e367205fe3a8cb4483c31e01decbc3dbc729320b66073a55a1660946113b0217",
-				"src/lib/components/ui/image-viewer/image-viewer-counter.svelte": "61d6ca144e5f7efc8ef793df9ef38af4bf2d50339f36ceb55b4e7bcf3594ccf6",
-				"src/lib/components/ui/image-viewer/image-viewer-details-toggle.svelte": "1118c5c172d480f4a36453407fa9d4fc31fa7f792c1c32ab92ee8030ce4a5c60",
-				"src/lib/components/ui/image-viewer/image-viewer-details.svelte": "434573149b4b8b75ac1a1953f1a443e5f201e112d92c7e56a2620c18fb156b02",
-				"src/lib/components/ui/image-viewer/image-viewer-filmstrip.svelte": "8f0d293e290c178d9aa0cfcc0c5a805051ee7d1c7b3cd998d307d5608ea92303",
-				"src/lib/components/ui/image-viewer/image-viewer-icon.svelte": "83e7cd14a7fddb7d3a173ca83e6647aa2df3ddc71c004d2b547a18142d368fdd",
-				"src/lib/components/ui/image-viewer/image-viewer-minimap.svelte": "9fa3147550d2a76204f1aac65e866bee0e9654765dd51f68c3831dbf310776ac",
-				"src/lib/components/ui/image-viewer/image-viewer-next.svelte": "0706f17c33d7c21cb509ad49342cf1257a16e8f9357cce19167a8c58f90e168d",
-				"src/lib/components/ui/image-viewer/image-viewer-previous.svelte": "b9e3685e2d8067a835fac85f891ea4721dd2a8bed0b48d56a356026f7966978a",
-				"src/lib/components/ui/image-viewer/image-viewer-stage.svelte": "adeeb01cafb5f838c0fc9c5cc02da2efb703890b670e9ac362bca49c759b690e",
-				"src/lib/components/ui/image-viewer/image-viewer-title.svelte": "d0c352fc518f398e9e79445d17f4273aa972186748c9a3926515b99f15364c2a",
-				"src/lib/components/ui/image-viewer/image-viewer-toolbar.svelte": "76e694f8ece0cd9e74f1641440afb137cd86694472e184c6039457aec622012f",
-				"src/lib/components/ui/image-viewer/image-viewer-trigger.svelte": "ebd1cc7a76e8bcbb8cdcefc038273328fee49801cc2cef8ae09a7f491bb9d5ec",
-				"src/lib/components/ui/image-viewer/image-viewer-zoom.svelte": "5fd984746d2d9d134f4e5106a4e486178832750919c3b4527074c3249b075be9",
-				"src/lib/components/ui/image-viewer/image-viewer.svelte": "1e24ad862545f895a2f1a42e97d2f8569503e3472b9d13c007ea0853e890c7f6",
-				"src/lib/components/ui/image-viewer/index.ts": "0e31e89cea889cebc64ca2f4eed0faaba9b1b29bef38761a6d09ad88ab97ea0d",
-				"src/lib/components/ui/image-viewer/variants.ts": "7ddc92a7844e2a51355ef67433cc165717e3eb56aaea0ae13ddc907a2ba6f70e",
-				"src/lib/components/ui/image-viewer/zoom.ts": "4e1466876dfa6792bfd9c27f5667d33372a17efa6c43445292db94702914ede4"
-			},
-			"dependencies": [
-				"bits-ui",
 				"clsx",
 				"tailwind-merge",
 				"tailwind-variants"
@@ -1943,52 +1867,6 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
-		"https://baby-ui.pages.dev/svelte/r/speech-player.json": {
-			"name": "speech-player",
-			"type": "registry:ui",
-			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.093Z",
-			"itemHash": "79e2884f1920d6df9302f187f7e80fda9522e9efed86709ed53a0707e908248f",
-			"files": {
-				"src/components/agents/speech-player/chunks.ts": "4a3bbc7d81419952314efdade24ee5d8bfe49f6e1641ef91928a8fb696001cd5",
-				"src/components/agents/speech-player/context.ts": "48b2680aeffe2d7a5c9718d43b603ad477a9adb410d7fa8126ac5363d87ddba2",
-				"src/components/agents/speech-player/index.ts": "acc4dbed7caea6266edfa773d335485420394024fb61f10eecc627d5418b0e05",
-				"src/components/agents/speech-player/speech-player-controls.svelte": "5293e0e3d8a343b951405573144da8e4e0286e25d024e4476f29f13aa4b72f95",
-				"src/components/agents/speech-player/speech-player-icon.svelte": "193b279c3db28be091ea56e9e87a42bfda610fdd008e6f52afd499a17b199f6c",
-				"src/components/agents/speech-player/speech-player-play.svelte": "fd5c73325f7fdfbd98ffba80f69cb8096e0181fdd0d5f62b26fecb9b14fb4033",
-				"src/components/agents/speech-player/speech-player-position.svelte": "f508c28f625b5f0d84fe3a518bfc04a2fcf7a52b99cd32b7ef2de285b190c02d",
-				"src/components/agents/speech-player/speech-player-progress.svelte": "cdfffabf7a7e89e619454cf59f2e595b251513d616eed629dc03250e121a447c",
-				"src/components/agents/speech-player/speech-player-rate.svelte": "15a7664b33d410faa492d080c07dfad816fa8bf6a2b0b49f4ddc559a0bde0a6a",
-				"src/components/agents/speech-player/speech-player-skip.svelte": "42a8dafc7e39d23023461abceb05970c58e2a764d42f14f7c914f189cd4cce91",
-				"src/components/agents/speech-player/speech-player-stop.svelte": "27e86564f42f7c01591a278edaa7b75fd157a5b3f20936e50c2d64a257e04089",
-				"src/components/agents/speech-player/speech-player.svelte": "4e28993e0282a459d5a1e70b911e010c88dc6b636e5132774e5db1dadfa130a6",
-				"src/components/agents/speech-player/variants.ts": "a4acdd0dcf1f0e9617d24a42abb69a2cc3bdc1ccc95eec5d23fa448210349871",
-				"src/lib/components/agents/speech-player/chunks.ts": "4a3bbc7d81419952314efdade24ee5d8bfe49f6e1641ef91928a8fb696001cd5",
-				"src/lib/components/agents/speech-player/context.ts": "48b2680aeffe2d7a5c9718d43b603ad477a9adb410d7fa8126ac5363d87ddba2",
-				"src/lib/components/agents/speech-player/index.ts": "acc4dbed7caea6266edfa773d335485420394024fb61f10eecc627d5418b0e05",
-				"src/lib/components/agents/speech-player/speech-player-controls.svelte": "5293e0e3d8a343b951405573144da8e4e0286e25d024e4476f29f13aa4b72f95",
-				"src/lib/components/agents/speech-player/speech-player-icon.svelte": "193b279c3db28be091ea56e9e87a42bfda610fdd008e6f52afd499a17b199f6c",
-				"src/lib/components/agents/speech-player/speech-player-play.svelte": "fd5c73325f7fdfbd98ffba80f69cb8096e0181fdd0d5f62b26fecb9b14fb4033",
-				"src/lib/components/agents/speech-player/speech-player-position.svelte": "f508c28f625b5f0d84fe3a518bfc04a2fcf7a52b99cd32b7ef2de285b190c02d",
-				"src/lib/components/agents/speech-player/speech-player-progress.svelte": "cdfffabf7a7e89e619454cf59f2e595b251513d616eed629dc03250e121a447c",
-				"src/lib/components/agents/speech-player/speech-player-rate.svelte": "15a7664b33d410faa492d080c07dfad816fa8bf6a2b0b49f4ddc559a0bde0a6a",
-				"src/lib/components/agents/speech-player/speech-player-skip.svelte": "42a8dafc7e39d23023461abceb05970c58e2a764d42f14f7c914f189cd4cce91",
-				"src/lib/components/agents/speech-player/speech-player-stop.svelte": "27e86564f42f7c01591a278edaa7b75fd157a5b3f20936e50c2d64a257e04089",
-				"src/lib/components/agents/speech-player/speech-player.svelte": "4e28993e0282a459d5a1e70b911e010c88dc6b636e5132774e5db1dadfa130a6",
-				"src/lib/components/agents/speech-player/variants.ts": "a4acdd0dcf1f0e9617d24a42abb69a2cc3bdc1ccc95eec5d23fa448210349871"
-			},
-			"dependencies": [
-				"clsx",
-				"tailwind-merge",
-				"tailwind-variants"
-			],
-			"registryDependencies": [
-				"https://baby-ui.pages.dev/svelte/r/button.json",
-				"https://baby-ui.pages.dev/svelte/r/progress.json",
-				"https://baby-ui.pages.dev/svelte/r/slider.json",
-				"https://baby-ui.pages.dev/svelte/r/tokens.json"
-			]
-		},
 		"https://baby-ui.pages.dev/svelte/r/spinner.json": {
 			"name": "spinner",
 			"type": "registry:ui",
@@ -2539,70 +2417,6 @@
 				"https://baby-ui.pages.dev/svelte/r/button.json",
 				"https://baby-ui.pages.dev/svelte/r/copy-button.json",
 				"https://baby-ui.pages.dev/svelte/r/progress.json",
-				"https://baby-ui.pages.dev/svelte/r/tokens.json"
-			]
-		},
-		"https://baby-ui.pages.dev/svelte/r/voice-orb.json": {
-			"name": "voice-orb",
-			"type": "registry:ui",
-			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.099Z",
-			"itemHash": "2dc75c514ffba6477ac559e2baf24dcee9f9aa9afbddc4401421613faac9b9fd",
-			"files": {
-				"src/components/agents/voice-orb/index.ts": "4f421028fbe8efc0faceae3ef89bb15aa5449362954a3b7049c4379e7521f626",
-				"src/components/agents/voice-orb/renderer.ts": "cdd4d14205f42a2c8a3cd5c02ff61c0d537a7ef13f2ecaa1f522894497332f76",
-				"src/components/agents/voice-orb/variants.ts": "29f7107feaec3058dee99bbcf54e3860d512f49b851f5e55443e33a201aa66d3",
-				"src/components/agents/voice-orb/voice-orb.svelte": "909b97d7d7c4e763bac0cbdb0453325228f75a6efb4c7f5cbf6e844c3e290cbe",
-				"src/lib/components/agents/voice-orb/index.ts": "4f421028fbe8efc0faceae3ef89bb15aa5449362954a3b7049c4379e7521f626",
-				"src/lib/components/agents/voice-orb/renderer.ts": "cdd4d14205f42a2c8a3cd5c02ff61c0d537a7ef13f2ecaa1f522894497332f76",
-				"src/lib/components/agents/voice-orb/variants.ts": "29f7107feaec3058dee99bbcf54e3860d512f49b851f5e55443e33a201aa66d3",
-				"src/lib/components/agents/voice-orb/voice-orb.svelte": "909b97d7d7c4e763bac0cbdb0453325228f75a6efb4c7f5cbf6e844c3e290cbe"
-			},
-			"dependencies": [
-				"clsx",
-				"tailwind-merge",
-				"tailwind-variants"
-			],
-			"registryDependencies": [
-				"https://baby-ui.pages.dev/svelte/r/tokens.json"
-			]
-		},
-		"https://baby-ui.pages.dev/svelte/r/voice-picker.json": {
-			"name": "voice-picker",
-			"type": "registry:ui",
-			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.099Z",
-			"itemHash": "f0e3224fc211b34991a6fd3485e4f42f7deba35ce8b84158d8e7e76962d3a82c",
-			"files": {
-				"src/components/agents/voice-picker/context.ts": "7a72ba1b3f153716c17a937542cee1c2a9bfd8c6fd1c4a5a856665d4f5910b14",
-				"src/components/agents/voice-picker/index.ts": "5ff42cfdcd00948bc847a9a58966b7b9a9c1a3b688eaf3c4157eb27da7c6055e",
-				"src/components/agents/voice-picker/variants.ts": "f28fffd75403991ad6661534b4a6a376e16fc0355850b4eb5bc141a90530aa61",
-				"src/components/agents/voice-picker/voice-picker-row.svelte": "9fda2aad8a3385795e6a46fa85e6066782f2d6100f16d7f4774fad273fd77135",
-				"src/components/agents/voice-picker/voice-picker-sample.svelte": "5bcb13d24419b67582f931abdcc18452913e6fa3ff7dc4a215ae5d7963e5f593",
-				"src/components/agents/voice-picker/voice-picker-select.svelte": "b6095f2023504b76b6524367fd11d49d020e628a933f397d6ab6594104ea0e14",
-				"src/components/agents/voice-picker/voice-picker-speed.svelte": "705a05ecdb43538b39bbc3420e129fd013f832643f2742580522fabb451f6b2f",
-				"src/components/agents/voice-picker/voice-picker.svelte": "7bb491e803c031bcfc16fe33019ee2ed18e9ce43abab49c2e5f84f159d433edf",
-				"src/components/agents/voice-picker/voice.ts": "fcdeb60da3b18eb743abfafc825290cd76633207d9c44ded6e85847c27a46660",
-				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
-				"src/lib/components/agents/voice-picker/context.ts": "7a72ba1b3f153716c17a937542cee1c2a9bfd8c6fd1c4a5a856665d4f5910b14",
-				"src/lib/components/agents/voice-picker/index.ts": "bdf3cc1d51917c3d375c11b70ee93f4838d01fa277b6da72aad315f51abcf54d",
-				"src/lib/components/agents/voice-picker/variants.ts": "f28fffd75403991ad6661534b4a6a376e16fc0355850b4eb5bc141a90530aa61",
-				"src/lib/components/agents/voice-picker/voice-picker-row.svelte": "9fda2aad8a3385795e6a46fa85e6066782f2d6100f16d7f4774fad273fd77135",
-				"src/lib/components/agents/voice-picker/voice-picker-sample.svelte": "5bcb13d24419b67582f931abdcc18452913e6fa3ff7dc4a215ae5d7963e5f593",
-				"src/lib/components/agents/voice-picker/voice-picker-select.svelte": "b6095f2023504b76b6524367fd11d49d020e628a933f397d6ab6594104ea0e14",
-				"src/lib/components/agents/voice-picker/voice-picker-speed.svelte": "705a05ecdb43538b39bbc3420e129fd013f832643f2742580522fabb451f6b2f",
-				"src/lib/components/agents/voice-picker/voice-picker.svelte": "7bb491e803c031bcfc16fe33019ee2ed18e9ce43abab49c2e5f84f159d433edf",
-				"src/lib/components/agents/voice-picker/voice.ts": "fcdeb60da3b18eb743abfafc825290cd76633207d9c44ded6e85847c27a46660"
-			},
-			"dependencies": [
-				"clsx",
-				"tailwind-merge",
-				"tailwind-variants"
-			],
-			"registryDependencies": [
-				"https://baby-ui.pages.dev/svelte/r/button.json",
-				"https://baby-ui.pages.dev/svelte/r/select.json",
-				"https://baby-ui.pages.dev/svelte/r/slider.json",
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		}

@@ -2,7 +2,7 @@ import { commands, events, type Artifact, type Job, type Privacy } from "../bind
 import { inTauri } from "./env";
 import { llm } from "./llm.svelte";
 
-export type Kind = "" | "recording" | "transcript" | "image" | "note" | "summary";
+export type Kind = "" | "recording" | "transcript" | "note" | "summary";
 
 /** Kinds that have text a model can read or summarize. */
 export const hasText = (kind: string) => kind === "recording" || kind === "transcript" || kind === "note" || kind === "summary";

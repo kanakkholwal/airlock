@@ -264,25 +264,6 @@ fn index_history(app: &AppHandle, conn: &Connection, seen: &mut Seen) {
     }
 }
 
-fn index_images(app: &AppHandle, conn: &Connection, seen: &mut Seen) {
-    let Ok(list) = crate::image::generate::image_list(app.clone()) else {
-        return;
-    };
-    for img in list {
-        let a = Artifact {
-            id: format!("image:{}", img.id),
-            kind: "image".into(),
-            title: preview_of(&img.prompt).chars().take(48).collect(),
-            preview: img.prompt.clone(),
-            created_ms: img.created_ms,
-            privacy: Privacy::LocalOnly,
-            source: format!("{} · {}×{}", img.model, img.width, img.height),
-            path: Some(stored(&img.path)),
-        };
-        let _ = upsert(conn, seen, &a);
-    }
-}
-
 fn index_notes(app: &AppHandle, conn: &Connection, seen: &mut Seen) {
     let Ok(dir) = crate::portable::app_data_dir(app).map(|d| d.join("notes")) else {
         return;
@@ -332,9 +313,9 @@ pub fn refresh(app: &AppHandle) -> Result<(), String> {
     let conn = lib.conn.lock().unwrap();
     let mut seen = Seen(HashSet::new());
     index_history(app, &conn, &mut seen);
-    index_images(app, &conn, &mut seen);
     index_notes(app, &conn, &mut seen);
     let mut stmt = conn
+        // 'image' stays listed so rows from before image generation moved out are cleared.
         .prepare("SELECT id FROM artifacts WHERE kind IN ('recording','transcript','image','note')")
         .map_err(|e| e.to_string())?;
     let stale: Vec<String> = stmt

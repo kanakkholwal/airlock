@@ -1,5 +1,5 @@
 use super::arch::ModelArch;
-use crate::data::{leak_slice, leak_str, load, CHAT_MODELS, SPEECH_MODELS};
+use crate::data::{leak_slice, leak_str, load, CHAT_MODELS};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::OnceLock;
@@ -134,10 +134,8 @@ fn file(raw: RawFile) -> CatalogFile {
 pub fn all() -> &'static [CatalogEntry] {
     static CELL: OnceLock<Vec<CatalogEntry>> = OnceLock::new();
     CELL.get_or_init(|| {
-        let mut raw = load::<RawEntry>("chat-models", CHAT_MODELS, |e| e.id.as_str());
-        raw.extend(load::<RawEntry>("speech-models", SPEECH_MODELS, |e| {
-            e.id.as_str()
-        }));
+        // Speech (text-to-speech) models moved to the media studio project with their catalog.
+        let raw = load::<RawEntry>("chat-models", CHAT_MODELS, |e| e.id.as_str());
         raw.into_iter()
             .map(|e| CatalogEntry {
                 kind: if e.kind.as_deref() == Some("speech") {

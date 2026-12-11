@@ -2,11 +2,8 @@
   import { SpeedometerLowIcon } from "@solar-icons/svelte/linear";
   import { commands, type SystemMemory } from "../../../bindings";
   import { llm } from "#lib/llm.svelte.js";
-  import { images } from "#lib/images.svelte.js";
-  import { speaker } from "#lib/speak.svelte.js";
   import { speech } from "#lib/speech.svelte.js";
   import { rateRealtime, rateSpeed, speedLabel, type SpeedRating } from "#lib/speed.js";
-  import { tts } from "#lib/tts.svelte.js";
   import {
     LoadedModels,
     LoadedModelsContent,
@@ -20,8 +17,8 @@
   import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): the in-memory popover is the Baby UI Loaded Models component, fed from
-  // Airlock's four kinds of model. It answers what is using memory and how to free it. The speed
-  // test stays here because it needs the chat engine, which the component does not know about.
+  // Airlock's chat and dictation models. It answers what is using memory and how to free it. The
+  // speed test stays here because it needs the chat engine, which the component does not know about.
   const tone: Record<SpeedRating, "success" | "info" | "warning" | "destructive"> = {
     excellent: "success",
     decent: "info",
@@ -44,17 +41,6 @@
   const speechInfo = $derived(speech.models.find((m) => m.id === (speech.loadedModel ?? speech.current)));
   const dictationSpeed = $derived(
     speech.lastRun && speech.lastRun.waitSeconds > 0 ? speech.lastRun.audioSeconds / speech.lastRun.waitSeconds : null,
-  );
-
-  const voiceBusy = $derived(speaker.speakingId !== null || tts.making > 0);
-  const voiceStatus = $derived(
-    speaker.preparing || tts.making > 0
-      ? "Preparing"
-      : speaker.paused
-        ? "Paused"
-        : speaker.speakingId !== null
-          ? `Reading${speaker.position.of > 1 ? ` ${speaker.position.at}/${speaker.position.of}` : ""}`
-          : "Idle",
   );
 
   const models = $derived.by<LoadedModel[]>(() => {
@@ -94,39 +80,13 @@
       list.push({ id: "speech", name: speechInfo.name, kind: "Dictation", state: "idle", status: "Loads on use" });
     }
 
-    if (tts.ready) {
-      list.push({
-        id: "voice",
-        name: `${tts.modelName} · ${tts.voiceName}`,
-        kind: "Voice",
-        state: voiceBusy ? "ready" : "idle",
-        status: voiceStatus,
-      });
-    }
-
-    if (images.run) {
-      list.push({
-        id: "image",
-        name: images.model?.name ?? "Image model",
-        kind: "Images",
-        state: images.run.phase === "making" ? "ready" : "loading",
-        status:
-          images.run.phase === "queued"
-            ? "Queued"
-            : images.run.phase === "starting"
-              ? "Starting"
-              : `Step ${images.run.step}/${images.run.total}`,
-      });
-    }
     return list;
   });
 
-  // Each kind frees itself its own way. For voice and images, unloading means stopping the work.
+  // Each kind frees itself its own way.
   function unload(id: string) {
     if (id === "chat") void llm.stop();
     else if (id === "speech") void speech.unload();
-    else if (id === "voice") speaker.stop();
-    else if (id === "image") void images.cancel();
   }
 
   function load(id: string) {
