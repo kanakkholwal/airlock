@@ -12,6 +12,7 @@ mod connect;
 mod data;
 mod dictation;
 mod mcp;
+mod web;
 use dictation::{actions, overlay, secure_input, shortcut, transcription_coordinator};
 pub mod engine_supervisor;
 mod helpers;
@@ -229,6 +230,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     connect::manage(app_handle);
     agent::manage(app_handle);
     mcp::manage(app_handle);
+    web::manage(app_handle);
     lanes::manage(app_handle);
     library::manage(app_handle);
     automation::manage(app_handle);
@@ -885,6 +887,9 @@ pub fn run(cli_args: CliArgs) {
             mcp::mcp_remove_server,
             mcp::mcp_set_enabled,
             mcp::mcp_server_tools,
+            web::web_status,
+            web::web_set_settings,
+            web::web_set_key,
             agent::runlog::runs_list,
             agent::runlog::run_activity,
             agent::runlog::usage_summary,

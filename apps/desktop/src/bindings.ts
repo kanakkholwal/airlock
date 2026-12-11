@@ -1193,6 +1193,33 @@ async mcpServerTools(id: string) : Promise<Result<McpToolInfo[], string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async webStatus() : Promise<Result<WebStatus, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("web_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async webSetSettings(settings: WebSettings) : Promise<Result<WebSettings, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("web_set_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Saves a provider's API key in the OS key store; an empty key removes it.
+ */
+async webSetKey(id: string, key: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("web_set_key", { id, key }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * The newest runs with their helpers, as JSON in cloud's `GET /runs` shape.
  */
@@ -2585,6 +2612,18 @@ type __EventObj__<T> = {
 		? (payload?: T) => ReturnType<typeof TAURI_API_EVENT.emit>
 		: (payload: T) => ReturnType<typeof TAURI_API_EVENT.emit>;
 };
+
+export type ProviderInfo = { id: string; name: string; note: string; signup: string; local: boolean; keyless: boolean; can_search: boolean; can_read: boolean; has_key: boolean }
+/**
+ * Which provider searches and which reads pages. `auto` is Firecrawl Local; `connection:<id>`
+ * reads through a linked Cloudflare account; anything else is a provider id.
+ */
+export type WebSettings = { search: string; read: string }
+export type WebStatus = { settings: WebSettings; providers: ProviderInfo[]; 
+/**
+ * Where `firecrawl-local` was found; none means it is not installed.
+ */
+local_path: string | null; local_running: boolean }
 
 export type Result<T, E> =
 	| { status: "ok"; data: T }

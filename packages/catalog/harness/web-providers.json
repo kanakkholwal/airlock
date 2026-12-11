@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "note": "Keyed web providers as data: how to call each one and where the results are. {query} and {url} are URL-encoded in urls and plain in bodies, {url_raw} is not encoded, {limit} becomes a number, {key} is the provider key and {base} the local server. A header whose value needs {key} is dropped when there is no key. Pointers are JSON Pointers; @text means the body is the page. Values match apps/cloud/src/adapters/web/providers.ts.",
+  "providers": [
+    {
+      "id": "firecrawl-local",
+      "name": "Firecrawl Local",
+      "note": "Runs on this computer: pages are read locally. Search goes to Firecrawl's keyless search (1,000 free a month, rate limited). Install with `cargo install firecrawl-local`.",
+      "signup": "https://www.firecrawl.dev/changelog/firecrawl-local",
+      "local": true,
+      "keyless": true,
+      "search": {
+        "method": "POST",
+        "url": "{base}/v2/search",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "query": "{query}",
+          "limit": "{limit}"
+        },
+        "results": "/data/web",
+        "title": "/title",
+        "link": "/url",
+        "snippet": [
+          "/description"
+        ]
+      },
+      "read": {
+        "method": "POST",
+        "url": "{base}/v2/scrape",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "url": "{url}",
+          "formats": [
+            "markdown"
+          ]
+        },
+        "markdown": "/data/markdown",
+        "title": "/data/metadata/title"
+      }
+    },
+    {
+      "id": "brave",
+      "name": "Brave Search",
+      "note": "Independent index.",
+      "signup": "https://api-dashboard.search.brave.com/",
+      "search": {
+        "method": "GET",
+        "url": "https://api.search.brave.com/res/v1/web/search?q={query}&count={limit}",
+        "headers": {
+          "accept": "application/json",
+          "x-subscription-token": "{key}"
+        },
+        "results": "/web/results",
+        "title": "/title",
+        "link": "/url",
+        "snippet": [
+          "/description"
+        ],
+        "published": "/page_age"
+      }
+    },
+    {
+      "id": "serpapi",
+      "name": "SerpAPI (Google results)",
+      "note": "Google results. Free plan 250 searches a month.",
+      "signup": "https://serpapi.com/",
+      "search": {
+        "method": "GET",
+        "url": "https://serpapi.com/search?engine=google&q={query}&api_key={key}",
+        "headers": {
+          "accept": "application/json"
+        },
+        "results": "/organic_results",
+        "title": "/title",
+        "link": "/link",
+        "snippet": [
+          "/snippet"
+        ],
+        "published": "/date"
+      }
+    },
+    {
+      "id": "context-dev",
+      "name": "context.dev",
+      "note": "Search and page reading. Free plan 1,000 credits a month.",
+      "signup": "https://context.dev/",
+      "search": {
+        "method": "POST",
+        "url": "https://api.context.dev/v1/web/search",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "query": "{query}",
+          "numResults": "{limit}"
+        },
+        "results": "/results",
+        "title": "/title",
+        "link": "/url",
+        "snippet": [
+          "/description"
+        ]
+      },
+      "read": {
+        "method": "POST",
+        "url": "https://api.context.dev/v1/web/scrape",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "url": "{url}",
+          "formats": {
+            "markdown": true
+          },
+          "sharedParams": {
+            "mainContentOnly": true
+          }
+        },
+        "markdown": "/markdown/data",
+        "title": "/title"
+      }
+    },
+    {
+      "id": "exa",
+      "name": "Exa",
+      "note": "Neural search, good for research.",
+      "signup": "https://exa.ai/",
+      "search": {
+        "method": "POST",
+        "url": "https://api.exa.ai/search",
+        "headers": {
+          "accept": "application/json",
+          "x-api-key": "{key}"
+        },
+        "body": {
+          "query": "{query}",
+          "numResults": "{limit}",
+          "contents": {
+            "highlights": {
+              "maxCharacters": 400
+            }
+          }
+        },
+        "results": "/results",
+        "title": "/title",
+        "link": "/url",
+        "snippet": [
+          "/highlights/0",
+          "/text"
+        ],
+        "published": "/publishedDate"
+      },
+      "read": {
+        "method": "POST",
+        "url": "https://api.exa.ai/contents",
+        "headers": {
+          "accept": "application/json",
+          "x-api-key": "{key}"
+        },
+        "body": {
+          "urls": [
+            "{url}"
+          ],
+          "text": true
+        },
+        "markdown": "/results/0/text",
+        "title": "/results/0/title"
+      }
+    },
+    {
+      "id": "tavily",
+      "name": "Tavily",
+      "note": "Search built for agents. Free plan 1,000 credits a month.",
+      "signup": "https://tavily.com/",
+      "search": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "query": "{query}",
+          "max_results": "{limit}"
+        },
+        "results": "/results",
+        "title": "/title",
+        "link": "/url",
+        "snippet": [
+          "/content"
+        ],
+        "published": "/published_date"
+      },
+      "read": {
+        "method": "POST",
+        "url": "https://api.tavily.com/extract",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "urls": [
+            "{url}"
+          ],
+          "format": "markdown"
+        },
+        "markdown": "/results/0/raw_content"
+      }
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl (cloud)",
+      "note": "Search and scraping with JavaScript rendering, on Firecrawl's servers.",
+      "signup": "https://firecrawl.dev/",
+      "search": {
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/search",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "query": "{query}",
+          "limit": "{limit}"
+        },
+        "results": "/data/web",
+        "title": "/title",
+        "link": "/url",
+        "snippet": [
+          "/description"
+        ]
+      },
+      "read": {
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/scrape",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer {key}"
+        },
+        "body": {
+          "url": "{url}",
+          "formats": [
+            {
+              "type": "markdown"
+            }
+          ]
+        },
+        "markdown": "/data/markdown",
+        "title": "/data/metadata/title"
+      }
+    },
+    {
+      "id": "jina",
+      "name": "Jina Reader",
+      "note": "Page reading only. Works without a key at 20 pages a minute; a key raises the limit.",
+      "signup": "https://jina.ai/reader",
+      "keyless": true,
+      "read": {
+        "method": "GET",
+        "url": "https://r.jina.ai/{url_raw}",
+        "headers": {
+          "authorization": "Bearer {key}"
+        },
+        "markdown": "@text"
+      }
+    }
+  ]
+}

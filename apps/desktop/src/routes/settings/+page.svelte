@@ -17,6 +17,7 @@
   import PageScroll from "#lib/components/app/page-scroll.svelte";
   import AssistantSettings from "#lib/components/app/assistant-settings.svelte";
   import ConnectionsSettings from "#lib/components/app/connections-settings.svelte";
+  import WebSettings from "#lib/components/app/web-settings.svelte";
   import SettingRow from "#lib/components/app/setting-row.svelte";
   import SettingsGroup from "#lib/components/app/settings-group.svelte";
   import SettingsSkeleton from "#lib/components/app/settings-skeleton.svelte";
@@ -57,6 +58,8 @@
     { title: "Model search", detail: "Hugging Face, when you search. Your words are sent.", badge: "On request" },
     { title: "Model downloads", detail: "Hugging Face, when you press Download.", badge: "On request" },
     { title: "Engine downloads", detail: "GitHub, when you press Install.", badge: "On request" },
+    { title: "Web searches", detail: "Firecrawl, or the search provider you chose, when the assistant searches. Your query is sent.", badge: "On request" },
+    { title: "Web pages", detail: "Read on this computer by Firecrawl Local, unless you chose another reader.", badge: "On request" },
     { title: "Chats, notes and recordings", detail: "Stays on this computer.", badge: "Never leaves" },
     {
       title: "Linked accounts",
@@ -220,6 +223,7 @@
 {/if}
 {#if tab === "assistant"}
 <AssistantSettings />
+<WebSettings />
 {/if}
 {#if tab === "connections"}
 <ConnectionsSettings />

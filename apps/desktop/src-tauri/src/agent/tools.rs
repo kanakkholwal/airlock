@@ -47,6 +47,13 @@ pub struct ToolDef {
     pub run: fn(ToolContext, Value) -> RunFuture,
 }
 
+/// A shared tool's argument schema from tools.json.
+fn shared_schema(name: &str) -> Value {
+    airlock_harness::tools::shared_tool(name)
+        .map(|t| t.parameters.clone())
+        .unwrap_or_else(|| json!({ "type": "object", "properties": {} }))
+}
+
 const AUDIO_EXTENSIONS: &[&str] = &[
     "mp3", "wav", "m4a", "aac", "flac", "ogg", "opus", "webm", "mp4", "mov", "mkv", "aiff",
 ];
@@ -61,6 +68,40 @@ pub const TOOLS: &[ToolDef] = &[
         describe: |_| "Checking the time".into(),
         reads_local: false,
         run: |_, _| async { Ok(chrono::Local::now().format("%A, %d %B %Y, %H:%M (%:z)").to_string()) }.boxed(),
+    },
+    // Web tools: names, descriptions and schemas are cloud's (packages/catalog/harness/tools.json).
+    ToolDef {
+        name: "web_search",
+        description: "Search the web. Returns titles, links and short snippets; use read_page for a full page.",
+        risk: Risk::Read,
+        needs_folder: false,
+        parameters: || shared_schema("web_search"),
+        describe: |a| format!("Searching the web for “{}”", a["query"].as_str().unwrap_or("")),
+        reads_local: false,
+        run: |ctx, args| {
+            async move {
+                let query = args["query"].as_str().unwrap_or_default().to_owned();
+                let limit = args["limit"].as_u64().unwrap_or(5).clamp(1, 10) as u32;
+                crate::web::search(&ctx.app, &query, limit).await
+            }
+            .boxed()
+        },
+    },
+    ToolDef {
+        name: "read_page",
+        description: "Read a public web page as markdown.",
+        risk: Risk::Read,
+        needs_folder: false,
+        parameters: || shared_schema("read_page"),
+        describe: |a| format!("Reading {}", a["url"].as_str().unwrap_or("a page")),
+        reads_local: false,
+        run: |ctx, args| {
+            async move {
+                let url = args["url"].as_str().unwrap_or_default().to_owned();
+                crate::web::read(&ctx.app, &url).await
+            }
+            .boxed()
+        },
     },
     ToolDef {
         name: "list_folder",
@@ -419,6 +460,23 @@ pub fn agent_tools(app: AppHandle) -> Vec<ToolInfo> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn web_tools_match_the_shared_definitions() {
+        for name in ["web_search", "read_page"] {
+            let shared = airlock_harness::tools::shared_tool(name).expect("in tools.json");
+            assert_eq!(
+                find(name).unwrap().description,
+                shared.description,
+                "{name}"
+            );
+            assert_eq!(
+                (find(name).unwrap().parameters)(),
+                shared.parameters,
+                "{name}"
+            );
+        }
+    }
+
     use super::*;
 
     #[test]

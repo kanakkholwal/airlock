@@ -1,6 +1,7 @@
+import sharedWeb from "../../../packages/catalog/harness/web-providers.json";
 import { describe, expect, it } from "vitest";
 import { checkUrl, orderFor, webFor } from "../src/adapters/web";
-import { htmlToText } from "../src/adapters/web/providers";
+import { htmlToText, WEB_PROVIDERS } from "../src/adapters/web/providers";
 import { cronIssue } from "../src/harness/schedule";
 import { AgentSpec } from "../src/harness/spec";
 
@@ -238,5 +239,14 @@ describe("listing site pages", () => {
 		]);
 		expect(seen[1]?.url).toContain("domain=a.example");
 		await expect(webFor({}, f).map("http://192.168.1.1/")).rejects.toThrow("private");
+	});
+});
+
+describe("shared web providers (packages/catalog/harness/web-providers.json)", () => {
+	it("every keyed provider is one of cloud's, by id and name", () => {
+		const cloud = new Map(WEB_PROVIDERS.map((p) => [p.id, p.name]));
+		for (const p of sharedWeb.providers.filter((x) => !("local" in x && x.local))) {
+			expect(cloud.get(p.id), p.id).toBe(p.name.replace(" (cloud)", ""));
+		}
 	});
 });

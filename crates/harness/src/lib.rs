@@ -11,6 +11,7 @@ pub mod schema;
 pub mod store;
 pub mod tools;
 pub mod usage;
+pub mod web;
 
 #[cfg(feature = "sqlite")]
 pub mod sqlite;
