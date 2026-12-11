@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { controlSize } from "../../../lib/control.js";
+import { controlSize } from "#lib/control.js";
 
 export const toggleButton = tv({
 	base: [

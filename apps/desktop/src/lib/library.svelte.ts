@@ -17,6 +17,8 @@ class LibraryStore {
   error = $state<string | null>(null);
   kind = $state<Kind>("");
   query = $state("");
+  /** The item the person opened; null shows the first one on wide windows and the list on narrow. */
+  selected = $state<string | null>(null);
   private started = false;
 
   async init() {

@@ -1,6 +1,6 @@
 <script lang="ts">
-import Badge from "../../ui/badge/badge.svelte";
-import { cn } from "../../../lib/cn.js";
+import Badge from "#lib/components/ui/badge/badge.svelte";
+import { cn } from "#lib/cn.js";
 import { formatRemaining } from "./approval-core";
 import { RISK_BADGE } from "./variants";
 import { approvalGateState } from "./context";

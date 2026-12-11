@@ -13,7 +13,10 @@ import { llm } from "./llm.svelte";
 export type ExploreTask = "chat" | "vision";
 export type ExploreSort = "trendingScore" | "downloads" | "likes" | "lastModified";
 
+export type Readme = { state: "loading" } | { state: "ok"; text: string } | { state: "error"; message: string };
+
 export type RepoDownload = {
+  repo: string;
   phase: "downloading" | "verifying";
   downloaded: number;
   total: number;
@@ -27,10 +30,9 @@ class ExploreStore {
   sort = $state<ExploreSort>("trendingScore");
   results = $state<HfModel[]>([]);
   searching = $state(false);
-  searched = $state(false);
   error = $state<string | null>(null);
 
-  /** The repo whose files are open in the dialog. */
+  /** The repo open in the detail pane, with its files once they load. */
   selected = $state<HfRepo | null>(null);
   loadingRepo = $state(false);
   repoError = $state<string | null>(null);
@@ -55,7 +57,6 @@ class ExploreStore {
     const res = await commands.llmHfSearch(this.query.trim(), this.task, this.sort);
     if (id !== this.runId) return; // a newer search replaced this one
     this.searching = false;
-    this.searched = true;
     if (res.status === "ok") this.results = res.data;
     else {
       this.results = [];
@@ -63,54 +64,62 @@ class ExploreStore {
     }
   }
 
-  /** The model card text of the open repo: null until asked for, empty when it has none. */
-  readme = $state<string | null>(null);
-  readmeLoading = $state(false);
-  readmeError = $state<string | null>(null);
+  /** Publisher avatars as data URLs; null once known to have none (or not cached, offline). */
+  avatars = $state<Record<string, string | null>>({});
+  private asked = new Set<string>();
 
-  /** Fetches the model card once per open repo; called when its tab is first shown. */
-  async loadReadme() {
-    const id = this.selected?.model.id;
-    if (!id || this.readme !== null || this.readmeLoading) return;
-    this.readmeLoading = true;
-    this.readmeError = null;
-    const res = await commands.llmHfReadme(id);
-    if (this.selected?.model.id !== id) return;
-    this.readmeLoading = false;
-    if (res.status === "ok") this.readme = res.data;
-    else this.readmeError = res.error;
+  /**
+   * Decision (privacy): `fetch` only for publishers of Hugging Face results, which the person
+   * already searched for. Airlock's own list reads the disk cache and never contacts the site.
+   */
+  avatar(name: string, fetch: boolean): string | null | undefined {
+    const key = `${name}:${fetch}`;
+    if (inTauri() && name && !this.asked.has(key) && !this.avatars[name]) {
+      this.asked.add(key);
+      void commands.llmHfAvatar(name, fetch).then((res) => {
+        if (res.status === "ok" && (res.data || this.avatars[name] === undefined)) this.avatars[name] = res.data;
+      });
+    }
+    return this.avatars[name];
+  }
+
+  /** Model card text per repo, so switching between models does not refetch it. */
+  readmes = $state<Record<string, Readme>>({});
+
+  /** Fetches a repo's model card once; a failed fetch is retried on the next call. */
+  async loadReadme(repo: string) {
+    const known = this.readmes[repo];
+    if (known && known.state !== "error") return;
+    this.readmes[repo] = { state: "loading" };
+    const res = await commands.llmHfReadme(repo);
+    this.readmes[repo] = res.status === "ok" ? { state: "ok", text: res.data } : { state: "error", message: res.error };
   }
 
   async open(model: HfModel) {
-    this.readme = null;
-    this.readmeLoading = false;
-    this.readmeError = null;
+    if (this.selected?.model.id === model.id && !this.repoError) return;
     this.selected = { model, files: [] };
     this.loadingRepo = true;
     this.repoError = null;
-    this.download = null;
     this.downloadError = null;
     const [repo, mem] = await Promise.all([commands.llmHfFiles(model.id), commands.llmSystemMemory()]);
+    if (this.selected?.model.id !== model.id) return; // another model was opened meanwhile
     this.loadingRepo = false;
     this.memory = mem;
     if (repo.status === "ok") this.selected = repo.data;
     else this.repoError = repo.error;
   }
 
-  close() {
-    this.selected = null;
-  }
-
   /** Downloads `file` (and its vision projector, if any); resolves true once the model is added. */
   async fetch(repo: string, file: HfFile, projector: HfFile | null): Promise<boolean> {
     this.downloadError = null;
     const total = file.size_bytes + (projector?.size_bytes ?? 0);
-    this.download = { phase: "downloading", downloaded: 0, total, bytesPerSecond: 0 };
+    this.download = { repo, phase: "downloading", downloaded: 0, total, bytesPerSecond: 0 };
     let cancelled = false;
     const channel = new Channel<DownloadEvent>();
     channel.onmessage = (e) => {
       if (e.type === "progress") {
         this.download = {
+          repo,
           phase: "downloading",
           downloaded: e.downloaded,
           total: e.total,

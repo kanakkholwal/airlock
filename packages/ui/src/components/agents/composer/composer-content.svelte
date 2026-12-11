@@ -1,13 +1,13 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import type {
 	Mention,
 	MentionChannel,
 	MentionPerson,
 	MentionTriggerConfig,
-} from "../../ui/mention-input/mention.js";
-import MentionInput from "../../ui/mention-input/mention-input.svelte";
+} from "#lib/components/ui/mention-input/mention.js";
+import MentionInput from "#lib/components/ui/mention-input/mention-input.svelte";
 import { insertAtCaret, pastedFiles, pastedText } from "./paste";
 import { composerState } from "./context";
 

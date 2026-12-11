@@ -94,7 +94,7 @@ impl RawModel {
     }
 }
 
-fn client() -> Result<reqwest::Client, String> {
+pub(super) fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .user_agent("Airlock/0.1")
         .timeout(Duration::from_secs(20))
@@ -111,14 +111,16 @@ fn license_from_tags(tags: &[String]) -> Option<String> {
 /// Decision (security): repo and file names are interpolated into URLs and file paths, so they
 /// are checked strictly instead of trusting whatever the webview sends.
 fn valid_repo(repo: &str) -> bool {
-    let part = |s: &str| {
-        !s.is_empty()
-            && s.len() <= 96
-            && !s.starts_with('.')
-            && s.chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-    };
-    matches!(repo.split_once('/'), Some((a, b)) if part(a) && part(b) && !b.contains('/'))
+    matches!(repo.split_once('/'), Some((a, b)) if valid_name(a) && valid_name(b) && !b.contains('/'))
+}
+
+/// One part of a repo id: a user, an organization or a model name.
+pub(super) fn valid_name(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 96
+        && !s.starts_with('.')
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }
 
 /// A single-file GGUF at the repo root. Sharded and nested files are not supported yet.

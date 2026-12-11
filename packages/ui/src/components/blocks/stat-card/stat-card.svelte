@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { ComponentProps, Snippet } from "svelte";
-import Card from "../../ui/card/card.svelte";
-import type { Datum } from "../../charts/chart/core.js";
-import { cn } from "../../../lib/cn.js";
+import Card from "#lib/components/ui/card/card.svelte";
+import type { Datum } from "#lib/components/charts/chart/core.js";
+import { cn } from "#lib/cn.js";
 import {
 	type StatCardChartKind,
 	type StatCardPositive,

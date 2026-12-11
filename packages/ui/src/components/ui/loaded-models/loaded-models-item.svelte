@@ -1,9 +1,9 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Badge from "../badge/badge.svelte";
-import Button from "../button/button.svelte";
-import { cn } from "../../../lib/cn.js";
-import Progress from "../progress/progress.svelte";
+import Badge from "#lib/components/ui/badge/badge.svelte";
+import Button from "#lib/components/ui/button/button.svelte";
+import { cn } from "#lib/cn.js";
+import Progress from "#lib/components/ui/progress/progress.svelte";
 import { LOADED_MODELS_ICONS } from "./icons";
 import { type LoadedModel, STATE_LABEL } from "./model";
 import { loadedModels } from "./variants";

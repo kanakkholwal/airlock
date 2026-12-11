@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type TraceVariant, trace } from "./variants";
 import { setTrace } from "./context";
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Button from "../../ui/button/button.svelte";
+import Button from "#lib/components/ui/button/button.svelte";
 import { getTranscriptRow } from "./context";
 
 /** Starts a failed job again. Renders only when a handler is given. */

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import CollapsibleContent from "../../ui/collapsible/collapsible-content.svelte";
-import { cn } from "../../../lib/cn.js";
+import CollapsibleContent from "#lib/components/ui/collapsible/collapsible-content.svelte";
+import { cn } from "#lib/cn.js";
 import { traceContext } from "./context";
 
 let { class: classProp, ...rest }: ComponentProps<typeof CollapsibleContent> = $props();

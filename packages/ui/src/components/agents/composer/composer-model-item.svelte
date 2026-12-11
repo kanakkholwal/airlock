@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import RadioGroupItem from "../../ui/radio-group/radio-group-item.svelte";
+import { cn } from "#lib/cn.js";
+import RadioGroupItem from "#lib/components/ui/radio-group/radio-group-item.svelte";
 import { composerState } from "./context";
 
 let { class: classProp, ...rest }: ComponentProps<typeof RadioGroupItem> = $props();

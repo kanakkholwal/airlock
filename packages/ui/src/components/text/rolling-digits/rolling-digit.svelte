@@ -1,6 +1,6 @@
 <script lang="ts">
 import { untrack } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { rollsUp } from "./format";
 import type { RollingDigitsDirection } from "./variants";
 

@@ -1,8 +1,8 @@
 <script lang="ts">
 import { AlertDialog as AlertDialogPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { dialogFrame } from "../dialog/variants.js";
-import { cn } from "../../../lib/cn.js";
+import { dialogFrame } from "#lib/components/ui/dialog/variants.js";
+import { cn } from "#lib/cn.js";
 import { getAlertDialog } from "./context";
 
 let { children, class: classProp }: { children?: Snippet; class?: string } = $props();

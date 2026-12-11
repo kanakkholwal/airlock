@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import RadioGroup from "../../ui/radio-group/radio-group.svelte";
+import { cn } from "#lib/cn.js";
+import RadioGroup from "#lib/components/ui/radio-group/radio-group.svelte";
 
 let {
 	value = $bindable(""),

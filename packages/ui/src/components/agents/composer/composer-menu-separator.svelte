@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import DropdownMenuSeparator from "../../ui/dropdown-menu/dropdown-menu-separator.svelte";
+import DropdownMenuSeparator from "#lib/components/ui/dropdown-menu/dropdown-menu-separator.svelte";
 
 let props: ComponentProps<typeof DropdownMenuSeparator> = $props();
 </script>

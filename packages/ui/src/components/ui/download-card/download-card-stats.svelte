@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
-import TextTransition from "../../text/text-transition/text-transition.svelte";
+import { cn } from "#lib/cn.js";
+import TextTransition from "#lib/components/text/text-transition/text-transition.svelte";
 import { downloadDetail, downloadPhase } from "./format";
 import { downloadCard } from "./variants";
 import { getDownloadCard } from "./context";

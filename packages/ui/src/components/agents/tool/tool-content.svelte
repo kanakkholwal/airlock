@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { toolContext } from "./context";
 
 let { class: classProp, children }: { class?: string; children: Snippet } = $props();

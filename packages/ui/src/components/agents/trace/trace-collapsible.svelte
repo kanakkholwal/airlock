@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import Collapsible from "../../ui/collapsible/collapsible.svelte";
-import { cn } from "../../../lib/cn.js";
+import Collapsible from "#lib/components/ui/collapsible/collapsible.svelte";
+import { cn } from "#lib/cn.js";
 import { traceContext } from "./context";
 
 /** A line that opens its detail; bind `open`, or leave it to the trigger. */

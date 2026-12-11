@@ -1,12 +1,12 @@
 <script lang="ts">
-import Button from "../button/button.svelte";
-import Empty from "../empty/empty.svelte";
-import EmptyContent from "../empty/empty-content.svelte";
-import EmptyDescription from "../empty/empty-description.svelte";
-import EmptyHeader from "../empty/empty-header.svelte";
-import EmptyMedia from "../empty/empty-media.svelte";
-import EmptyTitle from "../empty/empty-title.svelte";
-import type { EmptyLayout, EmptySize, EmptyVariant } from "../empty/variants.js";
+import Button from "#lib/components/ui/button/button.svelte";
+import Empty from "#lib/components/ui/empty/empty.svelte";
+import EmptyContent from "#lib/components/ui/empty/empty-content.svelte";
+import EmptyDescription from "#lib/components/ui/empty/empty-description.svelte";
+import EmptyHeader from "#lib/components/ui/empty/empty-header.svelte";
+import EmptyMedia from "#lib/components/ui/empty/empty-media.svelte";
+import EmptyTitle from "#lib/components/ui/empty/empty-title.svelte";
+import type { EmptyLayout, EmptySize, EmptyVariant } from "#lib/components/ui/empty/variants.js";
 import { ERROR_BOUNDARY_LABELS, type ErrorBoundaryLabels, errorMessage } from "./core";
 
 let {

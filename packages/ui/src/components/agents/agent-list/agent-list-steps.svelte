@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLOlAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { agentListState } from "./context";
 
 let { class: classProp, children, ...rest }: HTMLOlAttributes = $props();

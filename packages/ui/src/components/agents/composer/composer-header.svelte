@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import Attachments from "../attachment/attachments.svelte";
-import { cn } from "../../../lib/cn.js";
+import Attachments from "#lib/components/agents/attachment/attachments.svelte";
+import { cn } from "#lib/cn.js";
 import type { ComposerAttachmentData } from "./variants";
 import ComposerAttachment from "./composer-attachment.svelte";
 import { composerState } from "./context";

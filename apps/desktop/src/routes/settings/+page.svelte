@@ -3,7 +3,9 @@
   import { open as pickFolder } from "@tauri-apps/plugin-dialog";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { onMount } from "svelte";
-  import { CpuIcon, DangerTriangleIcon, EyeClosedIcon, FolderIcon, InfoCircleIcon, MicrophoneIcon, MonitorIcon, MoonIcon, PaletteIcon, PowerIcon, SettingsIcon, ShieldCheckIcon, Sun2Icon, WidgetIcon } from "@solar-icons/svelte/linear";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import { AltArrowLeftIcon, ChatRoundLineIcon, CloudIcon, CpuBoltIcon, CpuIcon, DangerTriangleIcon, EyeClosedIcon, FolderIcon, InfoCircleIcon, MicrophoneIcon, MonitorIcon, MoonIcon, PaletteIcon, PowerIcon, SettingsIcon, ShieldCheckIcon, Sun2Icon, WidgetIcon } from "@solar-icons/svelte/linear";
   import { commands, type Theme } from "../../bindings";
   import { APP_URL } from "#lib/app-info.js";
   import { inTauri } from "#lib/env.js";
@@ -13,9 +15,9 @@
   import type { ModelUnloadTimeout } from "../../bindings";
   import type { Accelerator } from "#lib/memory-policy.js";
   import { withThemeReveal } from "#lib/theme.js";
-  import PageHeader from "#lib/components/app/page-header.svelte";
-  import PageScroll from "#lib/components/app/page-scroll.svelte";
+  import { setInsetSurface } from "#lib/components/app/surface.js";
   import AssistantSettings from "#lib/components/app/assistant-settings.svelte";
+  import EngineSettings from "#lib/components/app/engine-settings.svelte";
   import ConnectionsSettings from "#lib/components/app/connections-settings.svelte";
   import WebSettings from "#lib/components/app/web-settings.svelte";
   import SettingRow from "#lib/components/app/setting-row.svelte";
@@ -26,11 +28,13 @@
   import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
   import { Switch } from "@airlock/ui/components/ui/switch/index.js";
-  import { Tabs, TabsList, TabsTrigger } from "@airlock/ui/components/ui/tabs/index.js";
+  import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
   import { ToggleGroup, ToggleGroupItem } from "@airlock/ui/components/ui/toggle-group/index.js";
 
   let version = $state("");
-  let tab = $state("general");
+  // The tab lives in the URL, so other screens can link straight to Engine or Connections.
+  const tab = $derived(page.url.searchParams.get("tab") ?? "general");
+  const setTab = (v: string) => void goto(`?tab=${v}`, { replace: true });
 
   onMount(() => {
     void general.load();
@@ -44,13 +48,19 @@
     if (typeof dir === "string") await llm.setFolder(kind, dir);
   }
 
+  // Decision (product): same list and pane as Models, so the app has one way to browse. Each
+  // section says in a few words what it holds, so nobody opens all six to find one switch.
   const sections = [
-    { id: "general", label: "General", icon: SettingsIcon },
-    { id: "assistant", label: "Assistant", icon: ShieldCheckIcon },
-    { id: "connections", label: "Connections", icon: ShieldCheckIcon },
-    { id: "privacy", label: "Privacy", icon: ShieldCheckIcon },
-    { id: "storage", label: "Storage", icon: FolderIcon },
+    { id: "general", label: "General", hint: "Theme, startup and memory", icon: SettingsIcon },
+    { id: "assistant", label: "Assistant", hint: "How it answers and searches", icon: ChatRoundLineIcon },
+    { id: "engine", label: "Engine", hint: "How local models run", icon: CpuBoltIcon },
+    { id: "connections", label: "Connections", hint: "Cloud accounts", icon: CloudIcon },
+    { id: "privacy", label: "Privacy", hint: "What leaves this computer", icon: ShieldCheckIcon },
+    { id: "storage", label: "Storage", hint: "Where files are kept", icon: FolderIcon },
   ];
+  const picked = $derived(sections.some((x) => x.id === page.url.searchParams.get("tab")));
+  const current = $derived(sections.find((x) => x.id === tab) ?? sections[0]);
+  setInsetSurface();
 
   // Decision (product): this list is the product. Everything that can leave the computer is
   // named here, with when and where to, so "private" is something you can check.
@@ -105,9 +115,40 @@
   );
 </script>
 
-<PageScroll>
-  <main class="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-8 px-6 py-12">
-    <PageHeader title="Settings" />
+<div class="@container flex h-full flex-col bg-(--sidebar)">
+  <header class="flex h-12 shrink-0 items-center px-5">
+    <h1 class="text-base font-semibold">Settings</h1>
+  </header>
+
+  <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-3 px-3 pb-3 @3xl:grid-cols-[minmax(14rem,17rem)_minmax(0,1fr)]">
+    <nav class="min-h-0 flex-col gap-1 px-1 pt-1 {picked ? 'hidden @3xl:flex' : 'flex'}" aria-label="Settings sections">
+      {#each sections as s (s.id)}
+        <button
+          type="button"
+          aria-current={current.id === s.id ? "page" : undefined}
+          onclick={() => setTab(s.id)}
+          class="flex w-full min-w-0 items-center gap-3 rounded-xl px-2.5 py-2 text-start outline-none transition-colors duration-150 hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-background dark:aria-[current=page]:bg-card"
+        >
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.06] text-muted-foreground"><s.icon size={16} /></span>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="truncate text-sm font-medium">{s.label}</span>
+            <span class="truncate text-xs text-muted-foreground">{s.hint}</span>
+          </span>
+        </button>
+      {/each}
+    </nav>
+
+    <section class="min-h-0 flex-col overflow-hidden rounded-2xl bg-background dark:bg-card {picked ? 'flex' : 'hidden @3xl:flex'}" aria-label={current.label}>
+      {#key current.id}
+      <ScrollArea maxHeight="100%" scrollbar="hover" class="min-h-0 flex-1">
+  <main class="flex max-w-3xl flex-col gap-8 px-6 pt-5 pb-8">
+    <div class="flex flex-col gap-1">
+      <Button size="sm" variant="ghost" class="-ms-2 mb-1 w-fit gap-1 @3xl:hidden" onclick={() => goto("/settings", { replace: true })}>
+        <AltArrowLeftIcon size={16} />All settings
+      </Button>
+      <h2 class="text-lg font-semibold tracking-[-0.01em]">{current.label}</h2>
+      <p class="text-sm text-muted-foreground">{current.hint}</p>
+    </div>
 
     {#if !inTauri()}
       <Alert variant="info"><InfoCircleIcon size={18} />
@@ -124,16 +165,9 @@
     {#if !general.loaded}
       <SettingsSkeleton groups={2} rows={3} />
     {:else}
-      <Tabs bind:value={tab} variant="segment" class="self-center">
-        <TabsList>
-          {#each sections as s (s.id)}
-            <TabsTrigger value={s.id}>{s.label}</TabsTrigger>
-          {/each}
-        </TabsList>
-      </Tabs>
 
           {#if tab === "general"}
-<SettingsGroup id="general" icon={SettingsIcon} title="General">
+<SettingsGroup id="general" icon={PaletteIcon} title="Appearance and startup">
             <SettingRow icon={PaletteIcon} title="Theme">
               <ToggleGroup
                 label="Theme"
@@ -191,7 +225,7 @@
       bind:value={() => memory.speechUnload, (v) => void memory.setSpeechUnload(v as ModelUnloadTimeout)}
     >
       <SelectTrigger class="w-52">
-        <span class="truncate">{speechUnloadOptions.find((o) => o.value === memory.speechUnload)?.label}</span>
+        <span class="truncate">{speechUnloadOptions.find((o) => o.value === memory.speechUnload)?.label ?? "Choose when"}</span>
       </SelectTrigger>
       <SelectContent align="end">
         {#each speechUnloadOptions as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}
@@ -225,11 +259,14 @@
 <AssistantSettings />
 <WebSettings />
 {/if}
+{#if tab === "engine"}
+<EngineSettings />
+{/if}
 {#if tab === "connections"}
 <ConnectionsSettings />
 {/if}
 {#if tab === "privacy"}
-<SettingsGroup id="privacy" icon={ShieldCheckIcon} title="Privacy">
+<SettingsGroup id="privacy">
             {#each boundary as item (item.title)}
               <SettingRow title={item.title} description={item.detail}>
                 <Badge variant={item.badge === "Never leaves" ? "success" : "secondary"}>{item.badge}</Badge>
@@ -250,11 +287,7 @@
 
           {/if}
 {#if tab === "storage"}
-<SettingsGroup
-            id="storage"
-            icon={FolderIcon}
-            title="Storage"
-          >
+<SettingsGroup id="storage">
             {#each folders as row (row.kind)}
               <SettingRow title={row.title} description={row.path}>
                 <div class="flex gap-2">
@@ -289,4 +322,8 @@
 {/if}
     {/if}
   </main>
-</PageScroll>
+      </ScrollArea>
+      {/key}
+    </section>
+  </div>
+</div>

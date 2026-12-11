@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import type { EmptyLayout, EmptySize, EmptyVariant } from "../empty/variants.js";
+import type { EmptyLayout, EmptySize, EmptyVariant } from "#lib/components/ui/empty/variants.js";
 import type { ErrorBoundaryLabels } from "./core";
 import ErrorBoundaryFallback from "./error-boundary-fallback.svelte";
 

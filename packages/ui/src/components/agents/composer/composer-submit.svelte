@@ -1,7 +1,7 @@
 <script lang="ts">
-import Button from "../../ui/button/button.svelte";
-import { cn } from "../../../lib/cn.js";
-import Spinner from "../../ui/spinner/spinner.svelte";
+import Button from "#lib/components/ui/button/button.svelte";
+import { cn } from "#lib/cn.js";
+import Spinner from "#lib/components/ui/spinner/spinner.svelte";
 import { submitMode } from "./variants";
 import { composerState } from "./context";
 

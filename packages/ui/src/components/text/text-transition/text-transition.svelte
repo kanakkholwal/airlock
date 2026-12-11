@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { TEXT_TRANSITION_PRESETS, type TextTransitionPreset } from "./presets";
 import { type TextTransitionVariant, textTransition } from "./variants";
 

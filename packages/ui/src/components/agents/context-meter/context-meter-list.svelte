@@ -1,6 +1,6 @@
 <script lang="ts">
-import Button from "../../ui/button/button.svelte";
-import { cn } from "../../../lib/cn.js";
+import Button from "#lib/components/ui/button/button.svelte";
+import { cn } from "#lib/cn.js";
 import { CONTEXT_METER_ICONS, formatTokens, segmentColor } from "./variants";
 import { contextMeterState } from "./context";
 

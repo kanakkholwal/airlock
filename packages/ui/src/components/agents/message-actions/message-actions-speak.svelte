@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { MESSAGE_ICONS } from "./icons";
 import { messageActionsState } from "./context";
 

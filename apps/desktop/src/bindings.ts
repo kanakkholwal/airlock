@@ -803,6 +803,19 @@ async llmHfReadme(repo: string) : Promise<Result<string, string>> {
 }
 },
 /**
+ * A publisher's avatar as a data URL, cached in `<app data>/avatars`. Decision (privacy): with
+ * `fetch` false (models shown without contacting Hugging Face) only the disk cache is read.
+ * Data URLs keep the CSP closed to remote images. Failures are not cached; "no avatar" is.
+ */
+async llmHfAvatar(name: string, fetch: boolean) : Promise<Result<string | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("llm_hf_avatar", { name, fetch }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Downloads one GGUF (and optionally its vision projector) into the imported-models folder,
  * verified against the checksums Hugging Face publishes, and records where it came from.
  */
@@ -2171,7 +2184,11 @@ sha256: string | null } } |
  * in a shared cache. Nothing to download.
  */
 "Local"
-export type ModelStatus = { id: string; name: string; description: string; size_bytes: number; license: string; license_url: string | null; recommended: boolean; tags: string[]; vision: boolean; imported: boolean; speed: number | null; intelligence: number | null; max_context: number | null; 
+export type ModelStatus = { id: string; name: string; description: string; size_bytes: number; license: string; license_url: string | null; 
+/**
+ * Hugging Face repo the file came from, for its README.
+ */
+repo: string | null; recommended: boolean; tags: string[]; vision: boolean; imported: boolean; speed: number | null; intelligence: number | null; max_context: number | null; 
 /**
  * Estimated memory to run it at the current settings, rounded up to whole GB.
  */
@@ -2294,6 +2311,7 @@ oauth?: OAuthDef | null;
  * Models the provider only serves on a paid plan.
  */
 paid_models?: string[] }
+export type ProviderInfo = { id: string; name: string; note: string; signup: string; local: boolean; keyless: boolean; can_search: boolean; can_read: boolean; has_key: boolean }
 export type Recipe = { steps: Step[] }
 /**
  * Recording phase events for windows that follow along (onboarding's Try it).
@@ -2585,6 +2603,16 @@ export type VadBackend = "silero" | "earshot"
  * A preset voice a speech model ships with.
  */
 export type VoiceOption = { id: string; name: string }
+/**
+ * Which provider searches and which reads pages. `auto` is Firecrawl Local; `connection:<id>`
+ * reads through a linked Cloudflare account; anything else is a provider id.
+ */
+export type WebSettings = { search: string; read: string }
+export type WebStatus = { settings: WebSettings; providers: ProviderInfo[]; 
+/**
+ * Firecrawl Local is serving right now (it starts on the first web call).
+ */
+local_running: boolean }
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 export type WireMessage = { role: string; content: string; 
 /**
@@ -2612,18 +2640,6 @@ type __EventObj__<T> = {
 		? (payload?: T) => ReturnType<typeof TAURI_API_EVENT.emit>
 		: (payload: T) => ReturnType<typeof TAURI_API_EVENT.emit>;
 };
-
-export type ProviderInfo = { id: string; name: string; note: string; signup: string; local: boolean; keyless: boolean; can_search: boolean; can_read: boolean; has_key: boolean }
-/**
- * Which provider searches and which reads pages. `auto` is Firecrawl Local; `connection:<id>`
- * reads through a linked Cloudflare account; anything else is a provider id.
- */
-export type WebSettings = { search: string; read: string }
-export type WebStatus = { settings: WebSettings; providers: ProviderInfo[]; 
-/**
- * Firecrawl Local is serving right now (it starts on the first web call).
- */
-local_running: boolean }
 
 export type Result<T, E> =
 	| { status: "ok"; data: T }

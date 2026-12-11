@@ -1,5 +1,5 @@
 import { type CurveFactory, area as d3Area } from "d3-shape";
-import { type Datum, type PathPoint, toDate } from "../chart/core.js";
+import { type Datum, type PathPoint, toDate } from "#lib/components/charts/chart/core.js";
 
 export interface Band {
 	top: PathPoint[];

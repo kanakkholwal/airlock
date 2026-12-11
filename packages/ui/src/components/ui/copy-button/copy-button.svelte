@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLButtonAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 
 let {
 	text,

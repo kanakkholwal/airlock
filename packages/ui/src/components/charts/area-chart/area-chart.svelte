@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import TimeSeriesChart from "../chart/time-series-chart.svelte";
+import TimeSeriesChart from "#lib/components/charts/chart/time-series-chart.svelte";
 import { setStack } from "./context";
 
 let {

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { formatArgs } from "./approval-core";
 import Section from "./approval-gate-section.svelte";
 import { approvalGateState } from "./context";

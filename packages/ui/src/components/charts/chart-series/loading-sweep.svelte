@@ -2,15 +2,15 @@
 
 <script lang="ts">
 import { type CurveFactory, area as d3Area } from "d3-shape";
-import { linePath } from "../chart/core.js";
+import { linePath } from "#lib/components/charts/chart/core.js";
 import {
 	CHART_EASE_CSS,
 	type Playback,
 	prefersReducedMotion,
 	tween,
-} from "../chart/motion.js";
-import { useCartesian } from "../chart/context.js";
-import { cn } from "../../../lib/cn.js";
+} from "#lib/components/charts/chart/motion.js";
+import { useCartesian } from "#lib/components/charts/chart/context.js";
+import { cn } from "#lib/cn.js";
 import { SWEEP_CYCLE, SWEEP_EXIT, skeletonHeights, sweepStops } from "./core";
 import { seriesLoading } from "./variants";
 import { createLoadingMode, silhouette } from "./loading-mode.svelte";

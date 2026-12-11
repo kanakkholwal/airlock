@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import CopyButton from "../copy-button/copy-button.svelte";
+import CopyButton from "#lib/components/ui/copy-button/copy-button.svelte";
 
 let {
 	value,

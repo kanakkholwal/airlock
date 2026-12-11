@@ -1,4 +1,4 @@
-import { parseShortcut } from "../../../lib/shortcut-keys.js";
+import { parseShortcut } from "#lib/shortcut-keys.js";
 
 export type ShortcutBinding = {
 	id: string;

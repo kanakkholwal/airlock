@@ -1,11 +1,11 @@
 <script lang="ts">
 import type { HTMLFormAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import {
 	type Mention,
 	type MentionValue,
 	syncMentions,
-} from "../../ui/mention-input/mention.js";
+} from "#lib/components/ui/mention-input/mention.js";
 import type { ComposerPasteFormat } from "./paste";
 import {
 	type ComposerSize,

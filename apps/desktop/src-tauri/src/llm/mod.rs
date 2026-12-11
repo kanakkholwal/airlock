@@ -6,5 +6,6 @@ pub mod download;
 pub mod engine;
 pub mod engines;
 pub mod hf;
+pub mod hf_avatar;
 pub mod models;
 pub mod paths;

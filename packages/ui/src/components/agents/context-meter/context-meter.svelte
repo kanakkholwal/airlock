@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type ContextMeterVariant, type ContextSegment, contextMeter } from "./variants";
 import { setContextMeter } from "./context";
 

@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
-import { transitionMs } from "../../../lib/motion.js";
+import { cn } from "#lib/cn.js";
+import { transitionMs } from "#lib/motion.js";
 import { ATTACHMENT_LABELS, type AttachmentLabels } from "./labels";
 import {
 	type AttachmentKind,

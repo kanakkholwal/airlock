@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Component } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import Toggle from "../../ui/toggle/toggle.svelte";
+import { cn } from "#lib/cn.js";
+import Toggle from "#lib/components/ui/toggle/toggle.svelte";
 import { seriesColor } from "./core";
 import { type ChartLegendAlign, chartLegend } from "./variants";
 import { useChart } from "./context";

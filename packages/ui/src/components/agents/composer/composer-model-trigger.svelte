@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps, Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import PopoverTrigger from "../../ui/popover/popover-trigger.svelte";
+import { cn } from "#lib/cn.js";
+import PopoverTrigger from "#lib/components/ui/popover/popover-trigger.svelte";
 import { composerState } from "./context";
 
 let {

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import {
 	isApplePlatform,
 	joinCaps,
@@ -7,7 +7,7 @@ import {
 	parseShortcut,
 	shortcutBlocked,
 	shortcutOwner,
-} from "../../../lib/shortcut-keys.js";
+} from "#lib/shortcut-keys.js";
 import { type ShortcutSize, type ShortcutVariant, shortcutCap } from "./variants";
 
 let {

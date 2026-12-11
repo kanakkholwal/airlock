@@ -1,4 +1,4 @@
-import type { ProgressTone } from "../progress/variants.js";
+import type { ProgressTone } from "#lib/components/ui/progress/variants.js";
 import type { LoadedModelState } from "./variants";
 
 export type LoadedModelMeasurement = {

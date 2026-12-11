@@ -1,7 +1,7 @@
 <script lang="ts">
 import { AlertDialog as AlertDialogPrimitive } from "bits-ui";
-import { button } from "../button/variants.js";
-import { cn } from "../../../lib/cn.js";
+import { button } from "#lib/components/ui/button/variants.js";
+import { cn } from "#lib/cn.js";
 
 let { class: classProp, ...rest }: AlertDialogPrimitive.CancelProps = $props();
 </script>

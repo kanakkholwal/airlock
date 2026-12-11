@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLOlAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { stepState } from "./format";
 import { DOWNLOAD_ACTION_GLYPH } from "./icons";
 import { downloadCard, downloadStep, downloadStepLabel } from "./variants";

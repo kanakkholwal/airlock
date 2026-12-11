@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Collapsible from "../../ui/collapsible/collapsible.svelte";
-import CollapsibleContent from "../../ui/collapsible/collapsible-content.svelte";
-import CollapsibleTrigger from "../../ui/collapsible/collapsible-trigger.svelte";
+import Collapsible from "#lib/components/ui/collapsible/collapsible.svelte";
+import CollapsibleContent from "#lib/components/ui/collapsible/collapsible-content.svelte";
+import CollapsibleTrigger from "#lib/components/ui/collapsible/collapsible-trigger.svelte";
 import { reasoningExtras } from "./variants";
 
 let {

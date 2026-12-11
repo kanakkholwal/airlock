@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type ChartSelectionEdge, chartSelection } from "./variants";
 import { usePlot } from "./context";
 

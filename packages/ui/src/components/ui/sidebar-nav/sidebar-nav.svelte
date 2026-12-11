@@ -1,14 +1,14 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Avatar from "../avatar/avatar.svelte";
-import AvatarFallback from "../avatar/avatar-fallback.svelte";
-import AvatarImage from "../avatar/avatar-image.svelte";
-import DropdownMenu from "../dropdown-menu/dropdown-menu.svelte";
-import DropdownMenuContent from "../dropdown-menu/dropdown-menu-content.svelte";
-import DropdownMenuItem from "../dropdown-menu/dropdown-menu-item.svelte";
-import DropdownMenuSeparator from "../dropdown-menu/dropdown-menu-separator.svelte";
-import DropdownMenuTrigger from "../dropdown-menu/dropdown-menu-trigger.svelte";
-import { cn } from "../../../lib/cn.js";
+import Avatar from "#lib/components/ui/avatar/avatar.svelte";
+import AvatarFallback from "#lib/components/ui/avatar/avatar-fallback.svelte";
+import AvatarImage from "#lib/components/ui/avatar/avatar-image.svelte";
+import DropdownMenu from "#lib/components/ui/dropdown-menu/dropdown-menu.svelte";
+import DropdownMenuContent from "#lib/components/ui/dropdown-menu/dropdown-menu-content.svelte";
+import DropdownMenuItem from "#lib/components/ui/dropdown-menu/dropdown-menu-item.svelte";
+import DropdownMenuSeparator from "#lib/components/ui/dropdown-menu/dropdown-menu-separator.svelte";
+import DropdownMenuTrigger from "#lib/components/ui/dropdown-menu/dropdown-menu-trigger.svelte";
+import { cn } from "#lib/cn.js";
 import { SIDEBAR_NAV_LABELS, type SidebarNavLabels } from "./labels";
 import { type SidebarNavSize, sidebarNav } from "./variants";
 import type {

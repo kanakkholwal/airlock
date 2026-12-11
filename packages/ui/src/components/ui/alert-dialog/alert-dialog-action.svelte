@@ -1,7 +1,7 @@
 <script lang="ts">
 import { AlertDialog as AlertDialogPrimitive } from "bits-ui";
-import { type ButtonVariant, button } from "../button/variants.js";
-import { cn } from "../../../lib/cn.js";
+import { type ButtonVariant, button } from "#lib/components/ui/button/variants.js";
+import { cn } from "#lib/cn.js";
 
 let {
 	class: classProp,

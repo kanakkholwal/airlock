@@ -1,11 +1,11 @@
 <script lang="ts">
 import { type Snippet, tick, untrack } from "svelte";
-import Avatar from "../avatar/avatar.svelte";
-import AvatarFallback from "../avatar/avatar-fallback.svelte";
-import AvatarImage from "../avatar/avatar-image.svelte";
-import { cn } from "../../../lib/cn.js";
-import Popover from "../popover/popover.svelte";
-import PopoverContent from "../popover/popover-content.svelte";
+import Avatar from "#lib/components/ui/avatar/avatar.svelte";
+import AvatarFallback from "#lib/components/ui/avatar/avatar-fallback.svelte";
+import AvatarImage from "#lib/components/ui/avatar/avatar-image.svelte";
+import { cn } from "#lib/cn.js";
+import Popover from "#lib/components/ui/popover/popover.svelte";
+import PopoverContent from "#lib/components/ui/popover/popover-content.svelte";
 import {
 	EMPTY_MENTIONS,
 	findTrigger,

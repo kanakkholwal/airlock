@@ -12,7 +12,9 @@ export const inputGroup = tv({
 		],
 		text: "flex items-center gap-2 text-muted-foreground [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none",
 		control:
-			"h-full min-w-0 flex-1 rounded-none border-0 text-[length:inherit] md:text-[length:inherit] bg-transparent shadow-none ring-0 hover:border-0 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0",
+			"h-full min-w-0 flex-1 rounded-none border-0 text-[length:inherit] md:text-[length:inherit] bg-transparent shadow-none ring-0 hover:border-0 hover:shadow-none focus-visible:border-0 focus-visible:shadow-none focus-visible:ring-0 aria-invalid:border-0 aria-invalid:shadow-none aria-invalid:ring-0 aria-invalid:hover:shadow-none aria-invalid:focus-visible:shadow-none disabled:bg-transparent disabled:hover:shadow-none",
+		// The group draws every edge (rest, hover, focus, invalid); the inner Input draws none, or its
+		// square corners show through the group's rounded ones.
 		textarea: "resize-none py-2.5",
 		button: "flex items-center gap-2 shadow-none",
 	},

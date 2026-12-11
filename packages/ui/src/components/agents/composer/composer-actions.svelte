@@ -1,10 +1,10 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { button } from "../../ui/button/variants.js";
-import DropdownMenu from "../../ui/dropdown-menu/dropdown-menu.svelte";
-import DropdownMenuContent from "../../ui/dropdown-menu/dropdown-menu-content.svelte";
-import DropdownMenuTrigger from "../../ui/dropdown-menu/dropdown-menu-trigger.svelte";
-import { cn } from "../../../lib/cn.js";
+import { button } from "#lib/components/ui/button/variants.js";
+import DropdownMenu from "#lib/components/ui/dropdown-menu/dropdown-menu.svelte";
+import DropdownMenuContent from "#lib/components/ui/dropdown-menu/dropdown-menu-content.svelte";
+import DropdownMenuTrigger from "#lib/components/ui/dropdown-menu/dropdown-menu-trigger.svelte";
+import { cn } from "#lib/cn.js";
 import { composerState } from "./context";
 
 let {

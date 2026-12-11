@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { codeLines, innerCode } from "./lines";
 import CodeBlockLine from "./code-block-line.svelte";
 import { codeBlockContext } from "./context";

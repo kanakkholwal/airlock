@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Button from "../../ui/button/button.svelte";
-import { cn } from "../../../lib/cn.js";
+import Button from "#lib/components/ui/button/button.svelte";
+import { cn } from "#lib/cn.js";
 import { IMAGE_GENERATION_ICONS } from "./variants";
 import { imageGenerationState } from "./context";
 

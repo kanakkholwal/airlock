@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { reasoningExtras } from "./variants";
 
 let { children, class: classProp }: { children?: Snippet; class?: string } = $props();

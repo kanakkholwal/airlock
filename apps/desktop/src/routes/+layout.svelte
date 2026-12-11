@@ -11,7 +11,6 @@
   import { installUiUnlock, unlockPage } from "#lib/unlock-ui.js";
   import AppHeader from "#lib/components/app/app-header.svelte";
   import AppSidebar from "#lib/components/app/app-sidebar.svelte";
-  import LoadedModels from "#lib/components/app/loaded-models.svelte";
   import { ErrorBoundary } from "@airlock/ui/components/ui/error-boundary/index.js";
   import { Toaster } from "@airlock/ui/components/ui/toast/index.js";
   import { TooltipProvider } from "@airlock/ui/components/ui/tooltip/index.js";
@@ -54,10 +53,6 @@
 <div class="flex h-dvh bg-background text-foreground">
   <AppSidebar />
   <div class="relative flex min-w-0 flex-1 flex-col">
-    <!-- The chat header carries it inline so the row aligns; other pages pin it top right. -->
-    {#if page.url.pathname !== "/"}
-      <div class="absolute top-1.5 right-4 z-20"><LoadedModels /></div>
-    {/if}
     {#if page.url.pathname === "/"}
       <AppHeader />
     {/if}

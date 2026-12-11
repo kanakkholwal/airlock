@@ -1,6 +1,6 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
-import RollingDigits from "../../text/rolling-digits/rolling-digits.svelte";
+import { cn } from "#lib/cn.js";
+import RollingDigits from "#lib/components/text/rolling-digits/rolling-digits.svelte";
 import { agentListState } from "./context";
 
 let {

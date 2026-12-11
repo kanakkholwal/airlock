@@ -1,7 +1,7 @@
 <script lang="ts">
 import { untrack } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import Markdown from "../../ui/markdown/markdown.svelte";
+import { cn } from "#lib/cn.js";
+import Markdown from "#lib/components/ui/markdown/markdown.svelte";
 import { plainTextOf, type StreamingToken, tokensOf, WORD_DELAY } from "./variants";
 import { streamingTextState } from "./context";
 

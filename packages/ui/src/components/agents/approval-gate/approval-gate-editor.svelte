@@ -1,6 +1,6 @@
 <script lang="ts">
 import { tick, untrack } from "svelte";
-import Button from "../../ui/button/button.svelte";
+import Button from "#lib/components/ui/button/button.svelte";
 import { type ApprovalArgs, formatArgs, parseArgs } from "./approval-core";
 import Section from "./approval-gate-section.svelte";
 import { approvalGateState } from "./context";

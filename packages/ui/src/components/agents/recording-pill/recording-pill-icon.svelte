@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { RECORDING_PILL_ICONS } from "./timer";
 import { recordingPill } from "./variants";
 import { getRecordingPill } from "./context";

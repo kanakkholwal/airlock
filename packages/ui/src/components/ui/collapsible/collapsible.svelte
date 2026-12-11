@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 
 let {
 	children,

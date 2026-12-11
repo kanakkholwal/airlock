@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import PopoverContent from "../popover/popover-content.svelte";
+import { cn } from "#lib/cn.js";
+import PopoverContent from "#lib/components/ui/popover/popover-content.svelte";
 import { loadedModels } from "./variants";
 import { getLoadedModels } from "./context";
 

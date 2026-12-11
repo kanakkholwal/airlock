@@ -1,5 +1,5 @@
 <script lang="ts">
-import FileDiff from "../../ui/file-diff/file-diff.svelte";
+import FileDiff from "#lib/components/ui/file-diff/file-diff.svelte";
 import { approvalGateState } from "./context";
 
 let { class: classProp }: { class?: string } = $props();

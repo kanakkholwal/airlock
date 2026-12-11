@@ -1,5 +1,5 @@
 import { getContext, setContext } from "svelte";
-import type { Datum } from "../../charts/chart/core.js";
+import type { Datum } from "#lib/components/charts/chart/core.js";
 import type {
 	StatCardChartKind,
 	StatCardPositive,

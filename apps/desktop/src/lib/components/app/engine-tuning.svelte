@@ -6,6 +6,7 @@
   import { Switch } from "@airlock/ui/components/ui/switch/index.js";
   import { ToggleGroup, ToggleGroupItem } from "@airlock/ui/components/ui/toggle-group/index.js";
   import { llm } from "#lib/llm.svelte.js";
+  import { groupFill } from "#lib/components/app/surface.js";
   import type { Tuning } from "../../../bindings";
 
   type NumberKey = "gpu_layers" | "context" | "threads" | "batch" | "experts_on_cpu" | "expert_cache_mib";
@@ -24,6 +25,7 @@
   ];
 
   const t = $derived(llm.tuning);
+  const fill = groupFill();
 
   function setMode(n: (typeof numbers)[number], mode: string) {
     if (mode === "auto") void llm.setTuning({ [n.key]: null } as Partial<Tuning>);
@@ -34,7 +36,7 @@
   }
 </script>
 
-<Collapsible class="rounded-2xl bg-card px-3">
+<Collapsible class="rounded-2xl {fill}">
   <CollapsibleTrigger class="py-3.5">
     <span class="min-w-0 flex-1 text-left">
       <span class="block text-sm font-medium">Advanced</span>

@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { codeBlockContext } from "./context";
 
 /** Buttons at the header's end, or floating over the code when placed directly in CodeBlock. */

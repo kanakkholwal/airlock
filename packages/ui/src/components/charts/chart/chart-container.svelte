@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { createFormatters } from "./core";
 import { type ChartAspect, chart } from "./variants";
 import ChartStyle from "./chart-style.svelte";

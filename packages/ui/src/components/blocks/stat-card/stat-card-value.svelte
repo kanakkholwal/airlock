@@ -1,9 +1,9 @@
 <script lang="ts">
 import { untrack } from "svelte";
-import { toDate } from "../../charts/chart/core.js";
-import { cn } from "../../../lib/cn.js";
-import RollingDigits from "../../text/rolling-digits/rolling-digits.svelte";
-import Skeleton from "../../ui/skeleton/skeleton.svelte";
+import { toDate } from "#lib/components/charts/chart/core.js";
+import { cn } from "#lib/cn.js";
+import RollingDigits from "#lib/components/text/rolling-digits/rolling-digits.svelte";
+import Skeleton from "#lib/components/ui/skeleton/skeleton.svelte";
 import { statCardState } from "./context";
 
 let { class: classProp }: { class?: string } = $props();

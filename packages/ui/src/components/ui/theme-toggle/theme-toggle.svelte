@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import { flushSync } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { ensureRevealStyle, runThemeReveal, supportsViewTransition } from "./reveal";
 import {
 	type ThemeToggleStart,

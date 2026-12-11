@@ -28,6 +28,8 @@ pub struct ModelStatus {
     pub size_bytes: u64,
     pub license: String,
     pub license_url: Option<String>,
+    /// Hugging Face repo the file came from, for its README.
+    pub repo: Option<String>,
     pub recommended: bool,
     pub tags: Vec<String>,
     pub vision: bool,
@@ -182,6 +184,7 @@ fn imported_models(dir: &Path, tuning: &super::engine::Tuning) -> Vec<ModelStatu
                     .map(str::to_string)
                     .unwrap_or_else(|| "Unknown, check the source".into()),
                 license_url: repo.map(|r| format!("https://huggingface.co/{r}")),
+                repo: repo.map(str::to_string),
                 recommended: false,
                 tags: vec![],
                 vision: note["projector"].is_string(),
@@ -255,6 +258,7 @@ pub fn llm_catalog(app: AppHandle) -> Result<Vec<ModelStatus>, String> {
             size_bytes: e.total_bytes(),
             license: e.license.into(),
             license_url: Some(e.license_url.into()),
+            repo: Some(e.model.repo.into()),
             recommended: e.recommended,
             tags: e.tags.iter().map(|t| t.to_string()).collect(),
             vision: e.projector.is_some(),

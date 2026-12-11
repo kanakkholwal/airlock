@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import type { ActivePoint } from "./core";
 import { CHART_SPRING, Spring } from "./motion";
 import { chartTooltip } from "./variants";

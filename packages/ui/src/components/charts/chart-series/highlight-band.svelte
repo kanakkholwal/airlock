@@ -1,9 +1,9 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-import { CHART_SPRING, Spring } from "../chart/motion.js";
-import { useActivePoint, usePlot } from "../chart/context.js";
-import { cn } from "../../../lib/cn.js";
+import { CHART_SPRING, Spring } from "#lib/components/charts/chart/motion.js";
+import { useActivePoint, usePlot } from "#lib/components/charts/chart/context.js";
+import { cn } from "#lib/cn.js";
 import { highlightBounds } from "./core";
 
 let {

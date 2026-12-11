@@ -2,10 +2,10 @@
 
 <script lang="ts">
 import { untrack } from "svelte";
-import { linePath, seriesVisibleInPhase } from "../chart/core.js";
-import { useActivePoint, useChart, usePlot } from "../chart/context.js";
-import { splitAtBaseline } from "../chart-series/core.js";
-import { cn } from "../../../lib/cn.js";
+import { linePath, seriesVisibleInPhase } from "#lib/components/charts/chart/core.js";
+import { useActivePoint, useChart, usePlot } from "#lib/components/charts/chart/context.js";
+import { splitAtBaseline } from "#lib/components/charts/chart-series/core.js";
+import { cn } from "#lib/cn.js";
 import {
 	LINE_CURVES,
 	type LineCurve,

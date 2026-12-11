@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Popover from "../popover/popover.svelte";
+import Popover from "#lib/components/ui/popover/popover.svelte";
 import { isLoaded, type LoadedModel } from "./model";
 import type { LoadedModelsVariant } from "./variants";
 import { setLoadedModels } from "./context";

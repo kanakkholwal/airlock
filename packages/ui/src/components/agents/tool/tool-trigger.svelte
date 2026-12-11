@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { TOOL_ICONS, TOOL_STATUS_TEXT, type ToolKind, type ToolState } from "./variants";
 import { toolContext } from "./context";
 

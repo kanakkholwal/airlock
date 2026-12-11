@@ -1,4 +1,4 @@
-import { pillStyle, pressedBox } from "../../../lib/pill.js";
+import { pillStyle, pressedBox } from "#lib/pill.js";
 
 /**
  * Keeps `indicator` over the pressed item: it follows pressed-state changes and resizes, and only

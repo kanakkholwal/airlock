@@ -1,6 +1,6 @@
 <script lang="ts">
 import { type Snippet, untrack } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import {
 	type ApprovalRequest,
 	isResolved,

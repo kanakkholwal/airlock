@@ -1,6 +1,6 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
-import Progress from "../progress/progress.svelte";
+import { cn } from "#lib/cn.js";
+import Progress from "#lib/components/ui/progress/progress.svelte";
 import { downloadCard } from "./variants";
 import { getDownloadCard } from "./context";
 

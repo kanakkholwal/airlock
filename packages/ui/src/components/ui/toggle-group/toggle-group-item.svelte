@@ -1,7 +1,7 @@
 <script lang="ts">
 import { ToggleGroup as ToggleGroupPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { getToggleGroup } from "./context";
 import { toggleGroup } from "./variants";
 

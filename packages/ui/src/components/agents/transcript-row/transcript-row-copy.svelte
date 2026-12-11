@@ -1,5 +1,5 @@
 <script lang="ts">
-import CopyButton from "../../ui/copy-button/copy-button.svelte";
+import CopyButton from "#lib/components/ui/copy-button/copy-button.svelte";
 import { getTranscriptRow } from "./context";
 
 /** Copies the text; for history entries and finished jobs. */

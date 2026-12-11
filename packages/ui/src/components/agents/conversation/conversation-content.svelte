@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import { untrack } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import ScrollArea from "../../ui/scroll-area/scroll-area.svelte";
+import { cn } from "#lib/cn.js";
+import ScrollArea from "#lib/components/ui/scroll-area/scroll-area.svelte";
 import { getConversation } from "./context";
 
 let {

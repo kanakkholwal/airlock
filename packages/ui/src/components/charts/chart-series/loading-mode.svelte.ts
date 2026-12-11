@@ -1,4 +1,4 @@
-import type { ChartPhase } from "../chart/core.js";
+import type { ChartPhase } from "#lib/components/charts/chart/core.js";
 
 /** Loops while loading; once status flips it exits from its current progress, then unmounts. */
 export function createLoadingMode(phase: () => ChartPhase) {

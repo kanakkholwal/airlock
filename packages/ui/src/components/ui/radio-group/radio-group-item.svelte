@@ -1,7 +1,7 @@
 <script lang="ts">
 import { RadioGroup as RadioGroupPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { radioGroup } from "./variants";
 import { getRadioGroupItemContext } from "./context";
 

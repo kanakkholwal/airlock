@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { meterLevel } from "./timer";
 import { BAR_WEIGHTS, type RecordingPillShape, recordingPill } from "./variants";
 import { getRecordingPill } from "./context";

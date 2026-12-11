@@ -2,10 +2,10 @@
 
 <script lang="ts">
 import type { CurveFactory } from "d3-shape";
-import { fadeStops, linePath } from "../chart/core.js";
-import { type Playback, prefersReducedMotion, tween } from "../chart/motion.js";
-import { useCartesian } from "../chart/context.js";
-import { cn } from "../../../lib/cn.js";
+import { fadeStops, linePath } from "#lib/components/charts/chart/core.js";
+import { type Playback, prefersReducedMotion, tween } from "#lib/components/charts/chart/motion.js";
+import { useCartesian } from "#lib/components/charts/chart/context.js";
+import { cn } from "#lib/cn.js";
 import {
 	PULSE_CLIP_PAD,
 	PULSE_CYCLE,

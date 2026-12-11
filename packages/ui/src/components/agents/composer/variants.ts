@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import type { AttachmentKind, AttachmentStatus } from "../attachment/variants.js";
+import type { AttachmentKind, AttachmentStatus } from "#lib/components/agents/attachment/variants.js";
 
 export const composer = tv({
 	slots: {

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import Button from "../../ui/button/button.svelte";
-import { cn } from "../../../lib/cn.js";
+import Button from "#lib/components/ui/button/button.svelte";
+import { cn } from "#lib/cn.js";
 import { getConversation } from "./context";
 
 let {

@@ -1,4 +1,4 @@
-import type { Datum } from "../chart/core.js";
+import type { Datum } from "#lib/components/charts/chart/core.js";
 
 /** The pulse clip overhangs the plot so round caps at the edges are not cut. */
 export const PULSE_CLIP_PAD = 10;

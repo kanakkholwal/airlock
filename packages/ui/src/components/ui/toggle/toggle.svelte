@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Toggle as TogglePrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type ToggleSize, type ToggleVariant, toggleButton } from "./variants";
 
 let {

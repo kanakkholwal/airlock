@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Tabs as TabsPrimitive } from "bits-ui";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import {
 	setTabs,
 	type TabsOrientation,

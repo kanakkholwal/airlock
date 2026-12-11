@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Slider as SliderPrimitive } from "bits-ui";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import {
 	sliderLayout,
 	sliderRulerOffset,

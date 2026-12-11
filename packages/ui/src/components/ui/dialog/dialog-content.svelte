@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Dialog as DialogPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { dialogFrame, dialogWidth } from "./variants";
 import { getDialog } from "./context";
 

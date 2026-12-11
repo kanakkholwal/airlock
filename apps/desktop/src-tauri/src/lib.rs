@@ -834,6 +834,7 @@ pub fn run(cli_args: CliArgs) {
             llm::hf::llm_hf_search,
             llm::hf::llm_hf_files,
             llm::hf::llm_hf_readme,
+            llm::hf_avatar::llm_hf_avatar,
             llm::hf::llm_hf_download,
             llm::commands::llm_get_residency,
             llm::commands::llm_set_residency,

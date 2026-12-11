@@ -12,20 +12,20 @@ import {
 	seriesPoints,
 	seriesVisibleInPhase,
 	toDate,
-} from "../chart/core.js";
-import { CHART_DURATION, tween } from "../chart/motion.js";
-import { useActivePoint, useChart, usePlot } from "../chart/context.js";
-import DashTail from "../chart-series/dash-tail.svelte";
-import HighlightBand from "../chart-series/highlight-band.svelte";
-import LoadingPulse from "../chart-series/loading-pulse.svelte";
-import LoadingSweep from "../chart-series/loading-sweep.svelte";
-import SeriesMarkers from "../chart-series/series-markers.svelte";
-import TerminalMarker from "../chart-series/terminal-marker.svelte";
+} from "#lib/components/charts/chart/core.js";
+import { CHART_DURATION, tween } from "#lib/components/charts/chart/motion.js";
+import { useActivePoint, useChart, usePlot } from "#lib/components/charts/chart/context.js";
+import DashTail from "#lib/components/charts/chart-series/dash-tail.svelte";
+import HighlightBand from "#lib/components/charts/chart-series/highlight-band.svelte";
+import LoadingPulse from "#lib/components/charts/chart-series/loading-pulse.svelte";
+import LoadingSweep from "#lib/components/charts/chart-series/loading-sweep.svelte";
+import SeriesMarkers from "#lib/components/charts/chart-series/series-markers.svelte";
+import TerminalMarker from "#lib/components/charts/chart-series/terminal-marker.svelte";
 import type {
 	SeriesLoadingStyle,
 	SeriesMarkerAppearance,
-} from "../chart-series/variants.js";
-import { cn } from "../../../lib/cn.js";
+} from "#lib/components/charts/chart-series/variants.js";
+import { cn } from "#lib/cn.js";
 import { LINE_CURVES, type LineCurve, type LineVariant, line } from "./variants";
 
 let {

@@ -77,7 +77,7 @@
         meta: m.needs_paid ? "Paid plan" : m.tools ? "Uses tools" : undefined,
       })),
       empty: "No chat models on this account.",
-      action: { label: "All models on this account", href: `/models?tab=${c.id}` },
+      action: { label: "All models on this account", href: `/models?account=${c.id}` },
     })),
   ]);
   const pickerValue = $derived<SwitcherValue | null>(

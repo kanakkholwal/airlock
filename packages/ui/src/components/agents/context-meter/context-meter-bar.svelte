@@ -1,9 +1,9 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
-import Tooltip from "../../ui/tooltip/tooltip.svelte";
-import TooltipContent from "../../ui/tooltip/tooltip-content.svelte";
-import TooltipProvider from "../../ui/tooltip/tooltip-provider.svelte";
-import TooltipTrigger from "../../ui/tooltip/tooltip-trigger.svelte";
+import { cn } from "#lib/cn.js";
+import Tooltip from "#lib/components/ui/tooltip/tooltip.svelte";
+import TooltipContent from "#lib/components/ui/tooltip/tooltip-content.svelte";
+import TooltipProvider from "#lib/components/ui/tooltip/tooltip-provider.svelte";
+import TooltipTrigger from "#lib/components/ui/tooltip/tooltip-trigger.svelte";
 import { formatTokens, segmentColor } from "./variants";
 import { contextMeterState } from "./context";
 

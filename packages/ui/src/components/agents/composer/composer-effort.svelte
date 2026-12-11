@@ -1,6 +1,6 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
-import Slider from "../../ui/slider/slider.svelte";
+import { cn } from "#lib/cn.js";
+import Slider from "#lib/components/ui/slider/slider.svelte";
 import { composerState } from "./context";
 
 /** A notched slider for how hard the model thinks. */

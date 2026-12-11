@@ -1,8 +1,8 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-import { useChart, usePlot } from "../chart/context.js";
-import { cn } from "../../../lib/cn.js";
+import { useChart, usePlot } from "#lib/components/charts/chart/context.js";
+import { cn } from "#lib/cn.js";
 
 let {
 	dataKey,

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps } from "svelte";
-import DropdownMenuLabel from "../../ui/dropdown-menu/dropdown-menu-label.svelte";
-import { cn } from "../../../lib/cn.js";
+import DropdownMenuLabel from "#lib/components/ui/dropdown-menu/dropdown-menu-label.svelte";
+import { cn } from "#lib/cn.js";
 import { composerState } from "./context";
 
 let { class: classProp, ...rest }: ComponentProps<typeof DropdownMenuLabel> = $props();

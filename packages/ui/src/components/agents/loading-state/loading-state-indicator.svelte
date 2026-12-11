@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { LOADING_PATTERNS } from "./variants";
 import { loadingStateState } from "./context";
 

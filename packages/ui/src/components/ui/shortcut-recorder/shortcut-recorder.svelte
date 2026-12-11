@@ -1,9 +1,9 @@
 <script lang="ts">
 import { untrack } from "svelte";
-import Button from "../button/button.svelte";
-import { cn } from "../../../lib/cn.js";
-import { isApplePlatform, parseShortcut } from "../../../lib/shortcut-keys.js";
-import { shortcutCap } from "../shortcut/variants.js";
+import Button from "#lib/components/ui/button/button.svelte";
+import { cn } from "#lib/cn.js";
+import { isApplePlatform, parseShortcut } from "#lib/shortcut-keys.js";
+import { shortcutCap } from "#lib/components/ui/shortcut/variants.js";
 import {
 	comboFromEvent,
 	comboKey,

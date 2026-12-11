@@ -1,5 +1,5 @@
 import { getContext, hasContext, setContext } from "svelte";
-import type { MentionValue } from "../../ui/mention-input/mention.js";
+import type { MentionValue } from "#lib/components/ui/mention-input/mention.js";
 import type { ComposerPasteFormat } from "./paste";
 import type { ComposerSize, ComposerStatus, composer } from "./variants";
 

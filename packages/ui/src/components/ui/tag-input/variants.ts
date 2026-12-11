@@ -1,6 +1,6 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import type { BadgeSize } from "../badge/variants.js";
-import { fieldGroup, fieldText } from "../../../lib/control.js";
+import type { BadgeSize } from "#lib/components/ui/badge/variants.js";
+import { fieldGroup, fieldText } from "#lib/control.js";
 
 /** The same chip field as MultiSelect: Badge chips that pop in, one ring for the whole field. */
 export const tagInput = tv({

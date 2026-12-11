@@ -1,8 +1,8 @@
 <script lang="ts">
 import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
-import { menu } from "../../../lib/menu.js";
+import { cn } from "#lib/cn.js";
+import { menu } from "#lib/menu.js";
 
 let {
 	class: classProp,

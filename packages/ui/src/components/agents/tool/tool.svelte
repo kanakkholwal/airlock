@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
 import { type Snippet, untrack } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type ToolState, type ToolVariant, tool } from "./variants";
 import { setToolContext } from "./context";
 

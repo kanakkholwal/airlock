@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
 import { type Snippet, untrack } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type ReasoningVariant, reasoning } from "./variants";
 import { type ActiveStep, setReasoningContext } from "./context";
 

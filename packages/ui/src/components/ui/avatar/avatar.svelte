@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Avatar as AvatarPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type AvatarShape, type AvatarSize, avatar } from "./variants";
 import { setAvatar } from "./context";
 

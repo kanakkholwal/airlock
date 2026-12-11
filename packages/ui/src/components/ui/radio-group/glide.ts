@@ -1,4 +1,4 @@
-import { offsetBox, pillStyle } from "../../../lib/pill.js";
+import { offsetBox, pillStyle } from "#lib/pill.js";
 
 const CHECKED = '[data-checked], [data-state="checked"]';
 

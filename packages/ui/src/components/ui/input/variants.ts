@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { controlSize, fieldFocus, fieldFrame, fieldText } from "../../../lib/control.js";
+import { controlSize, fieldFocus, fieldFrame, fieldText } from "#lib/control.js";
 
 export const input = tv({
 	base: [

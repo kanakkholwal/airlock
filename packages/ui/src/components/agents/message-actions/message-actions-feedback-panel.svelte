@@ -1,10 +1,10 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Button from "../../ui/button/button.svelte";
-import Input from "../../ui/input/input.svelte";
-import { cn } from "../../../lib/cn.js";
-import ToggleGroup from "../../ui/toggle-group/toggle-group.svelte";
-import ToggleGroupItem from "../../ui/toggle-group/toggle-group-item.svelte";
+import Button from "#lib/components/ui/button/button.svelte";
+import Input from "#lib/components/ui/input/input.svelte";
+import { cn } from "#lib/cn.js";
+import ToggleGroup from "#lib/components/ui/toggle-group/toggle-group.svelte";
+import ToggleGroupItem from "#lib/components/ui/toggle-group/toggle-group-item.svelte";
 import { MESSAGE_ICONS } from "./icons";
 import { messageActionsState } from "./context";
 

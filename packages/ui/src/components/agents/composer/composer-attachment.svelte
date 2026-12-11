@@ -1,11 +1,11 @@
 <script lang="ts">
-import Attachment from "../attachment/attachment.svelte";
-import AttachmentContent from "../attachment/attachment-content.svelte";
-import AttachmentMeta from "../attachment/attachment-meta.svelte";
-import AttachmentName from "../attachment/attachment-name.svelte";
-import AttachmentOpen from "../attachment/attachment-open.svelte";
-import AttachmentPreview from "../attachment/attachment-preview.svelte";
-import AttachmentRemove from "../attachment/attachment-remove.svelte";
+import Attachment from "#lib/components/agents/attachment/attachment.svelte";
+import AttachmentContent from "#lib/components/agents/attachment/attachment-content.svelte";
+import AttachmentMeta from "#lib/components/agents/attachment/attachment-meta.svelte";
+import AttachmentName from "#lib/components/agents/attachment/attachment-name.svelte";
+import AttachmentOpen from "#lib/components/agents/attachment/attachment-open.svelte";
+import AttachmentPreview from "#lib/components/agents/attachment/attachment-preview.svelte";
+import AttachmentRemove from "#lib/components/agents/attachment/attachment-remove.svelte";
 import { attachmentStatus, type ComposerAttachmentData } from "./variants";
 
 let {

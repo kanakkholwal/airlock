@@ -5,14 +5,15 @@
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { exit } from "@tauri-apps/plugin-process";
   import {
+    BoltIcon,
     ChartIcon,
     ChatLineIcon,
-    ClockCircleIcon,
     FolderWithFilesIcon,
     CpuIcon,
     FolderOpenIcon,
     GlobalIcon,
     HistoryIcon,
+    MagnifierIcon,
     MenuDotsIcon,
     MicrophoneIcon,
     PenNewSquareIcon,
@@ -37,6 +38,7 @@
     DropdownMenuTrigger,
   } from "@airlock/ui/components/ui/dropdown-menu/index.js";
   import { Input } from "@airlock/ui/components/ui/input/index.js";
+  import { InputGroup, InputGroupAddon, InputGroupInput } from "@airlock/ui/components/ui/input-group/index.js";
   import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
   import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
 
@@ -49,6 +51,11 @@
 
   let collapsed = $state(typeof localStorage !== "undefined" && localStorage.getItem(STORAGE_KEY) === "1");
   let query = $state("");
+  let searching = $state(false);
+  function closeSearch() {
+    query = "";
+    searching = false;
+  }
   let renamingId = $state<number | null>(null);
   let renameText = $state("");
   let deleting = $state<{ id: number; title: string } | null>(null);
@@ -59,12 +66,20 @@
     localStorage.setItem(STORAGE_KEY, collapsed ? "1" : "0");
   }
 
-  const nav = [
+  // Decision (product): grouped by how often they are used, by spacing alone: things you do,
+  // things you check, and one-time setup pinned above the status. The model status lives only
+  // in the footer, so it is said once, in one wording, on every screen.
+  type NavItem = { href: string; label: string; icon: import("svelte").Snippet };
+  const work: NavItem[] = [
     { href: "/dictation", label: "Dictation", icon: dictationIcon },
     { href: "/library", label: "Library", icon: libraryIcon },
     { href: "/automations", label: "Automations", icon: automationsIcon },
+  ];
+  const review: NavItem[] = [
     { href: "/runs", label: "Activity", icon: activityIcon },
     { href: "/usage", label: "Usage", icon: usageIcon },
+  ];
+  const setup: NavItem[] = [
     { href: "/models", label: "Models", icon: modelsIcon },
     { href: "/settings", label: "Settings", icon: settingsIcon },
   ];
@@ -112,10 +127,11 @@
     deleteOpen = true;
   }
 
-  // The logo menu is gone; what it held now lives next to the status, where leaving the app
-  // belongs. Closing the window does not quit (the app lives in the tray), so Quit is here.
+  // Chats are content, so their titles read a step stronger than the nav.
+  const chatRow = row.replace("text-muted-foreground", "text-foreground/80");
+  // Closing the window does not quit (the app lives in the tray), so Quit sits in the footer menu.
   const row =
-    "flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-sm text-muted-foreground outline-none transition-colors duration-100 hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-foreground/[0.09] data-[active=true]:font-medium data-[active=true]:text-foreground";
+    "flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-sm text-muted-foreground outline-none transition-colors duration-100 hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-background data-[active=true]:font-medium data-[active=true]:text-foreground dark:data-[active=true]:bg-card";
 </script>
 
 <svelte:window
@@ -128,9 +144,23 @@
   }}
 />
 
+{#snippet navLink(item: NavItem)}
+  <a
+    href={item.href}
+    class={row}
+    data-active={page.url.pathname === item.href}
+    aria-current={page.url.pathname === item.href ? "page" : undefined}
+    aria-label={item.label}
+    title={collapsed ? item.label : undefined}
+  >
+    <span class="flex size-5 shrink-0 items-center justify-center">{@render item.icon()}</span>
+    {#if !collapsed}<span class="truncate">{item.label}</span>{/if}
+  </a>
+{/snippet}
+
 {#snippet dictationIcon()}<MicrophoneIcon size={18} />{/snippet}
 {#snippet libraryIcon()}<FolderWithFilesIcon size={18} />{/snippet}
-{#snippet automationsIcon()}<ClockCircleIcon size={18} />{/snippet}
+{#snippet automationsIcon()}<BoltIcon size={18} />{/snippet}
 {#snippet activityIcon()}<HistoryIcon size={18} />{/snippet}
 {#snippet usageIcon()}<ChartIcon size={18} />{/snippet}
 {#snippet modelsIcon()}<CpuIcon size={18} />{/snippet}
@@ -163,23 +193,17 @@
       {#if !collapsed}<span class="truncate">New chat</span>{/if}
     </button>
 
-    {#each nav as item (item.href)}
-      <a
-        href={item.href}
-        class={row}
-        data-active={page.url.pathname === item.href}
-        aria-current={page.url.pathname === item.href ? "page" : undefined}
-        aria-label={item.label}
-        title={collapsed ? item.label : undefined}
-      >
-        <span class="flex size-5 shrink-0 items-center justify-center">{@render item.icon()}</span>
-        {#if !collapsed}<span class="truncate">{item.label}</span>{/if}
-      </a>
-    {/each}
+    {#each work as item (item.href)}{@render navLink(item)}{/each}
+  </div>
+  <div class="flex flex-col gap-0.5 px-2 pt-3">
+    {#each review as item (item.href)}{@render navLink(item)}{/each}
   </div>
 
   {#if collapsed}
-    <div class="mt-auto flex flex-col items-center gap-1 px-2 pb-3">
+    <div class="mt-auto flex flex-col gap-0.5 px-2 pb-1">
+      {#each setup as item (item.href)}{@render navLink(item)}{/each}
+    </div>
+    <div class="flex flex-col items-center gap-1 px-2 pb-3">
       <Button variant="ghost" size="icon-sm" aria-label="Expand sidebar" onclick={toggle}>
         <SidebarMinimalisticIcon size={18} />
       </Button>
@@ -189,15 +213,35 @@
     </div>
   {:else}
     <div class="mt-4 flex min-h-0 flex-1 flex-col">
-      <div class="flex items-center justify-between px-5 pb-1">
-        <h2 class="text-xs font-medium text-muted-foreground">Chats</h2>
+      <!-- Search opens in place of the heading, so the list never carries an idle box. -->
+      <div class="flex h-8 items-center gap-1 ps-4 pe-2">
+        {#if searching}
+          <InputGroup size="sm" class="-ms-2 bg-foreground/[0.05] shadow-none hover:bg-foreground/[0.07] hover:shadow-none">
+            <InputGroupAddon><MagnifierIcon size={14} /></InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              placeholder="Search chats"
+              aria-label="Search chats"
+              autofocus
+              bind:value={query}
+              onkeydown={(e: KeyboardEvent) => {
+                if (e.key === "Escape") closeSearch();
+              }}
+              onblur={() => {
+                if (!query.trim()) closeSearch();
+              }}
+              class="[&::-webkit-search-cancel-button]:appearance-none"
+            />
+          </InputGroup>
+        {:else}
+          <h2 class="flex-1 text-xs font-medium text-muted-foreground">Chats</h2>
+          {#if chat.conversations.length >= SEARCH_FROM}
+            <Button variant="ghost" size="icon-xs" aria-label="Search chats" title="Search chats" onclick={() => (searching = true)}>
+              <MagnifierIcon size={14} />
+            </Button>
+          {/if}
+        {/if}
       </div>
-
-      {#if chat.conversations.length >= SEARCH_FROM}
-        <div class="px-3 pb-2">
-          <Input class="h-8" placeholder="Search chats" aria-label="Search chats" bind:value={query} />
-        </div>
-      {/if}
 
       <!-- A direct flex child, so the list shrinks and the footer below can never be pushed out. -->
       <ScrollArea maxHeight="100%" scrollbar="hover" class="mx-2 min-h-0 flex-1">
@@ -209,16 +253,23 @@
               {/each}
             </div>
           {:else if chat.conversations.length === 0}
-            <div class="flex items-start gap-2.5 px-3 pt-2 text-sm text-muted-foreground">
-              <ChatLineIcon size={18} class="mt-0.5 shrink-0" />
-              <p class="text-pretty">Your chats show up here. Ask something to start one.</p>
+            <div class="mx-1 mt-1 flex flex-col items-start gap-2 rounded-xl bg-foreground/[0.04] p-3">
+              <span class="flex size-7 items-center justify-center rounded-lg bg-background text-muted-foreground dark:bg-card"><ChatLineIcon size={16} /></span>
+              <div>
+                <p class="text-sm font-medium">No chats yet</p>
+                <p class="text-xs text-muted-foreground text-pretty">Everything you ask stays on this computer and lands here.</p>
+              </div>
+              <Button size="sm" variant="secondary" class="gap-1.5" onclick={newChat}><PenNewSquareIcon size={14} />Start a chat</Button>
             </div>
           {:else if groups.length === 0}
-            <p class="px-3 pt-2 text-sm text-muted-foreground">No chats match "{query}".</p>
+            <div class="flex flex-col items-start gap-1 px-2 pt-2">
+              <p class="text-sm text-muted-foreground">No chats match “{query}”.</p>
+              <button type="button" class="rounded text-xs text-primary hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" onclick={closeSearch}>Clear search</button>
+            </div>
           {:else}
             {#each groups as group (group.label)}
               <section class="pb-2">
-                <h3 class="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground/80">{group.label}</h3>
+                <h3 class="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground">{group.label}</h3>
                 <ul class="flex flex-col gap-0.5">
                   {#each group.items as c (c.id)}
                     <li class="group/chat relative">
@@ -237,7 +288,7 @@
                       {:else}
                         <button
                           type="button"
-                          class="{row} pr-9"
+                          class="{chatRow} pr-9"
                           data-active={onChat && chat.conversationId === c.id}
                           title={c.title}
                           onclick={() => openChat(c.id)}
@@ -271,6 +322,9 @@
         </div>
       </ScrollArea>
 
+      <div class="flex shrink-0 flex-col gap-0.5 px-2 pt-2">
+        {#each setup as item (item.href)}{@render navLink(item)}{/each}
+      </div>
       <div class="flex shrink-0 items-center gap-1 p-2">
         <a
           href="/models"
@@ -310,7 +364,7 @@
     title={collapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
     tabindex="-1"
     onclick={toggle}
-    class="absolute inset-y-0 right-0 z-10 w-2 outline-none focus-visible:ring-2 focus-visible:ring-ring after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-transparent after:transition-colors after:duration-100 hover:after:bg-foreground/20 {collapsed ? 'cursor-e-resize' : 'cursor-w-resize'}"
+    class="absolute inset-y-0 right-0 z-10 w-2 outline-none focus-visible:ring-2 focus-visible:ring-ring after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-transparent after:transition-colors after:duration-100 hover:after:bg-foreground/20 cursor-pointer"
   ></button>
 </aside>
 

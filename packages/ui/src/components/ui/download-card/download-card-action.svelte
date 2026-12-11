@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Button from "../button/button.svelte";
-import { cn } from "../../../lib/cn.js";
+import Button from "#lib/components/ui/button/button.svelte";
+import { cn } from "#lib/cn.js";
 
 /** The quiet button Pause, Cancel and Retry share: an icon alone, or text when children are given. */
 let {

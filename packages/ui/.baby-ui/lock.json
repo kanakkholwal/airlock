@@ -295,6 +295,29 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/button-group.json": {
+			"name": "button-group",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-11T17:32:11.358Z",
+			"itemHash": "86d28fa0d7e9ed40e17e2f24cacf1fcb8308f57208a4e499b1877ce8754be0eb",
+			"files": {
+				"src/components/ui/button-group/button-group-separator.svelte": "1f5fc601edddc787843ee4e8eae19263f78bda2c5a47285d6901b7c0f550aefb",
+				"src/components/ui/button-group/button-group-text.svelte": "9ee971328da4f77190c77d168d89782fb0eedfbc9998ebaa69bd2a5e490a53f4",
+				"src/components/ui/button-group/button-group.svelte": "4fd34e57d1db21a718e58316756fcfd60576b78a08d86a7180826f64e3aaa344",
+				"src/components/ui/button-group/index.ts": "f31c3ae33f239130013288e638e64e83fa37b0bfdf2c1a69f22d616fcca42fc8",
+				"src/components/ui/button-group/variants.ts": "a552d9897eef8d127024fe3f78abef89e76912ff8eebcdef8792c2ed147ea4b5"
+			},
+			"dependencies": [
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/separator.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/button.json": {
 			"name": "button",
 			"type": "registry:ui",
@@ -842,7 +865,7 @@
 			"name": "dropdown-menu",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.066Z",
+			"installedAt": "2026-12-11T17:32:11.359Z",
 			"itemHash": "9466cff582d38128ac2403fd794daa0e52f8a2442922eac2e87a5e596611c9a0",
 			"files": {
 				"src/components/ui/dropdown-menu/context.ts": "f03a4878db70e49eff858fa495225ba26fad5e9955856f5df121c01b4cb16d89",
@@ -858,6 +881,9 @@
 				"src/components/ui/dropdown-menu/dropdown-menu-trigger.svelte": "a5eee013901a7ffd016840cf24fb3c3812e870c732786f18dc6a4aa1c7813736",
 				"src/components/ui/dropdown-menu/dropdown-menu.svelte": "2fd25794b573adc2b093b7d500c04a32150a3a29e055075c297cd1ae895134a7",
 				"src/components/ui/dropdown-menu/index.ts": "9e521dcdc33efc3873ee166916d1acad1dc9676163d86c3708c47ac536af9cf3",
+				"src/lib/anchor.ts": "ee6a400672d75cf4c257a823108006ae666e45873e05add270d7cbad68e1283c",
+				"src/lib/anchored-surface.ts": "33bf88b24a91517d9c70beb51c0a97816198feebc54a9122e9e368f9f7013141",
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/dropdown-menu/context.ts": "f03a4878db70e49eff858fa495225ba26fad5e9955856f5df121c01b4cb16d89",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-checkbox-item.svelte": "5735f63e092ac08f53f788338f6e76734043c3f419e313332e93b3c7a3a29859",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-content.svelte": "15f0bc209862dedf712ad1761a0a97ad555f9cf6cf97db686d81ba1aedef87ff",
@@ -871,7 +897,7 @@
 				"src/lib/components/ui/dropdown-menu/dropdown-menu-trigger.svelte": "a5eee013901a7ffd016840cf24fb3c3812e870c732786f18dc6a4aa1c7813736",
 				"src/lib/components/ui/dropdown-menu/dropdown-menu.svelte": "2fd25794b573adc2b093b7d500c04a32150a3a29e055075c297cd1ae895134a7",
 				"src/lib/components/ui/dropdown-menu/index.ts": "9e521dcdc33efc3873ee166916d1acad1dc9676163d86c3708c47ac536af9cf3",
-				"src/lib/menu.ts": "ec4fef892fb4f9057969d24ef20b8d3850807251c897148e653e8a8bd0515f95"
+				"src/lib/menu.ts": "e319c7651954119f7325d50edb49da5676f2870f77865f76686aab794d17b7d5"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1071,7 +1097,7 @@
 			"name": "input",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.075Z",
+			"installedAt": "2026-12-11T17:55:00.577Z",
 			"itemHash": "2ff5082077331d250c94aed13015e14c9241417c0d7126d66cc5887e2174fa31",
 			"files": {
 				"src/components/ui/input/index.ts": "98c55aa4849c065bbd24aba83c9cd754c9f6b23e84333adec90d9214e5a7f708",
@@ -1081,7 +1107,7 @@
 				"src/lib/components/ui/input/index.ts": "98c55aa4849c065bbd24aba83c9cd754c9f6b23e84333adec90d9214e5a7f708",
 				"src/lib/components/ui/input/input.svelte": "6371fde2de39da2b95c8ef1bdfa6700710314e4e21014673e45cad406ab308e6",
 				"src/lib/components/ui/input/variants.ts": "af6537b48935f18a981f866b1299e098f6d505a63d82ce853234d79489c97e4e",
-				"src/lib/control.ts": "c549ced4d9eb20af1d1b0d73d8100916e435948150485b0a944e358ffaf7921b"
+				"src/lib/control.ts": "b8c7e34ebd67906f233ebf44ddc9b4136412f83cdf6ace71074824079088b27a"
 			},
 			"dependencies": [
 				"clsx",
@@ -1391,6 +1417,52 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/model-selector.json": {
+			"name": "model-selector",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-11T17:55:00.573Z",
+			"itemHash": "97bb2460fe55e184136976f3f463f1516085414df2ca83fd84eb65b69aaf8011",
+			"files": {
+				"src/components/agents/model-selector/context.ts": "921a5c0ffa1095181dd66fe9b7704b6ad89336f0c9459db8acc9e3b749c81e27",
+				"src/components/agents/model-selector/index.ts": "83c9e9e402a771b18e906dd25d6ed9e9780c6eafd026814e14840133eeb81a2e",
+				"src/components/agents/model-selector/model-selector-content.svelte": "fe170ba7af0c7f73e194f9172ad2db7cf1e7eaa08b49da41f1b67d6e8e343459",
+				"src/components/agents/model-selector/model-selector-effort.svelte": "66b10af005a3990aedc743653de3a59b349d7e9449a0aaf4c0cd23155ec08f8d",
+				"src/components/agents/model-selector/model-selector-empty.svelte": "67ad2cf25ce8f2ca303869a69387cdf1e6da728dd8e24e9142150e1dba590686",
+				"src/components/agents/model-selector/model-selector-group.svelte": "cca26a06e6ec4dc67f1648e23a6695fbb37ae1a653112b08c9f45927d9a12c65",
+				"src/components/agents/model-selector/model-selector-header.svelte": "f3a47453c87289e82717df05338171f0f6b53829f848f12934754d01e815fe3c",
+				"src/components/agents/model-selector/model-selector-item-description.svelte": "c978a296325c9945b3d42c387ab37a0e9fb5fcf38b76312130881a398d569b2c",
+				"src/components/agents/model-selector/model-selector-item-icon.svelte": "c4261e9fa630b3eb9c8850fd2b0adb018d8928bb7b3c185c4e7b6513988572c2",
+				"src/components/agents/model-selector/model-selector-item-name.svelte": "555c6713bfb87f039747f58bbe9ca737f19836a209c967ff3cdbcffe1efe41c1",
+				"src/components/agents/model-selector/model-selector-item-text.svelte": "4a16d6ad2ab47981747bdbb775e1ecefdca7d26d508a2ce037fc80dd536771f3",
+				"src/components/agents/model-selector/model-selector-item.svelte": "71e9a29b91c3178604a0a9a42b1ed856c14e668e13e142896cd36a92fc99993b",
+				"src/components/agents/model-selector/model-selector-label.svelte": "bcfce6ec23af1f6f72541d4357b31fa7baed244da68b3542302e7b8ddf6230e7",
+				"src/components/agents/model-selector/model-selector-list.svelte": "f33e8f3880bfa79e1ab22a09e40b900318250f9c395e4605316f832724dc437c",
+				"src/components/agents/model-selector/model-selector-more.svelte": "e773a9f7b3a83b160de33de310d1f3deda0fe8c5edb6c77b1446673f9dc3f25a",
+				"src/components/agents/model-selector/model-selector-pane.svelte": "27f5b44ac2f45d6a6cd1dc292444ba25adf8d6bfaab22430b7c7fdbd4bd9d80a",
+				"src/components/agents/model-selector/model-selector-provider.svelte": "d873378be4d091340612ee3892a33f38ae79301e20e16ad32ac1ed9db46d0b52",
+				"src/components/agents/model-selector/model-selector-providers.svelte": "4f86d87ec4d4855d5e0602e8185218475b129597a1578d4cf22d55e1dbe856af",
+				"src/components/agents/model-selector/model-selector-search.svelte": "4ad5ccd83a0a7f2c578597258ec2d5f431f55ccd8bbbd62c21fa695bc39ca5a9",
+				"src/components/agents/model-selector/model-selector-separator.svelte": "4bb3078bfe4d194fdb81427568292e101f4d748de767bbe155f039514c5dd5b4",
+				"src/components/agents/model-selector/model-selector-sub.svelte": "99b073a932b251ebced23f33e176b786e95c8449357408a5b04bfc764927473d",
+				"src/components/agents/model-selector/model-selector-trigger.svelte": "8114b12ea815786cd6b3d2fa104e4a2eef90b7811ab9e0cc8ec650b56ce37f7f",
+				"src/components/agents/model-selector/model-selector.svelte": "c518d9ad09505cb52da26d84575e2e8794caa73329bd61ee502f659ca3540ff7",
+				"src/components/agents/model-selector/selector.ts": "21e2901444c71f2132b2f3bb0f389ae35d444c674fbd0ed543d8029c8928cdd4",
+				"src/components/agents/model-selector/variants.ts": "a82f1639ad68841767be7b422e72344520e5a9320b23c691a1f53b092b49364b"
+			},
+			"dependencies": [
+				"bits-ui",
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/badge.json",
+				"https://baby-ui.pages.dev/svelte/r/popover.json",
+				"https://baby-ui.pages.dev/svelte/r/slider.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/number-input.json": {
 			"name": "number-input",
 			"type": "registry:ui",
@@ -1422,7 +1494,7 @@
 			"name": "popover",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.067Z",
+			"installedAt": "2026-12-11T17:55:00.576Z",
 			"itemHash": "ef1dae246a6ca6e51543601a343fa24b41f66b465797ca5ea0915bd8ace8968f",
 			"files": {
 				"src/components/ui/popover/index.ts": "2f185c26d2df7993849680667deac5b127a7f74e84cf463ebae5c28348795e16",
@@ -1431,7 +1503,7 @@
 				"src/components/ui/popover/popover.svelte": "7ee74576e29d179d424b55c646e22a8f1842dc0942a93e84bddffa5f1ecfa990",
 				"src/components/ui/popover/variants.ts": "7178cb84f611b53f89d86b64ffcb5ab44cea373ed449b73c092dda8ddca8549a",
 				"src/lib/anchor.ts": "ee6a400672d75cf4c257a823108006ae666e45873e05add270d7cbad68e1283c",
-				"src/lib/anchored-surface.ts": "2bf307cf25c9e8e9c122feec29ac64c74cbbe26ee623b57c469f097a96877357",
+				"src/lib/anchored-surface.ts": "33bf88b24a91517d9c70beb51c0a97816198feebc54a9122e9e368f9f7013141",
 				"src/lib/components/ui/popover/index.ts": "2f185c26d2df7993849680667deac5b127a7f74e84cf463ebae5c28348795e16",
 				"src/lib/components/ui/popover/popover-content.svelte": "492ff16dbf90e5fda14324a1a2cc5714f75e23d96736690ad8bc686d4074833e",
 				"src/lib/components/ui/popover/popover-trigger.svelte": "72bd857ad5e94251a61eac13a9e78731c29d44888422fda8a1158ec52805105c",
@@ -1654,7 +1726,7 @@
 			"name": "select",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.090Z",
+			"installedAt": "2026-12-11T18:18:10.354Z",
 			"itemHash": "b987f5831b83781a5e8ae20c3771d3e3f84b05f6fabf7442b4f0089f27dd6e68",
 			"files": {
 				"src/components/ui/select/context.ts": "c6a4ce1128050e044c8ec16afa6351fe35adab1c40a8e8e25bcb40cfa784fdd2",
@@ -1682,8 +1754,29 @@
 				"src/lib/components/ui/select/select-value.svelte": "373a65767d601e96232c6ca562d3d20413c4b2138a3007208ab8a98aca62c95e",
 				"src/lib/components/ui/select/select.svelte": "2a9027942cc79ba32c01d563ead8ffef5d2a52a4daa7d582ab78067511a18dc6",
 				"src/lib/components/ui/select/variants.ts": "43f943a8e1efcae72a6ffb0eb789e10f809c116369cfd883d0b8a40bb6ea75b1",
-				"src/lib/control.ts": "c549ced4d9eb20af1d1b0d73d8100916e435948150485b0a944e358ffaf7921b",
+				"src/lib/control.ts": "b8c7e34ebd67906f233ebf44ddc9b4136412f83cdf6ace71074824079088b27a",
 				"src/lib/menu.ts": "e319c7651954119f7325d50edb49da5676f2870f77865f76686aab794d17b7d5"
+			},
+			"dependencies": [
+				"bits-ui",
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/separator.json": {
+			"name": "separator",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-11T17:32:11.358Z",
+			"itemHash": "dcde9acb6b635a728ca9053a5d716453d2dec4628cc0095ee5e2e2d43a7decfe",
+			"files": {
+				"src/components/ui/separator/index.ts": "3a14bb767bc8bf29549a3b40898d16ef2b81c163b497cebb36ffbcf39256b755",
+				"src/components/ui/separator/separator.svelte": "ad733c9e859b4e7bd01fcec8713332f5c5a019732601870363c980703ba67ebf",
+				"src/components/ui/separator/variants.ts": "3f834a7c29421de70a64257a35ef9cc0476cb2014022550cbd27eb7e37830e90"
 			},
 			"dependencies": [
 				"bits-ui",
@@ -1888,6 +1981,35 @@
 				"tailwind-variants"
 			],
 			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/split-button.json": {
+			"name": "split-button",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-11T17:32:11.356Z",
+			"itemHash": "9d5a6c9305e2ca7f54dfa0c179d5f808317e6970149e4aaf85ca3139b0b05a4b",
+			"files": {
+				"src/components/ui/split-button/context.ts": "c07c4de4ddf0d13c2fd31a2bd13c912dd1f6165a345d525f384c84b5b8eeb93c",
+				"src/components/ui/split-button/index.ts": "4e4f6f614c1a5b3c93e825d85b4b5fc9fdc5d87798f78e2c466781f6632c4527",
+				"src/components/ui/split-button/split-button-action.svelte": "a6d288d365919f3ad555f7202c8ba9f2fe87d6fb5df6c731e9321d9c23e55e46",
+				"src/components/ui/split-button/split-button-content.svelte": "89422cbffa9fe1d2ba6b2f16f9dcc333878ae19ebb807c0697cfc2d12c3f87c4",
+				"src/components/ui/split-button/split-button-item.svelte": "d229490af8416f385acfcd0a35fd3fe285bb7b44badff25440262592984e02d3",
+				"src/components/ui/split-button/split-button-menu.svelte": "0d2d673fe727404eda57f29ed1d63ed0461d1194a8b7453ebd26447bd3c46655",
+				"src/components/ui/split-button/split-button-trigger.svelte": "71fc85c74ac97ad8e6d70e0610b62b502c0ba8349d9f794440de7c89f7b0ee7d",
+				"src/components/ui/split-button/split-button.svelte": "ef897211da86f58e40b321014d886fe2e660ff5c2cae1e86d9fca53936a3d29b",
+				"src/components/ui/split-button/variants.ts": "100030611a648c78ee4eea339b3bbde986dfce4a4449faf8bf3b9a87737c8afb"
+			},
+			"dependencies": [
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/button.json",
+				"https://baby-ui.pages.dev/svelte/r/button-group.json",
+				"https://baby-ui.pages.dev/svelte/r/dropdown-menu.json",
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
@@ -2375,7 +2497,7 @@
 			"name": "transcript-row",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.098Z",
+			"installedAt": "2026-12-11T18:18:37.603Z",
 			"itemHash": "ea788e6ed25faeb25c2e908fd11c8adb576e198c1c10099d39ed33357c5984bf",
 			"files": {
 				"src/components/agents/transcript-row/context.ts": "738911e2f1b630775e69b3fe95a142e8412a6d78b0607ef52329d713ccaf3c28",
@@ -2392,6 +2514,7 @@
 				"src/components/agents/transcript-row/transcript-row-title.svelte": "c1c1e6755b8c7690c67ac71cdb091a22da986bf3b2652917fcf3a29721504328",
 				"src/components/agents/transcript-row/transcript-row.svelte": "4b0f99a48a58e818559fea872d2bfcff4f8228f0238687f26d2684a40234647c",
 				"src/components/agents/transcript-row/variants.ts": "99db4f7264751e9cc99ea6b8451ccbf0666e61d9b6e0b2ffcf4f5697c145d3c6",
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/agents/transcript-row/context.ts": "738911e2f1b630775e69b3fe95a142e8412a6d78b0607ef52329d713ccaf3c28",
 				"src/lib/components/agents/transcript-row/index.ts": "4824d1300de58d8992bad353768bf1cd93c8394aea5ce9b742fe6a0846557e1b",
 				"src/lib/components/agents/transcript-row/transcript-row-actions.svelte": "7663572af18d15275fc0a0c932423302b2913c440252cbcc3913a71bf39ecb3a",

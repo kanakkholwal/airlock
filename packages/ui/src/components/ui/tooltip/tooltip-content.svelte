@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Tooltip as TooltipPrimitive } from "bits-ui";
-import { cn } from "../../../lib/cn.js";
-import { ANCHORED } from "../../../lib/anchor.js";
+import { cn } from "#lib/cn.js";
+import { ANCHORED } from "#lib/anchor.js";
 
 let {
 	class: classProp,

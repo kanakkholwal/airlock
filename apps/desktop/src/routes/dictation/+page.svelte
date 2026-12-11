@@ -278,7 +278,7 @@
             title={speech.models.find((m) => m.id === speech.current)?.name ?? "None selected"}
             description={speech.current ? "In use for dictation." : "Choose one to start dictating."}
           >
-            <Button size="sm" variant="secondary" href="/models?tab=speech">{speech.current ? "Change" : "Choose"}</Button>
+            <Button size="sm" variant="secondary" href="/models?type=dictation">{speech.current ? "Change" : "Choose"}</Button>
           </SettingRow>
         </SetupStep>
 

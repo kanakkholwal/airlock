@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Switch as SwitchPrimitive } from "bits-ui";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import {
 	type SwitchSize,
 	type SwitchVariant,

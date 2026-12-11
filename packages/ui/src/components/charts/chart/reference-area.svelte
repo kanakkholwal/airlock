@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import type { ChartPhase } from "./core";
 import { type ChartReferenceTone, chartReferenceArea } from "./variants";
 import { useCartesian } from "./context";

@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import type { BadgeVariant } from "../../ui/badge/variants.js";
+import type { BadgeVariant } from "#lib/components/ui/badge/variants.js";
 
 export const transcriptRow = tv({
 	slots: {

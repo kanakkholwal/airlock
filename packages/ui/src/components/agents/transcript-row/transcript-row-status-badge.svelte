@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Badge from "../../ui/badge/badge.svelte";
+import Badge from "#lib/components/ui/badge/badge.svelte";
 import { STATUS_BADGE } from "./variants";
 import { getTranscriptRow } from "./context";
 

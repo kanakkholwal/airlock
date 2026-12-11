@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Badge from "../../ui/badge/badge.svelte";
-import { cn } from "../../../lib/cn.js";
+import Badge from "#lib/components/ui/badge/badge.svelte";
+import { cn } from "#lib/cn.js";
 import { reasoningExtras } from "./variants";
 
 let {

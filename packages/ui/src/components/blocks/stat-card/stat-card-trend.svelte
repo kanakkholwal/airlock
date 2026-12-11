@@ -1,7 +1,7 @@
 <script lang="ts">
-import Badge from "../../ui/badge/badge.svelte";
-import CardAction from "../../ui/card/card-action.svelte";
-import Skeleton from "../../ui/skeleton/skeleton.svelte";
+import Badge from "#lib/components/ui/badge/badge.svelte";
+import CardAction from "#lib/components/ui/card/card-action.svelte";
+import Skeleton from "#lib/components/ui/skeleton/skeleton.svelte";
 import { periodTrend, trendPath, trendSentence, trendTone } from "./variants";
 import { statCardState } from "./context";
 

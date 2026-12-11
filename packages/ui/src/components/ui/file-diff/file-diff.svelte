@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type DiffLineKind, diffRow } from "./variants";
 
 export type DiffLine = { kind: DiffLineKind; text: string };

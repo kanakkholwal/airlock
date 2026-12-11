@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Markdown, StreamingMarkdown } from "@docvia/markdown/svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type MarkdownAnimate, markdownMotion } from "./motion";
 import { type MarkdownSize, type MarkdownVariant, markdown } from "./variants";
 

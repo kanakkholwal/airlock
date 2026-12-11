@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ComponentProps, Snippet } from "svelte";
-import DropdownMenuItem from "../../ui/dropdown-menu/dropdown-menu-item.svelte";
-import { cn } from "../../../lib/cn.js";
+import DropdownMenuItem from "#lib/components/ui/dropdown-menu/dropdown-menu-item.svelte";
+import { cn } from "#lib/cn.js";
 import { composerState } from "./context";
 
 let {

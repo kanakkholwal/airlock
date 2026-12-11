@@ -1,6 +1,6 @@
 <script lang="ts">
-import Badge from "../badge/badge.svelte";
-import { cn } from "../../../lib/cn.js";
+import Badge from "#lib/components/ui/badge/badge.svelte";
+import { cn } from "#lib/cn.js";
 import { armKey } from "./arm";
 import { TAG_INPUT_CHIP, type TagInputSize, tagInput } from "./variants";
 

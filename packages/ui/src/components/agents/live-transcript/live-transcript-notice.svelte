@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { type LiveTranscriptTone, liveTranscript } from "./variants";
 
 /** Why something went wrong, in place; the transcript stays. */

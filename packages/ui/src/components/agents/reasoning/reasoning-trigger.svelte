@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { reasoningState } from "./context";
 
 let { class: classProp, ...rest }: CollapsiblePrimitive.TriggerProps = $props();

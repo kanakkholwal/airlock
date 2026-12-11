@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import {
 	IMAGE_GENERATION_ICONS,
 	IMAGE_GENERATION_STATUS_TEXT,

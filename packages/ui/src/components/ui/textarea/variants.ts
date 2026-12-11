@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { fieldFocus, fieldFrame, fieldText } from "../../../lib/control.js";
+import { fieldFocus, fieldFrame, fieldText } from "#lib/control.js";
 
 export const textarea = tv({
 	base: [

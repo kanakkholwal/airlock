@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { fieldGroup, fieldText } from "../../../lib/control.js";
+import { fieldGroup, fieldText } from "#lib/control.js";
 
 export const numberInput = tv({
 	slots: {

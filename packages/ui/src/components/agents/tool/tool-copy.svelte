@@ -1,6 +1,6 @@
 <script lang="ts">
-import CopyButton from "../../ui/copy-button/copy-button.svelte";
-import { cn } from "../../../lib/cn.js";
+import CopyButton from "#lib/components/ui/copy-button/copy-button.svelte";
+import { cn } from "#lib/cn.js";
 import { toolContext } from "./context";
 
 let {

@@ -1,8 +1,8 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-import { CHART_EASE_CSS } from "../chart/motion.js";
-import { useActivePoint, useChart, usePlot } from "../chart/context.js";
+import { CHART_EASE_CSS } from "#lib/components/charts/chart/motion.js";
+import { useActivePoint, useChart, usePlot } from "#lib/components/charts/chart/context.js";
 import { MARKER_ENTER, REVEAL_DURATION } from "./core";
 import { type SeriesMarkerAppearance, seriesMarker } from "./variants";
 import MarkerShape from "./marker-shape.svelte";

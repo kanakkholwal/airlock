@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { DOWNLOAD_STEPS, type DownloadStep, downloadPercent, stepIndex } from "./format";
 import {
 	type DownloadCardStatus,

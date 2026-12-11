@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Popover from "../../ui/popover/popover.svelte";
+import Popover from "#lib/components/ui/popover/popover.svelte";
 
 let { open = $bindable(false), children }: { open?: boolean; children?: Snippet } =
 	$props();

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Accordion as AccordionPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { AGENT_LIST_CHEVRON } from "./variants";
 import { agentListItem, agentListState } from "./context";
 

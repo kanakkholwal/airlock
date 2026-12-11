@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-import { useCartesian } from "../chart/context.js";
+import { useCartesian } from "#lib/components/charts/chart/context.js";
 
 let {
 	d,

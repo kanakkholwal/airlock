@@ -1,12 +1,12 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Area from "../../charts/area-chart/area.svelte";
-import AreaChart from "../../charts/area-chart/area-chart.svelte";
-import { type ChartStatus, toDate } from "../../charts/chart/core.js";
-import ChartContainer from "../../charts/chart/chart-container.svelte";
-import { cn } from "../../../lib/cn.js";
-import Line from "../../charts/line-chart/line.svelte";
-import LineChart from "../../charts/line-chart/line-chart.svelte";
+import Area from "#lib/components/charts/area-chart/area.svelte";
+import AreaChart from "#lib/components/charts/area-chart/area-chart.svelte";
+import { type ChartStatus, toDate } from "#lib/components/charts/chart/core.js";
+import ChartContainer from "#lib/components/charts/chart/chart-container.svelte";
+import { cn } from "#lib/cn.js";
+import Line from "#lib/components/charts/line-chart/line.svelte";
+import LineChart from "#lib/components/charts/line-chart/line-chart.svelte";
 import { statSummary } from "./variants";
 import { statCardState } from "./context";
 

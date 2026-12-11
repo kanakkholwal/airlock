@@ -10,7 +10,7 @@ export type HoverMarqueeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"
 </script>
 
 <script lang="ts">
-import { cn } from "../../../lib/cn.js";
+import { cn } from "#lib/cn.js";
 import { DEFAULT_PIXELS_PER_SECOND, marqueeSeconds, overflowOf } from "./marquee";
 import { hoverMarquee } from "./variants";
 
