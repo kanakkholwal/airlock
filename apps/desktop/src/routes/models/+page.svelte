@@ -65,7 +65,7 @@
           account: b.account,
           query: b.cloudQuery,
           connections: connections.list,
-          models: connections.models,
+          models: connections.modelsForPickers,
         }),
   );
   const entries = $derived(sections.flatMap((s) => s.entries));

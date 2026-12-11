@@ -127,11 +127,11 @@
     deleteOpen = true;
   }
 
-  // Chats are content, so their titles read a step stronger than the nav.
-  const chatRow = row.replace("text-muted-foreground", "text-foreground/80");
   // Closing the window does not quit (the app lives in the tray), so Quit sits in the footer menu.
   const row =
     "flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-sm text-muted-foreground outline-none transition-colors duration-100 hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-background data-[active=true]:font-medium data-[active=true]:text-foreground dark:data-[active=true]:bg-card";
+  // Chats are content, so their titles read a step stronger than the nav.
+  const chatRow = row.replace("text-muted-foreground", "text-foreground/80");
 </script>
 
 <svelte:window

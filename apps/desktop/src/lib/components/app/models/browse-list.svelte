@@ -64,7 +64,7 @@
     { value: "picks", label: "Airlock picks" },
     { value: "hf", label: "Hugging Face" },
   ];
-  const accounts = $derived([{ value: "all", label: "All accounts" }, ...connections.list.map((c) => ({ value: c.id, label: c.label }))]);
+  const accounts = $derived([{ value: "all", label: "All accounts" }, ...connections.list.map((c) => ({ value: c.id, label: connections.name(c) }))]);
 
   const query = $derived(local ? explore.query : b.cloudQuery);
   function setQuery(v: string) {
@@ -281,8 +281,8 @@
         <h3 class="flex h-6 items-center gap-1.5 px-2.5 text-xs text-muted-foreground">
           {#if brand}<BrandLogo {brand} size={12} />{/if}
           {#if account}
-            <span class="font-medium text-foreground/80">{connections.provider(account.provider)?.name ?? account.provider}</span>
-            <span class="min-w-0 truncate">{s.title}</span>
+            <span class="font-medium text-foreground/80">{connections.name(account)}</span>
+            <span class="min-w-0 truncate">linked account</span>
           {:else}
             <span class="min-w-0 truncate font-medium">{s.title}</span>
           {/if}

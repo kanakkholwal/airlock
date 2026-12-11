@@ -2,7 +2,7 @@
   import type { Snippet } from "svelte";
   import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
 
-  // Pages that scroll as a whole sit in the Baby UI Scroll Area; the chat page does not,
+  // Pages that scroll as a whole sit in the Baby UI Scroll Area; an open chat does not,
   // because its transcript is its own scroll region.
   let { children }: { children: Snippet } = $props();
 </script>

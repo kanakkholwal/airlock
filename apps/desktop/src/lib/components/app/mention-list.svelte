@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { AltArrowRightIcon, LockKeyholeIcon, LockKeyholeUnlockedIcon } from "@solar-icons/svelte/linear";
+  import { AltArrowRightIcon, LockKeyholeUnlockedIcon, MagnifierIcon } from "@solar-icons/svelte/linear";
+  import { Badge } from "@airlock/ui/components/ui/badge/index.js";
+  import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
   import type { Artifact } from "../../../bindings";
   import type { CategoryId } from "#lib/mention.js";
   import KindIcon from "#lib/components/app/kind-icon.svelte";
@@ -27,50 +29,46 @@
 </script>
 
 <div
-  class="absolute right-2 bottom-full left-2 z-30 mb-2 overflow-hidden rounded-2xl bg-popover p-1 shadow-(--overlay-shadow) motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-150"
+  class="absolute right-2 bottom-full left-2 z-30 mb-2 overflow-hidden rounded-2xl bg-popover p-1.5 shadow-(--overlay-shadow) motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-150"
   role="listbox"
-  aria-label={heading ?? "Mention"}
+  aria-label={heading ?? "Mention from your library"}
 >
-  {#if heading}
-    <p class="px-3 pt-1.5 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{heading}</p>
-  {/if}
+  <p class="flex h-7 items-center px-2.5 text-xs font-medium text-muted-foreground">{heading ?? "From your library"}</p>
   {#if rows.length === 0}
-    <p class="px-3 py-2 text-sm text-muted-foreground">{empty}</p>
+    <p class="flex items-center gap-2 px-2.5 py-2 text-sm text-muted-foreground"><MagnifierIcon size={14} />{empty}</p>
   {:else}
-    {#each rows as row, i (row.type === "group" ? `g:${row.id}` : row.item.id)}
-      <button
-        type="button"
-        role="option"
-        aria-selected={i === active}
-        class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors {i === active ? 'bg-accent' : 'hover:bg-muted'}"
-        onmousedown={(e) => {
-          e.preventDefault();
-          onpick(row);
-        }}
-      >
-        {#if row.type === "group"}
-          <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <KindIcon kind={row.id} />
-          </span>
-          <span class="min-w-0 flex-1 text-sm font-medium">{row.label}</span>
-          <AltArrowRightIcon size={14} class="shrink-0 text-muted-foreground" />
-        {:else}
-          <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <KindIcon kind={row.item.kind} />
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-medium">{row.item.title}</span>
-            <span class="block truncate text-sm text-muted-foreground">{row.item.preview}</span>
-          </span>
-          {#if row.item.kind !== "file"}
-            {#if row.item.privacy === "shareable"}
-              <LockKeyholeUnlockedIcon size={14} class="shrink-0 text-warning-strong" />
+    <ScrollArea maxHeight="18rem" scrollbar="hover">
+      <div class="flex flex-col gap-0.5">
+        {#each rows as row, i (row.type === "group" ? `g:${row.id}` : row.item.id)}
+          <button
+            type="button"
+            role="option"
+            aria-selected={i === active}
+            class="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-100 aria-selected:bg-foreground/[0.06] hover:bg-foreground/[0.04]"
+            onmousedown={(e) => {
+              e.preventDefault();
+              onpick(row);
+            }}
+          >
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05] text-muted-foreground">
+              <KindIcon kind={row.type === "group" ? row.id : row.item.kind} size={16} />
+            </span>
+            {#if row.type === "group"}
+              <span class="min-w-0 flex-1 text-sm font-medium">{row.label}</span>
+              <AltArrowRightIcon size={14} class="shrink-0 text-muted-foreground" />
             {:else}
-              <LockKeyholeIcon size={14} class="shrink-0 text-muted-foreground" />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate text-sm font-medium">{row.item.title}</span>
+                <span class="truncate text-xs text-muted-foreground">{row.item.preview}</span>
+              </span>
+              <!-- Private is the default, so only a shareable item gets a mark, as in the library. -->
+              {#if row.item.kind !== "file" && row.item.privacy === "shareable"}
+                <Badge size="sm" variant="warning" class="shrink-0"><LockKeyholeUnlockedIcon size={12} />Shareable</Badge>
+              {/if}
             {/if}
-          {/if}
-        {/if}
-      </button>
-    {/each}
+          </button>
+        {/each}
+      </div>
+    </ScrollArea>
   {/if}
 </div>

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { CloudIcon, CpuIcon, DangerTriangleIcon } from "@solar-icons/svelte/linear";
+  import { CloudIcon, CpuIcon, DangerTriangleIcon, FolderWithFilesIcon, GalleryIcon } from "@solar-icons/svelte/linear";
+  import type { Component } from "svelte";
+  import CloudflareIcon from "#lib/components/app/brand/cloudflare-icon.svelte";
   import ModelSwitcher, { type SwitcherTab, type SwitcherValue } from "#lib/components/app/model-switcher.svelte";
   import { connections } from "#lib/connections.svelte.js";
   import { formatBytes } from "#lib/format.js";
@@ -27,10 +29,7 @@
     ComposerFooterEnd,
     ComposerFooterStart,
     ComposerHeader,
-    ComposerMenuHint,
-    ComposerMenuIcon,
     ComposerMenuItem,
-    ComposerMenuTitle,
     ComposerSubmit,
     type ComposerAttachmentData,
   } from "@airlock/ui/components/agents/composer/index.js";
@@ -68,10 +67,10 @@
     },
     ...chatAccounts.map((c) => ({
       id: c.id,
-      label: c.label,
-      icon: CloudIcon,
+      label: connections.name(c),
+      icon: c.provider === "cloudflare" ? CloudflareIcon : CloudIcon,
       loading: connections.busy === c.id,
-      items: (connections.models[c.id] ?? []).filter((m) => m.kind === "chat").map((m) => ({
+      items: (connections.models[c.id] ?? []).filter((m) => connections.canChat(m)).map((m) => ({
         id: m.id,
         name: m.id.split("/").pop() ?? m.id,
         meta: m.needs_paid ? "Paid plan" : m.tools ? "Uses tools" : undefined,
@@ -252,6 +251,14 @@
   }
 </script>
 
+{#snippet menuRow(Icon: Component<{ size?: number }>, title: string, hint: string)}
+  <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05] text-muted-foreground"><Icon size={16} /></span>
+  <span class="flex min-w-0 flex-col">
+    <span class="text-sm font-medium">{title}</span>
+    <span class="text-xs text-muted-foreground">{hint}</span>
+  </span>
+{/snippet}
+
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <section class="relative flex flex-col gap-2" onkeydowncapture={onKeyCapture}>
   {#if openQuery !== null}
@@ -281,17 +288,11 @@
     <ComposerFooter>
       <ComposerFooterStart>
     <ComposerActions label="Add to message">
-      <ComposerMenuItem onSelect={startMention}>
-        <ComposerMenuIcon>@</ComposerMenuIcon>
-        <ComposerMenuTitle>Mention</ComposerMenuTitle>
-        <ComposerMenuHint>A recording, note, image or file</ComposerMenuHint>
+      <ComposerMenuItem onSelect={startMention} class="gap-3 py-2">
+        {@render menuRow(FolderWithFilesIcon, "From your library", "A recording, note, summary or file")}
       </ComposerMenuItem>
-      <ComposerMenuItem disabled={!llm.canSeeImages} onSelect={() => draft.pickImages()}>
-        <ComposerMenuIcon>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" /></svg>
-        </ComposerMenuIcon>
-        <ComposerMenuTitle>Attach image</ComposerMenuTitle>
-        <ComposerMenuHint>{llm.canSeeImages ? "PNG, JPEG, GIF or WebP" : "Load a vision model such as LFM3 VL"}</ComposerMenuHint>
+      <ComposerMenuItem disabled={!llm.canSeeImages} onSelect={() => draft.pickImages()} class="gap-3 py-2">
+        {@render menuRow(GalleryIcon, "Attach an image", llm.canSeeImages ? "PNG, JPEG, GIF or WebP" : "Needs a model that reads images")}
       </ComposerMenuItem>
     </ComposerActions>
       </ComposerFooterStart>

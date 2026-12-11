@@ -88,7 +88,8 @@ class AutomationStore {
 export const automations = new AutomationStore();
 
 export const ACTIONS: { value: string; label: string; hint: string }[] = [
-  { value: "summarize_new", label: "Summarize new notes and recordings", hint: "Uses your local chat model. Nothing leaves this computer." },
+  { value: "summarize_new", label: "Summarize new notes and recordings", hint: "Uses the chat model on this computer, so your notes never leave it." },
+  { value: "recipe", label: "Run a prompt", hint: "Answers your prompt with the model you pick and saves the answer as a note." },
 ];
 
 export const actionLabel = (value: string) => ACTIONS.find((a) => a.value === value)?.label ?? value;

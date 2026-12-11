@@ -29,7 +29,7 @@
 {#if !speech.historyLoaded}
   <div class="flex flex-col gap-3" role="status" aria-label="Loading history">
     {#each [0, 1, 2] as i (i)}
-      <div class="flex flex-col gap-2.5 rounded-2xl bg-card p-4">
+      <div class="flex flex-col gap-2.5 rounded-2xl bg-muted/60 p-4 dark:bg-muted/40">
         <Skeleton class="h-3.5 w-32" />
         <Skeleton class="h-4 w-full" />
         <Skeleton class="h-4 w-2/3" />

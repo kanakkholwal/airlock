@@ -68,7 +68,7 @@
     { title: "Model search", detail: "Hugging Face, when you search. Your words are sent.", badge: "On request" },
     { title: "Model downloads", detail: "Hugging Face, when you press Download.", badge: "On request" },
     { title: "Engine downloads", detail: "GitHub, when you press Install.", badge: "On request" },
-    { title: "Web searches", detail: "Firecrawl, or the search provider you chose, when the assistant searches. Your query is sent.", badge: "On request" },
+    { title: "Web searches", detail: "The search tool you added a key for (Firecrawl first), when the assistant searches. Your query is sent.", badge: "On request" },
     { title: "Web pages", detail: "Read on this computer by Firecrawl Local, unless you chose another reader.", badge: "On request" },
     { title: "Chats, notes and recordings", detail: "Stays on this computer.", badge: "Never leaves" },
     {

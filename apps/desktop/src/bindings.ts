@@ -2604,8 +2604,9 @@ export type VadBackend = "silero" | "earshot"
  */
 export type VoiceOption = { id: string; name: string }
 /**
- * Which provider searches and which reads pages. `auto` is Firecrawl Local; `connection:<id>`
- * reads through a linked Cloudflare account; anything else is a provider id.
+ * Which provider searches and which reads pages. `auto` reads with Firecrawl Local and searches
+ * with the first search tool that has a key; `connection:<id>` reads through a linked
+ * Cloudflare account; anything else is a provider id.
  */
 export type WebSettings = { search: string; read: string }
 export type WebStatus = { settings: WebSettings; providers: ProviderInfo[]; 

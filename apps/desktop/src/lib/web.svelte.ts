@@ -3,6 +3,13 @@ import { inTauri } from "./env";
 
 /** Which web providers the assistant searches and reads with, and their keys. */
 class WebStore {
+  /** Who "Automatic" searches with: Firecrawl's cloud when it has a key, else the first other
+   * search tool with one. Mirrors `auto_search` in web.rs. */
+  get autoSearch() {
+    const usable = (this.status?.providers ?? []).filter((p) => !p.local && p.can_search && (p.keyless || p.has_key));
+    return usable.find((p) => p.id === "firecrawl") ?? usable[0] ?? null;
+  }
+
   status = $state<WebStatus | null>(null);
   error = $state<string | null>(null);
 

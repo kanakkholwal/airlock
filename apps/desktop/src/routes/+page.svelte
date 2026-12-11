@@ -11,6 +11,8 @@
   import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { HistoryIcon } from "@solar-icons/svelte/linear";
+  import HomeDashboard from "#lib/components/app/home-dashboard.svelte";
+  import PageScroll from "#lib/components/app/page-scroll.svelte";
   import PageHeader from "#lib/components/app/page-header.svelte";
   import {
     Attachment,
@@ -53,7 +55,9 @@
 {/snippet}
 
 {#if chat.messages.length === 0}
-  <main class="mx-auto flex h-full w-full max-w-3xl flex-col justify-center gap-8 px-6 pb-24">
+  <!-- Scrolls once the dashboard below the composer is taller than the window. -->
+  <PageScroll>
+  <main class="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 pt-[14dvh] pb-16">
     <PageHeader title="What can I help with?" />
     {#if chat.opening}
       <div class="flex flex-col gap-3" role="status" aria-label="Opening chat">
@@ -64,8 +68,12 @@
     {/if}
     {#if llm.needsSetup || llm.setup}<FirstRun />{:else}<EngineBanner />{/if}
     <ChatComposer />
-    {#if !llm.needsSetup && !llm.setup}<PromptSuggestions />{/if}
+    {#if !llm.needsSetup && !llm.setup}
+      <PromptSuggestions />
+      {#if !chat.opening}<HomeDashboard />{/if}
+    {/if}
   </main>
+  </PageScroll>
 {:else}
   <main class="mx-auto flex h-full w-full max-w-6xl flex-col gap-4 px-6 pb-6">
     <!-- Decision (product): the transcript is wider than the box you type in. Bubbles are sized

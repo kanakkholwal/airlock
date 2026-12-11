@@ -2,33 +2,47 @@
   import { onMount } from "svelte";
   import {
     AddCircleIcon,
+    BoltIcon,
+    CalendarIcon,
+    CpuIcon,
     ClockCircleIcon,
     DangerTriangleIcon,
+    MoonIcon,
     PenIcon,
     PlayIcon,
-    TrashBinMinimalisticIcon,
+    RefreshIcon,
+    TrashBin2Icon,
   } from "@solar-icons/svelte/linear";
-  import type { Automation } from "../../bindings";
+  import type { Automation, ModelChoice, Recipe } from "../../bindings";
+  import { connections } from "#lib/connections.svelte.js";
+  import { llm } from "#lib/llm.svelte.js";
+  import { remoteName } from "#lib/model-browser.js";
+  import { brandFor, type Brand } from "#lib/brands.js";
+  import BrandLogo from "#lib/components/app/brand/brand-logo.svelte";
   import { ACTIONS, actionLabel, automations } from "#lib/automations.svelte.js";
   import { inTauri } from "#lib/env.js";
   import { formatDate } from "#lib/format.js";
   import { describeCron, fromCron, toCron, type Freq } from "#lib/schedule.js";
-  import CardSkeleton from "#lib/components/app/card-skeleton.svelte";
-  import PageHeader from "#lib/components/app/page-header.svelte";
-  import PageScroll from "#lib/components/app/page-scroll.svelte";
+  import ConfirmDialog from "#lib/components/app/confirm-dialog.svelte";
+  import SplitAction from "#lib/components/app/split-action.svelte";
   import StateView from "#lib/components/app/state-view.svelte";
   import { Alert, AlertDescription } from "@airlock/ui/components/ui/alert/index.js";
   import { Badge } from "@airlock/ui/components/ui/badge/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
-  import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@airlock/ui/components/ui/dialog/index.js";
+  import { Combobox, ComboboxContent, ComboboxTrigger } from "@airlock/ui/components/ui/combobox/index.js";
+  import { ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList } from "@airlock/ui/components/ui/command/index.js";
+  import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@airlock/ui/components/ui/dialog/index.js";
+  import { Textarea } from "@airlock/ui/components/ui/textarea/index.js";
   import { Input } from "@airlock/ui/components/ui/input/index.js";
   import { Label } from "@airlock/ui/components/ui/label/index.js";
+  import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
   import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
+  import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
   import { Switch } from "@airlock/ui/components/ui/switch/index.js";
 
-  // Decision (product): automations run on this computer, in the user's own time zone, with local
-  // models only, so scheduled work never spends tokens. They run while Airlock is open; a run
-  // missed while it was closed is skipped or run once, per automation.
+  // Decision (product): automations run on this computer, in the user's time zone, while Airlock
+  // is open; a missed run is skipped or run once. Library summaries stay on the local model
+  // (private by default); a prompt automation may use a linked model.
   const FREQS: { value: Freq; label: string }[] = [
     { value: "daily", label: "Every day" },
     { value: "weekdays", label: "Weekdays" },
@@ -39,13 +53,14 @@
     { value: "run_once", label: "Run once when Airlock opens" },
     { value: "skip", label: "Skip it" },
   ];
-  const PRESETS = [
-    { name: "Summarize new notes every night", freq: "daily" as Freq, time: "00:00" },
-    { name: "Summarize new notes on weekday evenings", freq: "weekdays" as Freq, time: "18:00" },
+  const TEMPLATES = [
+    { name: "Nightly digest", about: "Summarize the notes and recordings you made today, ready for the morning.", freq: "daily" as Freq, time: "00:00", icon: MoonIcon },
+    { name: "Workday wrap-up", about: "A summary of what you dictated and saved, at the end of each workday.", freq: "weekdays" as Freq, time: "18:00", icon: CalendarIcon },
+    { name: "Hourly catch-up", about: "Keep summaries fresh while you work, one small pass every hour.", freq: "hourly" as Freq, time: "00:00", icon: RefreshIcon },
   ];
 
   const zones = $derived([
-    { value: "system", label: `This computer (${automations.zone?.system ?? "..."})` },
+    { value: "system", label: `This computer (${automations.zone?.system ?? "…"})` },
     ...(typeof Intl !== "undefined" && "supportedValuesOf" in Intl ? (Intl as any).supportedValuesOf("timeZone") : []).map((z: string) => ({ value: z, label: z })),
   ]);
 
@@ -57,22 +72,56 @@
   let time = $state("00:00");
   let custom = $state("");
   let catchup = $state("run_once");
+  let prompt = $state("");
+  let model = $state("local");
   let formError = $state<string | null>(null);
   let saving = $state(false);
   let deleting = $state<Automation | null>(null);
   let deleteOpen = $state(false);
   let zoneError = $state<string | null>(null);
+  let zoneOpen = $state(false);
 
   onMount(() => void automations.init());
 
-  function openNew(preset?: (typeof PRESETS)[number]) {
+  // "local" or "<connection id>::<model id>", so one Select can hold both kinds.
+  const modelOptions = $derived([
+    { value: "local", label: `This computer${llm.current ? `, ${llm.current.name}` : ""}`, brand: undefined as Brand | undefined },
+    ...connections.list.flatMap((c) =>
+      (connections.models[c.id] ?? [])
+        .filter((m) => connections.canChat(m))
+        .map((m) => ({ value: `${c.id}::${m.id}`, label: remoteName(m), brand: brandFor(c.provider) })),
+    ),
+  ]);
+  const pickedModel = $derived(modelOptions.find((o) => o.value === model));
+  const toChoice = (v: string): ModelChoice => {
+    const [connection_id, id] = v.split("::");
+    return id ? { source: "linked", connection_id, model: id } : { source: "local" };
+  };
+  const fromChoice = (c: ModelChoice | undefined) => (c && c.source === "linked" ? `${c.connection_id}::${c.model}` : "local");
+  const askOf = (r: Recipe | null | undefined) => r?.steps.find((s) => s.kind === "ask");
+
+  // Cloud models are listed only when someone opens the picker, never on page load.
+  async function loadModels() {
+    if (!connections.loaded) await connections.load();
+    for (const c of connections.list) if (!connections.models[c.id]) void connections.loadModels(c.id);
+  }
+  const modelLabel = (a: Automation) => {
+    const ask = askOf(a.recipe);
+    if (!ask || ask.kind !== "ask") return actionLabel(a.action);
+    const v = fromChoice(ask.models[0]);
+    return `Prompt with ${v === "local" ? "this computer" : (modelOptions.find((o) => o.value === v)?.label ?? v.split("::")[1])}`;
+  };
+
+  function openNew(t?: (typeof TEMPLATES)[number]) {
     editing = null;
-    name = preset?.name ?? "";
+    name = t?.name ?? "";
     action = ACTIONS[0].value;
-    freq = preset?.freq ?? "daily";
-    time = preset?.time ?? "00:00";
+    freq = t?.freq ?? "daily";
+    time = t?.time ?? "00:00";
     custom = "";
     catchup = "run_once";
+    prompt = "";
+    model = "local";
     formError = null;
     editOpen = true;
   }
@@ -86,6 +135,10 @@
     time = p.time;
     custom = p.cron;
     catchup = a.catchup;
+    const ask = askOf(a.recipe);
+    prompt = ask && ask.kind === "ask" ? ask.instruction : "";
+    model = ask && ask.kind === "ask" ? fromChoice(ask.models[0]) : "local";
+    if (a.action === "recipe") void loadModels();
     formError = null;
     editOpen = true;
   }
@@ -100,19 +153,13 @@
       action,
       enabled: existing?.enabled ?? true,
       catchup,
+      recipe:
+        action === "recipe"
+          ? { steps: [{ kind: "ask", instruction: prompt.trim(), models: [toChoice(model)] }, { kind: "save_note", title: name.trim() }] }
+          : null,
     });
     saving = false;
     if (!formError) editOpen = false;
-  }
-
-  function askDelete(a: Automation) {
-    deleting = a;
-    deleteOpen = true;
-  }
-
-  async function confirmDelete() {
-    if (deleting) await automations.remove(deleting.id);
-    deleteOpen = false;
   }
 
   async function changeZone(value: string) {
@@ -125,112 +172,180 @@
     if (!r) return "Has not run yet";
     return `${r.status === "failed" ? "Failed" : r.status === "skipped" ? "Skipped" : "Last run"} ${formatDate(r.started_ms)}${r.message ? `: ${r.message}` : ""}`;
   };
+  const scheduleOf = (t: (typeof TEMPLATES)[number]) => describeCron(toCron(t.freq, t.time, ""));
 </script>
 
-<PageScroll>
-  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-12">
-    <PageHeader title="Automations" description="Run things on a schedule, on this computer. Local models only, so nothing is spent and nothing leaves." />
-
-    {#if !inTauri()}
-      <StateView icon={ClockCircleIcon} title="Open the Airlock app to set up automations" />
-    {:else if !automations.loaded}
-      <CardSkeleton count={2} />
-    {:else}
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card p-4">
-        <div class="min-w-0">
-          <p class="text-sm font-medium">Time zone</p>
-          <p class="text-sm text-muted-foreground">Schedules follow this zone. Now: {automations.zone?.effective ?? "..."}</p>
-        </div>
-        <Select items={zones} bind:value={() => automations.zone?.setting ?? "system", (v) => void changeZone(v)}>
-          <SelectTrigger class="w-64"><span class="truncate">{zones.find((z) => z.value === (automations.zone?.setting ?? "system"))?.label}</span></SelectTrigger>
-          <SelectContent align="end">
-            {#each zones as z (z.value)}<SelectItem value={z.value}>{z.label}</SelectItem>{/each}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {#if zoneError || automations.error}
-        <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{zoneError ?? automations.error}</AlertDescription></Alert>
-      {/if}
-
-      {#if automations.items.length === 0}
-        <StateView
-          icon={ClockCircleIcon}
-          title="Nothing scheduled yet"
-          description="Pick one to start, or make your own. Runs only while Airlock is open."
-        >
-          {#snippet actions()}
-            <div class="flex flex-wrap justify-center gap-2">
-              {#each PRESETS as p (p.name)}
-                <Button variant="secondary" class="gap-1.5" onclick={() => openNew(p)}><AddCircleIcon size={16} />{p.name}</Button>
-              {/each}
-              <Button variant="ghost" onclick={() => openNew()}>Custom</Button>
-            </div>
-          {/snippet}
-        </StateView>
-      {:else}
-        <ul class="flex flex-col gap-3">
-          {#each automations.items as a (a.id)}
-            <li class="flex flex-col gap-3 rounded-2xl bg-card p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
-              <div class="flex items-start gap-3">
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"><ClockCircleIcon size={18} /></span>
-                <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium">{a.name}</p>
-                  <p class="text-sm text-muted-foreground">{actionLabel(a.action)} · {describeCron(a.cron)}</p>
-                  <p class="mt-1 text-xs text-muted-foreground tabular-nums">
-                    {a.enabled && a.next_run_ms ? `Next: ${formatDate(a.next_run_ms)}` : "Paused"}
-                  </p>
-                  <p class="text-xs tabular-nums {automations.lastRun(a.id)?.status === 'failed' ? 'text-destructive-strong' : 'text-muted-foreground'}">{statusText(a)}</p>
-                </div>
-                <Switch aria-label="Run {a.name} on schedule" checked={a.enabled} onCheckedChange={(v) => automations.setEnabled(a, v)} />
-              </div>
-              <div class="flex flex-wrap items-center gap-2 pl-12">
-                <Button size="sm" variant="secondary" class="gap-1.5" disabled={automations.running.includes(a.id)} onclick={() => automations.runNow(a.id)}>
-                  <PlayIcon size={16} />Run now
-                </Button>
-                <Button size="sm" variant="ghost" class="gap-1.5" onclick={() => openEdit(a)}><PenIcon size={16} />Edit</Button>
-                <Button size="sm" variant="ghost" class="gap-1.5 text-muted-foreground" onclick={() => askDelete(a)}><TrashBinMinimalisticIcon size={16} />Delete</Button>
-                {#if a.catchup === "skip"}<Badge size="sm" variant="secondary">Skips missed runs</Badge>{/if}
-              </div>
-            </li>
-          {/each}
-        </ul>
-        <div class="flex justify-center">
-          <Button variant="secondary" class="gap-1.5" onclick={() => openNew()}><AddCircleIcon size={16} />New automation</Button>
-        </div>
-      {/if}
+<div class="flex h-full flex-col bg-(--sidebar)">
+  <header class="flex h-12 shrink-0 items-center justify-between gap-3 px-5">
+    <h1 class="text-base font-semibold">Automations</h1>
+    {#if inTauri() && automations.loaded}
+      <Button size="sm" class="gap-1.5" onclick={() => openNew()}><AddCircleIcon size={16} />New automation</Button>
     {/if}
-  </div>
-</PageScroll>
+  </header>
 
-<Dialog bind:open={editOpen}>
-  <DialogContent>
-    <DialogTitle>{editing === null ? "New automation" : "Edit automation"}</DialogTitle>
-    <DialogDescription>Runs on this computer, in the time zone above.</DialogDescription>
+  <section class="mx-3 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-background dark:bg-card" aria-label="Automations">
+    <ScrollArea maxHeight="100%" scrollbar="hover" class="min-h-0 flex-1">
+      <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 pt-6 pb-10">
+        {#if !inTauri()}
+          <StateView icon={BoltIcon} title="Open the Airlock app to set up automations" />
+        {:else if !automations.loaded}
+          <div class="grid gap-3 md:grid-cols-3" role="status" aria-label="Loading automations">
+            {#each [0, 1, 2] as i (i)}<Skeleton class="h-40 rounded-2xl" />{/each}
+          </div>
+        {:else}
+          <section class="flex flex-col gap-3">
+            <header>
+              <h2 class="text-sm font-semibold">Start with a template</h2>
+              <p class="text-sm text-muted-foreground">Pick one, adjust the time, and it runs on this computer with your local model.</p>
+            </header>
+            <div class="grid gap-3 md:grid-cols-3">
+              {#each TEMPLATES as t (t.name)}
+                <button
+                  type="button"
+                  onclick={() => openNew(t)}
+                  class="group flex flex-col gap-3 rounded-2xl bg-muted p-4 text-start outline-none transition-colors duration-150 hover:bg-foreground/[0.07] focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span class="flex size-8 items-center justify-center rounded-lg bg-background text-muted-foreground dark:bg-card"><t.icon size={18} /></span>
+                  <span class="flex flex-col gap-1">
+                    <span class="text-sm font-semibold">{t.name}</span>
+                    <span class="text-sm text-muted-foreground text-pretty">{t.about}</span>
+                  </span>
+                  <span class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"><ClockCircleIcon size={14} />{scheduleOf(t)}</span>
+                </button>
+              {/each}
+            </div>
+          </section>
+
+          {#if zoneError || automations.error}
+            <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{zoneError ?? automations.error}</AlertDescription></Alert>
+          {/if}
+
+          <section class="flex flex-col gap-3 border-t border-border pt-8">
+            {#if automations.items.length === 0}
+              <StateView icon={ClockCircleIcon} title="No automations yet" description="Runs only while Airlock is open. Missed runs can catch up when it opens.">
+                {#snippet actions()}
+                  <Button variant="secondary" class="gap-1.5" onclick={() => openNew()}><AddCircleIcon size={16} />New automation</Button>
+                {/snippet}
+              </StateView>
+            {:else}
+              <header class="flex items-baseline justify-between gap-3">
+                <h2 class="text-sm font-semibold">Your automations</h2>
+                <span class="text-xs text-muted-foreground tabular-nums">{automations.items.filter((a) => a.enabled).length} of {automations.items.length} on</span>
+              </header>
+              <ul class="divide-y divide-border overflow-hidden rounded-2xl bg-muted/60 dark:bg-muted/40">
+                {#each automations.items as a (a.id)}
+                  {@const failed = automations.lastRun(a.id)?.status === "failed"}
+                  <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground dark:bg-card"><BoltIcon size={18} /></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span class="truncate text-sm font-semibold">{a.name}</span>
+                        {#if !a.enabled}<Badge size="sm" variant="secondary">Paused</Badge>{/if}
+                        {#if a.catchup === "skip"}<Badge size="sm" variant="secondary">Skips missed runs</Badge>{/if}
+                      </div>
+                      <p class="truncate text-xs text-muted-foreground">{modelLabel(a)} · {describeCron(a.cron)}</p>
+                      <p class="truncate text-xs tabular-nums {failed ? 'text-destructive-strong' : 'text-muted-foreground'}">
+                        {a.enabled && a.next_run_ms ? `Next ${formatDate(a.next_run_ms)}. ` : ""}{statusText(a)}
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <SplitAction
+                        variant="secondary"
+                        disabled={automations.running.includes(a.id)}
+                        onclick={() => automations.runNow(a.id)}
+                        menuLabel={`More for ${a.name}`}
+                        items={[
+                          { label: "Edit", icon: PenIcon, onselect: () => openEdit(a) },
+                          { label: "Delete", icon: TrashBin2Icon, destructive: true, onselect: () => ((deleting = a), (deleteOpen = true)) },
+                        ]}
+                      >
+                        <PlayIcon size={16} />{automations.running.includes(a.id) ? "Running" : "Run now"}
+                      </SplitAction>
+                      <Switch aria-label={`Run ${a.name} on schedule`} checked={a.enabled} onCheckedChange={(v) => automations.setEnabled(a, v)} />
+                    </div>
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </section>
+        {/if}
+      </div>
+    </ScrollArea>
+  </section>
+</div>
+
+<Dialog bind:open={editOpen} variant="framed" size="lg">
+  <DialogContent class="w-[min(40rem,calc(100vw-2rem))]">
+    <DialogTitle>{editing === null ? "Create automation" : "Edit automation"}</DialogTitle>
+    <DialogDescription>Runs on this computer on your schedule.</DialogDescription>
     <form
-      class="mt-4 flex flex-col gap-4"
+      id="automation-form"
+      class="mt-5 flex flex-col gap-5"
       onsubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
-      <div class="flex flex-col gap-1.5">
+      <div class="flex flex-col gap-2">
         <Label for="auto-name">Name</Label>
-        <Input id="auto-name" bind:value={name} placeholder="Summarize new notes every night" />
+        <Input id="auto-name" bind:value={name} placeholder={action === "recipe" ? "Morning briefing" : "Nightly digest"} />
       </div>
-      <div class="flex flex-col gap-1.5">
-        <Label>What it does</Label>
-        <Select items={ACTIONS} bind:value={action}>
-          <SelectTrigger class="w-full"><span class="truncate">{actionLabel(action)}</span></SelectTrigger>
-          <SelectContent>
-            {#each ACTIONS as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}
-          </SelectContent>
-        </Select>
-        <p class="text-xs text-muted-foreground">{ACTIONS.find((o) => o.value === action)?.hint}</p>
+      <div class="grid gap-4 {action === 'recipe' ? 'sm:grid-cols-2' : ''}">
+        <div class="flex flex-col gap-2">
+          <Label>What it does</Label>
+          <Select
+            items={ACTIONS}
+            bind:value={
+              () => action,
+              (v) => {
+                action = v;
+                if (v === "recipe") void loadModels();
+              }
+            }
+          >
+            <SelectTrigger class="w-full"><span class="truncate">{actionLabel(action)}</span></SelectTrigger>
+            <SelectContent>
+              {#each ACTIONS as o (o.value)}<SelectItem value={o.value}>{o.label}</SelectItem>{/each}
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-muted-foreground">{ACTIONS.find((o) => o.value === action)?.hint}</p>
+        </div>
+        {#if action === "recipe"}
+          <div class="flex flex-col gap-2">
+            <Label>Model</Label>
+            <Select items={modelOptions} bind:value={model}>
+              <SelectTrigger class="w-full">
+                <span class="flex min-w-0 items-center gap-2">
+                  {#if pickedModel?.brand}<BrandLogo brand={pickedModel.brand} size={14} />{:else}<CpuIcon size={14} class="shrink-0 text-muted-foreground" />{/if}
+                  <span class="truncate">{pickedModel?.label ?? "This computer"}</span>
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                <!-- The provider shows as its logo, not as text after every name. -->
+                {#each modelOptions as o (o.value)}
+                  <SelectItem value={o.value} label={o.label}>
+                    {#if o.brand}<BrandLogo brand={o.brand} size={14} />{:else}<CpuIcon size={14} class="shrink-0 text-muted-foreground" />{/if}
+                    {o.label}
+                  </SelectItem>
+                {/each}
+              </SelectContent>
+            </Select>
+            <p class="text-xs text-muted-foreground">
+              {model === "local" ? "Runs on this computer. Nothing leaves it." : "Your prompt goes to the linked account. No library item is sent."}
+              {#if connections.list.length === 0}<a href="/settings?tab=connections" class="text-primary hover:underline hover:underline-offset-2">Link an account</a> for cloud models.{/if}
+            </p>
+          </div>
+        {/if}
       </div>
-      <div class="flex flex-wrap gap-3">
-        <div class="flex flex-1 flex-col gap-1.5">
-          <Label>When</Label>
+      {#if action === "recipe"}
+        <div class="flex flex-col gap-2">
+          <Label for="auto-prompt">Prompt</Label>
+          <Textarea id="auto-prompt" rows={4} bind:value={prompt} placeholder="Give me three ideas for today, one line each." />
+        </div>
+      {/if}
+      <div class="grid gap-4 {freq === 'daily' || freq === 'weekdays' ? 'grid-cols-2' : 'grid-cols-1'}">
+        <div class="flex flex-col gap-2">
+          <Label>Schedule</Label>
           <Select items={FREQS} bind:value={freq}>
             <SelectTrigger class="w-full"><span class="truncate">{FREQS.find((o) => o.value === freq)?.label}</span></SelectTrigger>
             <SelectContent>
@@ -239,19 +354,19 @@
           </Select>
         </div>
         {#if freq === "daily" || freq === "weekdays"}
-          <div class="flex flex-col gap-1.5">
-            <Label for="auto-time">At</Label>
-            <Input id="auto-time" type="time" bind:value={time} class="w-32" />
+          <div class="flex flex-col gap-2">
+            <Label for="auto-time">Time</Label>
+            <Input id="auto-time" type="time" bind:value={time} />
           </div>
         {/if}
       </div>
       {#if freq === "custom"}
-        <div class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-2">
           <Label for="auto-cron">Cron expression</Label>
           <Input id="auto-cron" bind:value={custom} placeholder="*/30 * * * *" class="font-mono" />
         </div>
       {/if}
-      <div class="flex flex-col gap-1.5">
+      <div class="flex flex-col gap-2">
         <Label>If Airlock was closed at that time</Label>
         <Select items={CATCHUP} bind:value={catchup}>
           <SelectTrigger class="w-full"><span class="truncate">{CATCHUP.find((o) => o.value === catchup)?.label}</span></SelectTrigger>
@@ -263,21 +378,47 @@
       {#if formError}
         <Alert variant="destructive"><DangerTriangleIcon size={18} /><AlertDescription>{formError}</AlertDescription></Alert>
       {/if}
-      <div class="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onclick={() => (editOpen = false)}>Cancel</Button>
-        <Button type="submit" disabled={saving}>{editing === null ? "Create" : "Save"}</Button>
-      </div>
     </form>
+    <DialogFooter class="flex flex-wrap items-center justify-between gap-3">
+      <!-- The zone applies to every automation, so it sits in the rim rather than as its own card. -->
+      <Combobox bind:open={zoneOpen}>
+        <ComboboxTrigger size="sm" class="w-auto max-w-72 text-xs text-muted-foreground">
+          <span class="truncate">Time zone: {automations.zone?.effective ?? "…"}</span>
+        </ComboboxTrigger>
+        <ComboboxContent size="sm" align="start" class="w-72">
+          <ComboboxInput placeholder="Search time zones" />
+          <ComboboxList>
+            <ComboboxEmpty>No time zone matches</ComboboxEmpty>
+            <ComboboxGroup>
+              {#each zones as z (z.value)}
+                <ComboboxItem
+                  value={z.value}
+                  keywords={z.label.replaceAll("/", " ").replaceAll("_", " ")}
+                  onclick={() => {
+                    zoneOpen = false;
+                    void changeZone(z.value);
+                  }}
+                >
+                  {z.label}
+                </ComboboxItem>
+              {/each}
+            </ComboboxGroup>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      <div class="flex gap-2">
+        <Button type="button" variant="ghost" onclick={() => (editOpen = false)}>Cancel</Button>
+        <Button type="submit" form="automation-form" disabled={saving || !name.trim() || (action === "recipe" && !prompt.trim())}>
+          {editing === null ? "Create automation" : "Save"}
+        </Button>
+      </div>
+    </DialogFooter>
   </DialogContent>
 </Dialog>
 
-<Dialog bind:open={deleteOpen} size="sm">
-  <DialogContent>
-    <DialogTitle>Delete this automation?</DialogTitle>
-    <DialogDescription>{deleting?.name}. Its run history goes too.</DialogDescription>
-    <div class="mt-4 flex justify-end gap-2">
-      <Button variant="ghost" onclick={() => (deleteOpen = false)}>Cancel</Button>
-      <Button variant="destructive" onclick={confirmDelete}>Delete</Button>
-    </div>
-  </DialogContent>
-</Dialog>
+<ConfirmDialog
+  bind:open={deleteOpen}
+  title={`Delete ${deleting?.name ?? "this automation"}?`}
+  description="Its run history goes too."
+  onconfirm={() => (deleting ? automations.remove(deleting.id) : undefined)}
+/>

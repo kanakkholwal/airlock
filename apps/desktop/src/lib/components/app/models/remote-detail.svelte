@@ -28,7 +28,7 @@
 
 <DetailHeader title={remoteName(m)} provider={providerBrand} icon={CloudIcon} copyText={m.id}>
   {#snippet byline()}
-    <span class="truncate">{provider}, {c.label}</span>
+    <span class="truncate">{provider}, your linked account</span>
   {/snippet}
   {#snippet badges()}
     {#if inUse}<Badge size="sm" variant="success">In use in chat</Badge>{/if}

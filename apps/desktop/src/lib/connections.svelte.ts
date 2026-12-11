@@ -11,8 +11,42 @@ class ConnectionsStore {
   busy = $state<string | null>(null);
   error = $state<string | null>(null);
 
+  /**
+   * Models learned to reject chat messages (see `rejectsChat`). Decision (code): a hint the app
+   * learns, not user data, so it lives in localStorage and Rust's model list stays as Cloudflare says.
+   */
+  notChat = $state<string[]>(
+    typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem("airlock-not-chat") ?? "[]") : [],
+  );
+
+  markNotChat(model: string) {
+    if (this.notChat.includes(model)) return;
+    this.notChat = [...this.notChat, model];
+    localStorage.setItem("airlock-not-chat", JSON.stringify(this.notChat));
+  }
+
+  /** A model chat can use: filed as chat or vision, and not learned to reject chat messages. */
+  canChat(m: RemoteModel) {
+    return (m.kind === "chat" || m.kind === "vision") && !this.notChat.includes(m.id);
+  }
+
+  /** The model lists with learned non-chat models moved out of chat, for pickers and filters. */
+  get modelsForPickers(): Record<string, RemoteModel[]> {
+    return Object.fromEntries(
+      Object.entries(this.models).map(([id, list]) => [id, list.map((m) => (this.notChat.includes(m.id) ? { ...m, kind: "other" as const } : m))]),
+    );
+  }
+
   provider(id: string) {
     return this.providers.find((p) => p.id === id);
+  }
+
+  /**
+   * Decision (product): one account per provider, shown by the provider's name. The account's own
+   * label (often "<email>'s Account") is personal data the person does not need to read back.
+   */
+  name(c: Connection) {
+    return this.provider(c.provider)?.name ?? c.provider;
   }
 
   async load() {

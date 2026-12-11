@@ -360,15 +360,16 @@ mod tests {
             serde_json::json!({ "query": "q", "max_results": 3 })
         );
 
-        let local = search_request(
+        // Firecrawl Local only reads; its keyless calls carry no auth header.
+        assert!(provider("firecrawl-local").unwrap().search.is_none());
+        let local = read_request(
             provider("firecrawl-local").unwrap(),
-            "q",
-            2,
+            "https://a.dev",
             None,
             Some("http://127.0.0.1:3002"),
         )
         .unwrap();
-        assert_eq!(local.url, "http://127.0.0.1:3002/v2/search");
+        assert_eq!(local.url, "http://127.0.0.1:3002/v2/scrape");
         assert!(
             !local.headers.iter().any(|(k, _)| k == "authorization"),
             "no token, no auth header"

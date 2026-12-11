@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AddCircleIcon, CloudIcon, LinkRoundIcon, RefreshIcon, TrashBin2Icon } from "@solar-icons/svelte/linear";
+  import { CloudIcon, LinkRoundIcon, RefreshIcon, TrashBin2Icon } from "@solar-icons/svelte/linear";
   import { goto } from "$app/navigation";
   import type { Connection, ProviderDef } from "../../../bindings";
   import { brandFor } from "#lib/brands.js";
@@ -13,12 +13,11 @@
   import { Badge } from "@airlock/ui/components/ui/badge/index.js";
   import { Button } from "@airlock/ui/components/ui/button/index.js";
 
-  // Decision (product): one card per provider. The header answers "is it linked and what does it
-  // give me"; the body lists each account with what it can do, then the form to add one. The
-  // form stays closed once an account exists, so the card is a status view first.
+  // Decision (product): one card per provider and one account per provider. The header answers
+  // "is it linked and what does it give me"; once linked, the body shows what the account can do
+  // and the connect form goes away.
   let { provider: p }: { provider: ProviderDef } = $props();
 
-  let adding = $state(false);
   let removing = $state<Connection | null>(null);
   let confirmOpen = $state(false);
 
@@ -31,14 +30,8 @@
         ? "Its models in chat"
         : "Web pages read on your account",
   );
-  const status = $derived(
-    accounts.length === 0
-      ? pitch
-      : accounts.length === 1
-        ? `Connected on ${formatDate(accounts[0].created_ms)}`
-        : `${accounts.length} accounts connected`,
-  );
-  const showForm = $derived(accounts.length === 0 || adding);
+  const status = $derived(accounts.length === 0 ? pitch : `Linked on ${formatDate(accounts[0].created_ms)}`);
+  const showForm = $derived(accounts.length === 0);
 </script>
 
 <article class="overflow-hidden rounded-2xl bg-muted/60 dark:bg-muted/40">
@@ -51,9 +44,7 @@
       </div>
       <p class="truncate text-xs text-muted-foreground">{status}</p>
     </div>
-    {#if accounts.length > 0 && !adding}
-      <Button size="sm" variant="ghost" class="gap-1.5" onclick={() => (adding = true)}><AddCircleIcon size={16} />Add account</Button>
-    {/if}
+    {#if accounts.length > 0}<Badge size="sm" variant="success">Linked</Badge>{/if}
   </header>
 
   {#if accounts.length > 0}
@@ -62,17 +53,17 @@
         <li class="flex flex-col gap-3 px-4 py-4">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
-              <p class="truncate text-sm font-medium">{c.label}</p>
+              <p class="truncate text-sm font-medium">Linked account</p>
               {#if c.account_id}<p class="truncate font-mono text-xs text-muted-foreground" title={c.account_id}>{c.account_id}</p>{/if}
             </div>
             <SplitAction
               variant="secondary"
               disabled={connections.busy === c.id}
               onclick={() => connections.probe(c.id)}
-              menuLabel={`More for ${c.label}`}
+              menuLabel={`More for the ${p.name} account`}
               items={[
                 { label: "See its models", icon: LinkRoundIcon, onselect: () => void goto(`/models?account=${c.id}`) },
-                { label: "Remove account", icon: TrashBin2Icon, destructive: true, onselect: () => ((removing = c), (confirmOpen = true)) },
+                { label: "Unlink account", icon: TrashBin2Icon, destructive: true, onselect: () => ((removing = c), (confirmOpen = true)) },
               ]}
             >
               <RefreshIcon size={16} />{connections.busy === c.id ? "Checking" : "Check again"}
@@ -95,7 +86,7 @@
 
   {#if showForm && p.id === "cloudflare"}
     <div class="border-t border-border">
-      <CloudflareConnect oncancel={accounts.length > 0 ? () => (adding = false) : undefined} />
+      <CloudflareConnect />
     </div>
   {:else if showForm && connections.canSignIn(p.id)}
     <div class="flex justify-end border-t border-border px-4 py-3">
@@ -106,8 +97,8 @@
 
 <ConfirmDialog
   bind:open={confirmOpen}
-  title={`Remove ${removing?.label ?? "this account"}?`}
+  title={`Unlink your ${p.name} account?`}
   description="Its key is deleted from this computer. Automations that use it stop working until you connect it again."
-  confirmLabel="Remove"
+  confirmLabel="Unlink"
   onconfirm={() => (removing ? connections.remove(removing.id) : undefined)}
 />

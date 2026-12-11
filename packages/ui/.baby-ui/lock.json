@@ -515,6 +515,71 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/combobox.json": {
+			"name": "combobox",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-11T18:32:49.593Z",
+			"itemHash": "efca53376497538f764be4720cc2a6fc6fd6454249e195c414c16bdd4d89bc09",
+			"files": {
+				"src/components/ui/combobox/combobox-content.svelte": "7df52ae8aa63ec11547ff4c04404f8851c03bafc1f4e1c4c0c51efb76f8f2c4f",
+				"src/components/ui/combobox/combobox-trigger.svelte": "55870824667b2c7219bfffd687ea13eda63d53446c5849593741980e697978a4",
+				"src/components/ui/combobox/combobox.svelte": "27b3f51be4163a13d2e71e0577939f8075c242b9766cca9b9bea799340514f59",
+				"src/components/ui/combobox/index.ts": "2e18fefdd5724b66c32e56391b29cac10bcf8277e753cb7536f0471a0151af14",
+				"src/components/ui/combobox/variants.ts": "c576b85763c3f0ec12301e4671974d59ffecea87c4462b3fc27d44bc7f34a78e",
+				"src/lib/control.ts": "b8c7e34ebd67906f233ebf44ddc9b4136412f83cdf6ace71074824079088b27a"
+			},
+			"dependencies": [
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/command.json",
+				"https://baby-ui.pages.dev/svelte/r/popover.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/command.json": {
+			"name": "command",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-11T18:32:49.597Z",
+			"itemHash": "5bef128651d626b6b42c3df05b1dd5c9e3936aba92b18db5c03e103243a330ff",
+			"files": {
+				"src/components/ui/command/command-bar.svelte": "9b5b20e3fb962b0c73c2eb0b8a1371ccd42b0e05d111c4af20803e7142f26d1d",
+				"src/components/ui/command/command-dialog.svelte": "fbe858a0983430ad5fece00148d2877abcabae782e760ad460a81d5dddaef451",
+				"src/components/ui/command/command-empty.svelte": "0319ac2825ab787845ffaff5e680cffa9bbbca71ca38a52f394dd49e0e136970",
+				"src/components/ui/command/command-filter.svelte": "9d82fccf7041e9f2df051dafb8d8ba0cefc12eb9ef4632eed37650a09b321b25",
+				"src/components/ui/command/command-filters.svelte": "6f4103105b81db7e6720ecb962b487bf88fb0825d2cb8700930a072f1138fc05",
+				"src/components/ui/command/command-footer.svelte": "f9efd41056e8545815df43871ad93b167fe469b73101738239e99d1920d29f3a",
+				"src/components/ui/command/command-group.svelte": "3adb8432bb18f9b391ed57855eb395cde9cb42edceff3fdc602574fbf33749c3",
+				"src/components/ui/command/command-header.svelte": "8d0f84badc486a2d1eae1d9dc5d4e7f33bc9b42d0e434a7ffb2fccad013535da",
+				"src/components/ui/command/command-hint.svelte": "cbcc3c37a753e932795585bc37d1bc5dce55e2b85b2ecc4d7a40d1abce04f513",
+				"src/components/ui/command/command-input.svelte": "e0635a3917bde98e03860cf7077e6a71a1a3d1022cc29b3196484ee9be399c39",
+				"src/components/ui/command/command-item.svelte": "fbd309a638288b1b273694884b7709d85ff813550a4f4b0d7f035dd23e182dea",
+				"src/components/ui/command/command-list.svelte": "147c17f756ed4da34669bf4612cd574a73f46774a039f6c260d35d68777cd789",
+				"src/components/ui/command/command-separator.svelte": "9dfd4a71db4b225e57a4d1da626a091a15018008a2d6bf4c7bae9f788bac8ebf",
+				"src/components/ui/command/command-shortcut.svelte": "6959c7ba5a2ca326de2f8a86cb2cc99b32388f6940be59b2e0ba59b304eea380",
+				"src/components/ui/command/command.svelte": "5b965b52d867dc02990e72600d97727161d503dc4f9fa91f7f314b84b070b895",
+				"src/components/ui/command/context.ts": "81739d3c92321e71645da89dde8ed9095fe6fcfbc5ab32d76cb2d88ad1d45ef4",
+				"src/components/ui/command/index.ts": "9a968d2348cc46343456841e85deb8bb422fd2cc496d3a7b884b708ab4201de9",
+				"src/components/ui/command/score.ts": "4ef0f870c7799f283005499dd9ee53ae458a5fef8eb589fc8a8a9e3afb623ced",
+				"src/components/ui/command/variants.ts": "36b166f94b49c54556595f8e04da08f0b2c83a592d7e12940f1892bcf711ee32"
+			},
+			"dependencies": [
+				"bits-ui",
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/dialog.json",
+				"https://baby-ui.pages.dev/svelte/r/toggle-group.json",
+				"https://baby-ui.pages.dev/svelte/r/tooltip.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
 		"https://baby-ui.pages.dev/svelte/r/composer.json": {
 			"name": "composer",
 			"type": "registry:ui",
@@ -994,6 +1059,29 @@
 			],
 			"registryDependencies": [
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/github-calendar.json": {
+			"name": "github-calendar",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-11T18:59:17.658Z",
+			"itemHash": "6077983b653729197671587054e7e84cb6aed9c4061419e048f42368d9389100",
+			"files": {
+				"src/components/blocks/github-calendar/calendar.ts": "7270cbf0d4d8d40018c6ec00e3c7c399bfcc10215a7d32465f284b9547f509fa",
+				"src/components/blocks/github-calendar/github-calendar.svelte": "d0784795c9144b7f7e3812ced65d950e2cb9fdb9df2102a13a8ef79db4e27c8e",
+				"src/components/blocks/github-calendar/index.ts": "357667626bad949ddce7c8b8c882e868cc5be6758a9650aa8a572fa63d25709e",
+				"src/components/blocks/github-calendar/variants.ts": "924bd837cf39632251c3fb8c2c72b8b1fe1cdf0609b64ceef7ba2ae6408bf007"
+			},
+			"dependencies": [
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants"
+			],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/tooltip.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens-charts.json"
 			]
 		},
 		"https://baby-ui.pages.dev/svelte/r/hover-card.json": {
@@ -1494,7 +1582,7 @@
 			"name": "popover",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-11T17:55:00.576Z",
+			"installedAt": "2026-12-11T18:32:49.600Z",
 			"itemHash": "ef1dae246a6ca6e51543601a343fa24b41f66b465797ca5ea0915bd8ace8968f",
 			"files": {
 				"src/components/ui/popover/index.ts": "2f185c26d2df7993849680667deac5b127a7f74e84cf463ebae5c28348795e16",
@@ -1504,6 +1592,7 @@
 				"src/components/ui/popover/variants.ts": "7178cb84f611b53f89d86b64ffcb5ab44cea373ed449b73c092dda8ddca8549a",
 				"src/lib/anchor.ts": "ee6a400672d75cf4c257a823108006ae666e45873e05add270d7cbad68e1283c",
 				"src/lib/anchored-surface.ts": "33bf88b24a91517d9c70beb51c0a97816198feebc54a9122e9e368f9f7013141",
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/popover/index.ts": "2f185c26d2df7993849680667deac5b127a7f74e84cf463ebae5c28348795e16",
 				"src/lib/components/ui/popover/popover-content.svelte": "492ff16dbf90e5fda14324a1a2cc5714f75e23d96736690ad8bc686d4074833e",
 				"src/lib/components/ui/popover/popover-trigger.svelte": "72bd857ad5e94251a61eac13a9e78731c29d44888422fda8a1158ec52805105c",
@@ -2342,12 +2431,13 @@
 			"name": "toggle",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T19:58:57.626Z",
+			"installedAt": "2026-12-11T18:50:39.715Z",
 			"itemHash": "377ab237366b4bfad714eeb44759ce963eb54647f5f7a8dd24e94f99da828139",
 			"files": {
 				"src/components/ui/toggle/index.ts": "10a577ecd5368b4a033b7e0fdf819c1229ef3446355ac8e8302ae1bceae3fae8",
 				"src/components/ui/toggle/toggle.svelte": "edb87baf716256ad68d779cf69db6f01a18a23dcb130d6b4d4792b171e12d15a",
 				"src/components/ui/toggle/variants.ts": "03f8c51bb3a530795c6eb56b71351031c7ca305c8e066497a4f25687e6935171",
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/control.ts": "b8c7e34ebd67906f233ebf44ddc9b4136412f83cdf6ace71074824079088b27a"
 			},
 			"dependencies": [
@@ -2440,7 +2530,7 @@
 			"name": "tooltip",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-10T18:09:19.069Z",
+			"installedAt": "2026-12-11T18:59:17.663Z",
 			"itemHash": "d1c43cc9eae92cc6845abc45250e9b8ede5aba05415799f97ac8e00d56e83a59",
 			"files": {
 				"src/components/ui/tooltip/index.ts": "a3780ef5896a797d5e745eaeb05e9b6c5db7319709408824b86c9f37d3f59859",
@@ -2448,6 +2538,8 @@
 				"src/components/ui/tooltip/tooltip-provider.svelte": "0b90c3a7c85a5a686ad4c3a8a5389b9222a0a6c402ecf1b36172831c42f7cea8",
 				"src/components/ui/tooltip/tooltip-trigger.svelte": "9562c3c61331a09ed6de30213aab1de95c62a590ee98bc6c6ebe061a35655783",
 				"src/components/ui/tooltip/tooltip.svelte": "b0368b734ca1be1c29ef79240560a36a45da909e22215a87a8562ea71f88b5bd",
+				"src/lib/anchor.ts": "ee6a400672d75cf4c257a823108006ae666e45873e05add270d7cbad68e1283c",
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/tooltip/index.ts": "a3780ef5896a797d5e745eaeb05e9b6c5db7319709408824b86c9f37d3f59859",
 				"src/lib/components/ui/tooltip/tooltip-content.svelte": "c4796ba316bbd89487cecb2eadaf29d81fa5623446360a397ead23441171d2d4",
 				"src/lib/components/ui/tooltip/tooltip-provider.svelte": "0b90c3a7c85a5a686ad4c3a8a5389b9222a0a6c402ecf1b36172831c42f7cea8",

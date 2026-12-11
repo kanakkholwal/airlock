@@ -25,6 +25,7 @@
   const ready = (p: ProviderInfo) => p.local || p.keyless || p.has_key;
   const usedFor = (p: ProviderInfo, kind: "search" | "read") => {
     const v = status?.settings[kind];
+    if (kind === "search") return v === p.id || ((v === "auto" || v === "firecrawl-local") && web.autoSearch?.id === p.id);
     return v === p.id || (v === "auto" && p.local);
   };
   function line(p: ProviderInfo) {
@@ -41,7 +42,7 @@
     draft = "";
     open = null;
   }
-  const choose = (p: ProviderInfo, kind: "search" | "read") => web.choose({ [kind]: p.local ? "auto" : p.id });
+  const choose = (p: ProviderInfo, kind: "search" | "read") => web.choose({ [kind]: kind === "read" && p.local ? "auto" : p.id });
 </script>
 
 {#if !status}
@@ -49,6 +50,11 @@
 {:else}
   {#if web.error}
     <Alert variant="destructive" dismissible><DangerTriangleIcon size={18} /><AlertDescription>{web.error}</AlertDescription></Alert>
+  {/if}
+  {#if !web.autoSearch && status.settings.search === "auto"}
+    <p class="flex items-center gap-2 rounded-xl bg-warning/10 px-3.5 py-2.5 text-sm text-warning-strong">
+      <MagnifierIcon size={16} class="shrink-0" />The assistant cannot search the web yet. Add a key for Firecrawl or another search tool below.
+    </p>
   {/if}
   <ul class="divide-y divide-border overflow-hidden rounded-2xl bg-muted/60 dark:bg-muted/40">
     {#each status.providers as p (p.id)}

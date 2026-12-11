@@ -93,7 +93,7 @@ export function cloudSections(i: CloudInput): Section[] {
       .filter((c) => i.account === "all" || c.id === i.account)
       .map((c) => ({
         id: c.id,
-        title: c.label,
+        title: c.provider,
         entries: (i.models[c.id] ?? [])
           .filter((m) => (i.kind === "all" || m.kind === i.kind) && matches(i.query, m.id, m.description))
           .map((m): Entry => ({ key: `remote:${c.id}:${m.id}`, kind: "remote", connection: c, model: m })),

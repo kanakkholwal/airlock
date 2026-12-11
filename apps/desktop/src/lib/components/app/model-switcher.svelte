@@ -15,10 +15,9 @@
 </script>
 
 <script lang="ts">
-  import { AltArrowDownIcon, MagnifierIcon } from "@solar-icons/svelte/linear";
+  import { AltArrowDownIcon, AltArrowRightIcon, MagnifierIcon } from "@solar-icons/svelte/linear";
   import { cn } from "@airlock/ui/lib/cn.js";
   import { Popover, PopoverContent, PopoverTrigger } from "@airlock/ui/components/ui/popover/index.js";
-  import { RadioGroup, RadioGroupItem } from "@airlock/ui/components/ui/radio-group/index.js";
   import { ScrollArea } from "@airlock/ui/components/ui/scroll-area/index.js";
   import { Skeleton } from "@airlock/ui/components/ui/skeleton/index.js";
 
@@ -44,9 +43,9 @@
 
   const activeId = $derived(shown ?? value?.tab ?? tabs[0]?.id);
   const active = $derived(tabs.find((t) => t.id === activeId) ?? tabs[0]);
-  const selected = $derived(
-    value ? tabs.find((t) => t.id === value.tab)?.items.find((i) => i.id === value.item) : undefined,
-  );
+  // The closed picker shows where the model runs (its provider's mark) next to its name.
+  const selectedTab = $derived(value ? tabs.find((t) => t.id === value.tab) : undefined);
+  const selected = $derived(selectedTab?.items.find((i) => i.id === value?.item));
   const filtered = $derived.by(() => {
     const q = query.trim().toLowerCase();
     const items = active?.items ?? [];
@@ -58,6 +57,15 @@
     shown = id;
     query = "";
     ontab?.(id);
+  }
+
+  // Arrow keys move between models, as in any radio group.
+  function move(e: KeyboardEvent) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const rows = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>("[data-option]")];
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    e.preventDefault();
+    rows[Math.min(rows.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1)))]?.focus();
   }
 
   function setOpen(next: boolean) {
@@ -73,10 +81,12 @@
     class="flex h-8 max-w-52 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
     aria-label="Choose a model"
   >
+    {#if selectedTab}<span class="shrink-0"><selectedTab.icon size={15} /></span>{/if}
     <span class="truncate">{selected?.name ?? "Choose a model"}</span>
-    <AltArrowDownIcon size={14} />
+    <AltArrowDownIcon size={14} class="shrink-0" />
   </PopoverTrigger>
-  <PopoverContent side="top" align="end" class="flex w-[26rem] gap-0 p-1.5">
+  <!-- Fixed width and a bounded height, so switching providers never makes the panel jump. -->
+  <PopoverContent side="top" align="end" class="flex h-[min(22rem,60dvh)] min-h-56 w-[26rem] max-w-[calc(100vw-2rem)] gap-0 p-1.5">
     <div role="tablist" aria-orientation="vertical" aria-label="Where the model runs" class="flex flex-col gap-1 rounded-xl bg-muted/60 p-1">
       {#each tabs as t (t.id)}
         <button
@@ -96,55 +106,68 @@
       {/each}
     </div>
 
-    <div class="flex min-w-0 flex-1 flex-col gap-1 ps-2">
-      <div class="flex items-center gap-2 px-1 pt-1">
-        <span class="truncate text-sm font-medium text-muted-foreground">{active?.label ?? "Models"}</span>
-        <label class="ms-auto flex items-center gap-1 text-sm text-muted-foreground">
+    <div class="flex min-w-0 flex-1 flex-col ps-1.5">
+      <div class="flex h-9 shrink-0 items-center gap-2 px-2">
+        <span class="truncate text-sm text-muted-foreground">{active?.label ?? "Models"}</span>
+        <label class="ms-auto flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
           <input
             bind:value={query}
             placeholder="Quick search"
             aria-label="Search models"
-            class="w-28 bg-transparent text-end outline-none placeholder:text-muted-foreground/70"
+            class="w-28 min-w-0 bg-transparent text-end outline-none placeholder:text-muted-foreground"
           />
-          <MagnifierIcon size={14} />
+          <MagnifierIcon size={14} class="shrink-0" />
         </label>
       </div>
 
-      {#if active?.loading && active.items.length === 0}
-        <div class="flex flex-col gap-2 p-2">
-          <Skeleton class="h-6 w-3/4" />
-          <Skeleton class="h-6 w-2/3" />
-          <Skeleton class="h-6 w-1/2" />
-        </div>
-      {:else if filtered.length === 0}
-        <p class="px-2 py-4 text-sm text-muted-foreground">{query ? "Nothing matches." : active?.empty}</p>
-      {:else}
-        <ScrollArea maxHeight="18rem">
-          <RadioGroup
-            value={radioValue}
-            aria-label={`Models on ${active?.label ?? ""}`}
-            class="gap-0.5"
-            size="sm"
-          >
-            {#each filtered as item (item.id)}
-              <RadioGroupItem
-                value={item.id}
-                label={item.name}
-                description={item.meta}
-                class="w-full rounded-lg px-2 py-1.5 hover:bg-muted"
-                onclick={() => {
-                  if (active) onselect(active.id, item.id);
-                  setOpen(false);
-                }}
-              />
-            {/each}
-          </RadioGroup>
-        </ScrollArea>
-      {/if}
+      <div class="min-h-0 flex-1">
+        {#if active?.loading && active.items.length === 0}
+          <div class="flex flex-col gap-2 px-2 py-1.5" role="status" aria-label="Loading models">
+            {#each [70, 55, 62, 48] as w (w)}<Skeleton class="h-8 rounded-lg" style="width: {w}%" />{/each}
+          </div>
+        {:else if filtered.length === 0}
+          <p class="px-2 py-3 text-sm text-muted-foreground text-pretty">{query ? "Nothing matches." : active?.empty}</p>
+        {:else}
+          <ScrollArea maxHeight="100%" scrollbar="hover" class="h-full">
+            <!-- svelte-ignore a11y_interactive_supports_focus -->
+            <div role="radiogroup" aria-label={`Models on ${active?.label ?? ""}`} class="flex flex-col gap-0.5 pe-1" onkeydown={move}>
+              {#each filtered as item (item.id)}
+                {@const checked = radioValue === item.id}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={checked}
+                  tabindex={checked || (!radioValue && item === filtered[0]) ? 0 : -1}
+                  data-option
+                  title={item.name}
+                  class="group flex h-9 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-start text-sm outline-none transition-colors duration-100 hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring aria-checked:bg-foreground/[0.06] aria-checked:font-medium"
+                  onclick={() => {
+                    if (active) onselect(active.id, item.id);
+                    setOpen(false);
+                  }}
+                >
+                  {#if active}<span class="shrink-0 text-muted-foreground"><active.icon size={15} /></span>{/if}
+                  <span class="min-w-0 flex-1 truncate">{item.name}</span>
+                  {#if item.meta}<span class="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{item.meta}</span>{/if}
+                  <span
+                    aria-hidden="true"
+                    class="grid size-4 shrink-0 place-items-center rounded-full border border-border-strong transition-colors group-aria-checked:border-primary group-aria-checked:bg-primary"
+                  >
+                    <span class="size-1.5 rounded-full bg-primary-foreground opacity-0 transition-opacity group-aria-checked:opacity-100"></span>
+                  </span>
+                </button>
+              {/each}
+            </div>
+          </ScrollArea>
+        {/if}
+      </div>
 
       {#if active?.action}
-        <a href={active.action.href} class="mt-auto rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-          {active.action.label}
+        <a
+          href={active.action.href}
+          class="mt-1 flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+        >
+          {active.action.label}<AltArrowRightIcon size={13} />
         </a>
       {/if}
     </div>

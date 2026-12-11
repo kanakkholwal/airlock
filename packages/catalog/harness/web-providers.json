@@ -5,28 +5,10 @@
     {
       "id": "firecrawl-local",
       "name": "Firecrawl Local",
-      "note": "Runs on this computer: pages are read locally. Search goes to Firecrawl's keyless search (1,000 free a month, rate limited).",
+      "note": "Runs on this computer and reads pages locally, no key needed. It does not search: add a key for Firecrawl or another search tool for that.",
       "signup": "https://www.firecrawl.dev/changelog/firecrawl-local",
       "local": true,
       "keyless": true,
-      "search": {
-        "method": "POST",
-        "url": "{base}/v2/search",
-        "headers": {
-          "accept": "application/json",
-          "authorization": "Bearer {key}"
-        },
-        "body": {
-          "query": "{query}",
-          "limit": "{limit}"
-        },
-        "results": "/data/web",
-        "title": "/title",
-        "link": "/url",
-        "snippet": [
-          "/description"
-        ]
-      },
       "read": {
         "method": "POST",
         "url": "{base}/v2/scrape",
@@ -218,7 +200,7 @@
     {
       "id": "firecrawl",
       "name": "Firecrawl (cloud)",
-      "note": "Search and scraping with JavaScript rendering, on Firecrawl's servers.",
+      "note": "Web search (and page reading with JavaScript rendering) on Firecrawl's servers. Free plan available.",
       "signup": "https://firecrawl.dev/",
       "search": {
         "method": "POST",

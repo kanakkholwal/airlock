@@ -10,8 +10,8 @@
   import { Button } from "@airlock/ui/components/ui/button/index.js";
   import { Select, SelectContent, SelectItem, SelectTrigger } from "@airlock/ui/components/ui/select/index.js";
 
-  // Decision (product): Firecrawl Local is built in and the default, so pages are read on this
-  // computer and only search queries leave it. Other providers are opt-in with the person's key.
+  // Decision (product): Firecrawl Local is built in and reads pages on this computer. Search
+  // needs a provider with the person's key (Firecrawl's cloud first); nothing searches keyless.
 
   onMount(() => {
     void web.load();
@@ -25,7 +25,7 @@
   const searchOptions = $derived(
     status
       ? [
-          { value: "auto", label: "Firecrawl Local" },
+          { value: "auto", label: web.autoSearch ? `Automatic (${web.autoSearch.name})` : "Automatic (needs a key)" },
           ...status.providers.filter((p) => p.can_search && !p.local).map((p) => ({ value: p.id, label: label(p) })),
         ]
       : [],
@@ -34,7 +34,7 @@
     status
       ? [
           { value: "auto", label: "Firecrawl Local" },
-          ...connections.list.filter((c) => c.provider === "cloudflare").map((c) => ({ value: `connection:${c.id}`, label: `${c.label} (Cloudflare)` })),
+          ...connections.list.filter((c) => c.provider === "cloudflare").map((c) => ({ value: `connection:${c.id}`, label: `${connections.name(c)} (linked account)` })),
           ...status.providers.filter((p) => p.can_read && !p.local).map((p) => ({ value: p.id, label: label(p) })),
         ]
       : [],

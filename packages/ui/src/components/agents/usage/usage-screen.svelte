@@ -25,6 +25,7 @@ import { Badge } from "../../ui/badge/index.js";
 import { Button } from "../../ui/button/index.js";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../../ui/empty/index.js";
 import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group/index.js";
+import { GithubCalendar } from "../../blocks/github-calendar/index.js";
 import { compact, dailySeries, halfTrend, modelLabel, usd } from "./format";
 import type { UsageSource, UsageSummary } from "./types";
 
@@ -80,11 +81,13 @@ const series = $derived(summary ? dailySeries(summary) : []);
 const status = $derived(loading && !summary ? "loading" : "ready");
 const empty = $derived(summary !== null && summary.totals.calls === 0);
 const tokens = $derived(summary ? summary.totals.input + summary.totals.output : 0);
-const localShare = $derived.by(() => {
-	if (!summary || !tokens) return 0;
-	const local = summary.models.filter((m) => m.local).reduce((n, m) => n + m.input + m.output, 0);
-	return Math.round((local / tokens) * 100);
-});
+const localTokens = $derived(summary ? summary.models.filter((m) => m.local).reduce((n, m) => n + m.input + m.output, 0) : 0);
+const cloudTokens = $derived(summary ? summary.models.filter((m) => !m.local).reduce((n, m) => n + m.input + m.output, 0) : 0);
+const localShare = $derived(tokens ? Math.round((localTokens / tokens) * 100) : 0);
+// Bars are relative to the busiest row, so the biggest model or agent always fills the track.
+const maxModel = $derived(summary ? Math.max(1, ...summary.models.map((m) => m.input + m.output)) : 1);
+const agents = $derived(summary ? [...summary.agents].sort((a, b) => b.input + b.output - (a.input + a.output)) : []);
+const maxAgent = $derived(Math.max(1, ...agents.map((a) => a.input + a.output)));
 </script>
 
 <div class="flex flex-col gap-5">
@@ -114,35 +117,110 @@ const localShare = $derived.by(() => {
 		</Empty>
 	{:else}
 		<div class="grid gap-4 md:grid-cols-3">
-			<StatCard name="Tokens" data={series} dataKey="tokens" value={tokens} label={`${compact(summary?.totals.calls ?? 0)} model calls`} trend={halfTrend(series.map((d) => d.tokens))} comparisonLabel="vs the first half of the period" formatValue={compact} {status} size="sm">
+			<StatCard name="Tokens" data={series} dataKey="tokens" value={tokens} label={`${compact(summary?.totals.calls ?? 0)} model calls`} trend={halfTrend(series.map((d) => d.tokens))} comparisonLabel="vs the first half of the period" formatValue={compact} {status} size="sm" class="bg-muted shadow-none">
 				<StatCardHeader><StatCardTitle>Tokens</StatCardTitle><StatCardTrend /></StatCardHeader>
 				<StatCardContent><StatCardValue /><StatCardDescription /><StatCardChart /></StatCardContent>
 			</StatCard>
-			<StatCard name="Spent" data={series} dataKey="costUsd" value={summary?.totals.costUsd ?? 0} label="At each model's price" trend={halfTrend(series.map((d) => d.costUsd))} positive="down" comparisonLabel="vs the first half of the period" formatValue={usd} {status} size="sm" color="var(--chart-4)">
+			<StatCard name="Spent" data={series} dataKey="costUsd" value={summary?.totals.costUsd ?? 0} label="At each model's price" trend={halfTrend(series.map((d) => d.costUsd))} positive="down" comparisonLabel="vs the first half of the period" formatValue={usd} {status} size="sm" color="var(--chart-4)" class="bg-muted shadow-none">
 				<StatCardHeader><StatCardTitle>Spent</StatCardTitle><StatCardTrend /></StatCardHeader>
 				<StatCardContent><StatCardValue /><StatCardDescription /><StatCardChart /></StatCardContent>
 			</StatCard>
-			<StatCard name="Saved by running locally" data={series} dataKey="savedUsd" value={summary?.totals.savedUsd ?? 0} label={summary?.baseline ? `vs ${summary.baseline.name} · ${localShare}% of tokens local` : `${localShare}% of tokens local`} trend={halfTrend(series.map((d) => d.savedUsd))} comparisonLabel="vs the first half of the period" formatValue={usd} {status} size="sm" color="var(--chart-3)">
+			<StatCard name="Saved by running locally" data={series} dataKey="savedUsd" value={summary?.totals.savedUsd ?? 0} label={summary?.baseline ? `vs ${summary.baseline.name} · ${localShare}% of tokens local` : `${localShare}% of tokens local`} trend={halfTrend(series.map((d) => d.savedUsd))} comparisonLabel="vs the first half of the period" formatValue={usd} {status} size="sm" color="var(--chart-3)" class="bg-muted shadow-none">
 				<StatCardHeader><StatCardTitle>Saved locally</StatCardTitle><StatCardTrend /></StatCardHeader>
 				<StatCardContent><StatCardValue /><StatCardDescription /><StatCardChart /></StatCardContent>
 			</StatCard>
 		</div>
 
-		{#if summary?.models.length}
-			<section class="flex flex-col gap-2" aria-label="By model">
-				<h2 class="font-heading text-sm font-medium">By model</h2>
-				<ul class="flex flex-col rounded-2xl bg-card p-1">
-					{#each summary.models as m (m.model)}
-						<li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm">
-							<span class="min-w-0 flex-1 truncate" title={m.model}>{modelLabel(m.model)}</span>
-							<Badge size="sm" variant={m.local ? "secondary" : "outline"}>{m.local ? "On this computer" : "Cloud"}</Badge>
-							<span class="w-24 text-end tabular-nums text-muted-foreground">{compact(m.input + m.output)} tokens</span>
-							<span class="w-20 text-end tabular-nums">{m.local ? `saved ${usd(m.savedUsd)}` : usd(m.costUsd)}</span>
-						</li>
-					{/each}
-				</ul>
-			</section>
+		<section class="flex flex-col gap-3" aria-label="Where it ran">
+			<h2 class="font-heading text-sm font-medium">Where it ran</h2>
+			<div class="flex flex-col gap-3 rounded-2xl bg-muted p-4">
+				<div class="flex h-2.5 w-full overflow-hidden rounded-full bg-foreground/[0.08]" role="img" aria-label={`${localShare}% on this computer, ${100 - localShare}% in the cloud`}>
+					<span class="h-full bg-(--chart-3)" style:width="{localShare}%"></span>
+					<span class="h-full bg-(--chart-4)" style:width="{tokens ? 100 - localShare : 0}%"></span>
+				</div>
+				<div class="grid gap-3 sm:grid-cols-2">
+					<div class="flex items-start gap-2">
+						<span class="mt-1.5 size-2 shrink-0 rounded-full bg-(--chart-3)"></span>
+						<div class="text-sm">
+							<p class="font-medium tabular-nums">{localShare}% on this computer</p>
+							<p class="text-xs text-muted-foreground tabular-nums">{compact(localTokens)} tokens, saved {usd(summary?.totals.savedUsd ?? 0)}</p>
+						</div>
+					</div>
+					<div class="flex items-start gap-2">
+						<span class="mt-1.5 size-2 shrink-0 rounded-full bg-(--chart-4)"></span>
+						<div class="text-sm">
+							<p class="font-medium tabular-nums">{tokens ? 100 - localShare : 0}% in the cloud</p>
+							<p class="text-xs text-muted-foreground tabular-nums">{compact(cloudTokens)} tokens, spent {usd(summary?.totals.costUsd ?? 0)}</p>
+						</div>
+					</div>
+				</div>
+				{#if summary?.baseline}
+					<p class="text-xs text-muted-foreground text-pretty">Savings price local tokens at {summary.baseline.name}’s rates, the cloud model you would otherwise use.</p>
+				{/if}
+			</div>
+		</section>
+
+		<!-- A calendar only reads at 90 days; shorter periods are a sliver the charts above already show. -->
+		{#if period === "90"}
+		<section class="flex flex-col gap-3" aria-label="Activity">
+			<h2 class="font-heading text-sm font-medium">Activity</h2>
+			<GithubCalendar
+				days={series.map((d) => ({ date: d.date, count: d.tokens }))}
+				size="sm"
+				tone="primary"
+				showTotal={false}
+				labels={{ grid: "Tokens per day", contribution: "token", contributions: "tokens" }}
+			/>
+		</section>
 		{/if}
+
+		<div class="grid gap-6 lg:grid-cols-2">
+			{#if summary?.models.length}
+				<section class="flex flex-col gap-3" aria-label="By model">
+					<h2 class="font-heading text-sm font-medium">By model</h2>
+					<ul class="flex flex-col gap-1 rounded-2xl bg-muted p-2">
+						{#each summary.models as m (m.model)}
+							{@const t = m.input + m.output}
+							<li class="flex flex-col gap-1.5 rounded-xl px-2.5 py-2">
+								<div class="flex items-center gap-2 text-sm">
+									<span class="min-w-0 flex-1 truncate font-medium" title={m.model}>{modelLabel(m.model)}</span>
+									<Badge size="sm" variant="secondary">{m.local ? "On this computer" : "Cloud"}</Badge>
+									<span class="w-20 text-end text-xs tabular-nums text-muted-foreground">{m.local ? `saved ${usd(m.savedUsd)}` : usd(m.costUsd)}</span>
+								</div>
+								<div class="flex items-center gap-2">
+									<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/[0.08]">
+										<span class="block h-full rounded-full {m.local ? 'bg-(--chart-3)' : 'bg-(--chart-4)'}" style:width="{(t / maxModel) * 100}%"></span>
+									</div>
+									<span class="w-16 text-end text-xs tabular-nums text-muted-foreground">{compact(t)}</span>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+			{#if agents.length}
+				<section class="flex flex-col gap-3" aria-label="By agent">
+					<h2 class="font-heading text-sm font-medium">By agent</h2>
+					<ul class="flex flex-col gap-1 rounded-2xl bg-muted p-2">
+						{#each agents as a (a.agent)}
+							{@const t = a.input + a.output}
+							<li class="flex flex-col gap-1.5 rounded-xl px-2.5 py-2">
+								<div class="flex items-center gap-2 text-sm">
+									<span class="min-w-0 flex-1 truncate font-medium capitalize">{a.agent}</span>
+									<span class="text-xs tabular-nums text-muted-foreground">{compact(a.calls)} calls</span>
+								</div>
+								<div class="flex items-center gap-2">
+									<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/[0.08]">
+										<span class="block h-full rounded-full bg-primary/70" style:width="{(t / maxAgent) * 100}%"></span>
+									</div>
+									<span class="w-16 text-end text-xs tabular-nums text-muted-foreground">{compact(t)}</span>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+		</div>
 	{/if}
 </div>
 

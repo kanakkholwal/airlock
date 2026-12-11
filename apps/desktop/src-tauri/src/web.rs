@@ -21,8 +21,9 @@ const LOCAL: &str = "firecrawl-local";
 const KEYRING_SERVICE: &str = "com.nexonauts.airlock";
 const TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Which provider searches and which reads pages. `auto` is Firecrawl Local; `connection:<id>`
-/// reads through a linked Cloudflare account; anything else is a provider id.
+/// Which provider searches and which reads pages. `auto` reads with Firecrawl Local and searches
+/// with the first search tool that has a key; `connection:<id>` reads through a linked
+/// Cloudflare account; anything else is a provider id.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct WebSettings {
     pub search: String,
@@ -196,22 +197,42 @@ async fn resolve(
     Ok((p, key(&p.id), None))
 }
 
-/// Firecrawl refuses keyless search from some networks (VPNs, proxies) and its message points
-/// at its own CLI; point at Settings instead.
-fn search_error(p: &WebProvider, e: &str) -> String {
-    if p.local && e.starts_with("HTTP 40") {
-        return format!("{} search was refused without a key. Add a free Firecrawl key in Settings > Assistant > Web, or pick another search provider.", p.name);
-    }
-    format!("{} search failed: {e}", p.name)
+/// Decision (product): Firecrawl Local only reads pages (its keyless search was refused too
+/// often), so automatic search takes Firecrawl's cloud when it has a key, else the first other
+/// search tool with one. With none, the model is told where to add a key.
+fn auto_search() -> Result<&'static WebProvider, String> {
+    let providers = shared::providers();
+    let usable =
+        |p: &&WebProvider| !p.local && p.search.is_some() && (p.keyless || key(&p.id).is_some());
+    providers
+        .iter()
+        .filter(usable)
+        .find(|p| p.id == "firecrawl")
+        .or_else(|| providers.iter().find(usable))
+        .ok_or_else(|| "Web search needs a search tool with a key. Add one in Settings > Connections > Web tools (Firecrawl has a free plan).".into())
 }
 
 /// Searches with the chosen provider; the text is what the model sees.
 pub async fn search(app: &AppHandle, query: &str, limit: u32) -> Result<String, String> {
     let choice = settings(app).search;
-    let (p, key, base) = resolve(app, &choice).await?;
+    // Old settings may still name Firecrawl Local for search; it no longer searches.
+    let (p, key, base) = if choice == "auto" || choice == LOCAL {
+        let p = auto_search()?;
+        (p, key(&p.id), None)
+    } else {
+        resolve(app, &choice).await?
+    };
+    if p.search.is_none() {
+        return Err(format!(
+            "{} cannot search. Pick another search tool in Settings.",
+            p.name
+        ));
+    }
     let req = shared::search_request(p, query, limit, key.as_deref(), base.as_deref())
         .map_err(|e| e.to_string())?;
-    let body = send(req).await.map_err(|e| search_error(p, &e))?;
+    let body = send(req)
+        .await
+        .map_err(|e| format!("{} search failed: {e}", p.name))?;
     let results = shared::parse_search(p, &body, limit as usize).map_err(|e| e.to_string())?;
     if results.is_empty() {
         return Ok(format!("{} found nothing for that search.", p.name));

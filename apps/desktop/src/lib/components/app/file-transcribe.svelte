@@ -72,9 +72,9 @@
   <div
     class="flex flex-col items-center gap-3 rounded-2xl px-6 py-10 text-center transition-colors duration-150 {dragging
       ? 'bg-primary/10'
-      : 'bg-card'}"
+      : 'bg-muted/60 dark:bg-muted/40'}"
   >
-    <span class="flex size-10 items-center justify-center rounded-xl {dragging ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}">
+    <span class="flex size-10 items-center justify-center rounded-xl {dragging ? 'bg-primary/15 text-primary' : 'bg-background text-muted-foreground dark:bg-card'}">
       <UploadMinimalisticIcon size={20} />
     </span>
     <div>
@@ -91,7 +91,7 @@
     </Alert>
   {/each}
 
-  <div class="flex items-center justify-between gap-6 rounded-2xl bg-card px-4 py-3">
+  <div class="flex items-center justify-between gap-6 rounded-2xl bg-muted/60 px-4 py-3 dark:bg-muted/40">
     <div class="min-w-0">
       <div class="text-sm font-medium">Show timestamps</div>
       <div class="text-sm text-muted-foreground text-pretty">

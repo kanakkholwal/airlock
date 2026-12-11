@@ -1,3 +1,5 @@
+import { connections } from "./connections.svelte";
+import { rejectsChat } from "./remote-errors";
 import { Channel } from "@tauri-apps/api/core";
 import {
   commands,
@@ -103,9 +105,14 @@ const transport: ChatTransport = async (history, onDelta, signal, onTool) => {
   const onAbort = () => void commands.chatCancel();
   signal.addEventListener("abort", onAbort);
   try {
-    const res = await commands.chatStream(fitHistory(history, llm.contextTokens), channel, llm.remote?.ref ?? null);
-    if (res.status === "error") throw new Error(res.error);
-    if (failure) throw new Error(failure);
+    const remote = llm.remote?.ref ?? null;
+    const res = await commands.chatStream(fitHistory(history, llm.contextTokens), channel, remote);
+    const problem = res.status === "error" ? res.error : failure;
+    if (problem && remote && rejectsChat(problem)) {
+      connections.markNotChat(remote.model);
+      throw new Error(`${remote.model.split("/").pop()} does not take chat messages, so it is now hidden from the chat list. Pick another model.`);
+    }
+    if (problem) throw new Error(problem);
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
     return usage;
   } finally {

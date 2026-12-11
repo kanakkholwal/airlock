@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SpeedometerLowIcon } from "@solar-icons/svelte/linear";
+  import { ChatLineIcon, Microphone3Icon, SpeedometerLowIcon } from "@solar-icons/svelte/linear";
   import { commands, type SystemMemory } from "../../../bindings";
   import { llm } from "#lib/llm.svelte.js";
   import { speech } from "#lib/speech.svelte.js";
@@ -17,8 +17,8 @@
   import { Button } from "@airlock/ui/components/ui/button/index.js";
 
   // Decision (product): the in-memory popover is the Baby UI Loaded Models component, fed from
-  // Airlock's chat and dictation models. It answers what is using memory and how to free it. The
-  // speed test stays here because it needs the chat engine, which the component does not know about.
+  // Airlock's chat and dictation models, with one quiet row each: what it is, whether it is in
+  // memory, how fast it ran, and the one action. The speed test needs the chat engine, so it sits here.
   const tone: Record<SpeedRating, "success" | "info" | "warning" | "destructive"> = {
     excellent: "success",
     decent: "info",
@@ -97,17 +97,43 @@
 
 <LoadedModels {models} bind:open onLoad={load} onUnload={unload}>
   <LoadedModelsTrigger />
-  <LoadedModelsContent class="w-[min(26rem,calc(100vw-2rem))]">
-    <LoadedModelsHeader />
-    <LoadedModelsList />
-    {#if memory}<LoadedModelsMemory total={memory.total_bytes} />{/if}
+  <LoadedModelsContent class="flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-1 p-1.5">
+    <LoadedModelsHeader class="px-2.5 pt-1.5 pb-1" />
+    <LoadedModelsList>
+      {#snippet item(m)}
+        {@const speed = m.measurement?.label}
+        <div class="flex items-center gap-3 rounded-xl px-2.5 py-2">
+          <span class="relative grid size-8 shrink-0 place-items-center rounded-lg bg-foreground/[0.05] text-muted-foreground">
+            {#if m.id === "speech"}<Microphone3Icon size={16} />{:else}<ChatLineIcon size={16} />{/if}
+            <span class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-popover {m.state === 'ready' ? 'bg-success' : m.state === 'loading' ? 'animate-pulse bg-warning' : 'bg-muted-foreground/40'}"></span>
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="truncate text-sm font-medium">{m.name}</span>
+            <span class="truncate text-xs text-muted-foreground tabular-nums">
+              {[m.kind, m.status ?? (m.state === "ready" ? "In memory" : m.state === "loading" ? "Loading" : "Not loaded"), speed].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+          {#if m.state === "ready"}
+            <Button size="sm" variant="ghost" onclick={() => unload(m.id)}>Unload</Button>
+          {:else if m.state === "idle"}
+            <Button size="sm" variant="secondary" onclick={() => load(m.id)}>Load</Button>
+          {/if}
+        </div>
+      {/snippet}
+    </LoadedModelsList>
     <LoadedModelsEmpty />
+    {#if memory}
+      <div class="border-t border-border pt-2"><LoadedModelsMemory total={memory.total_bytes} class="px-2.5" /></div>
+    {/if}
     {#if chatState === "ready"}
-      <div class="flex justify-end px-1 pt-1">
-        <Button size="sm" variant="ghost" class="gap-1.5" disabled={llm.testingSpeed} onclick={() => llm.testSpeed()}>
-          <SpeedometerLowIcon size={16} />{llm.testingSpeed ? "Testing" : "Test speed"}
-        </Button>
-      </div>
+      <button
+        type="button"
+        class="mx-1 mb-1 flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground disabled:opacity-60"
+        disabled={llm.testingSpeed}
+        onclick={() => llm.testSpeed()}
+      >
+        <SpeedometerLowIcon size={14} />{llm.testingSpeed ? "Testing chat speed" : chatSpeed === null ? "Test chat speed" : "Test chat speed again"}
+      </button>
     {/if}
   </LoadedModelsContent>
 </LoadedModels>
